@@ -17,12 +17,10 @@ class DoorwayClearanceReport:
     """Geometric doorway traversal analysis for SH-WR1M vs 600 mm partition doorways."""
 
     doorway_width_m: float
-    broadside_width_m: float
-    broadside_clearance_m: float
-    broadside_passable: bool
-    narrow_axis_depth_m: float
-    narrow_axis_clearance_m: float
-    narrow_axis_passable: bool
+    lateral_width_m: float
+    lateral_clearance_m: float
+    per_side_clearance_m: float
+    forward_passable: bool
 
 
 @dataclass(frozen=True)
@@ -35,30 +33,25 @@ class StabilityReport:
     zmp_xy_m: np.ndarray
     inside_support_polygon: bool
     tipping_margin_m: float
+    tipping_angle_deg: float
     lateral_slip_safety_factor: float
 
 
 def evaluate_doorway_clearance(config: RobotConfig) -> DoorwayClearanceReport:
-    """Verify whether SH-WR1M fits through the 600 mm partition doorway in each orientation."""
-    broadside_clear = config.doorway_width_m - config.width_m
-    narrow_clear = config.doorway_width_m - config.depth_m
-    min_total_clear = 2.0 * config.min_doorway_side_clearance_m
+    """Verify SH-WR1M lateral width (430 mm) through a 600 mm partition doorway."""
+    total_clear = config.doorway_width_m - config.width_m
+    per_side = 0.5 * total_clear
     return DoorwayClearanceReport(
         doorway_width_m=config.doorway_width_m,
-        broadside_width_m=config.width_m,
-        broadside_clearance_m=broadside_clear,
-        broadside_passable=(broadside_clear >= min_total_clear),
-        narrow_axis_depth_m=config.depth_m,
-        narrow_axis_clearance_m=narrow_clear,
-        narrow_axis_passable=(narrow_clear >= min_total_clear),
+        lateral_width_m=config.width_m,
+        lateral_clearance_m=total_clear,
+        per_side_clearance_m=per_side,
+        forward_passable=(per_side >= config.min_doorway_side_clearance_m),
     )
 
 
 def _signed_distance_to_convex_polygon(point_xy: np.ndarray, poly_ccw: np.ndarray) -> float:
-    """Compute signed inward distance from point_xy to a CCW convex polygon.
-
-    Positive values mean strictly inside; negative values mean outside.
-    """
+    """Compute signed inward distance from point_xy to a CCW convex polygon."""
     n_verts = len(poly_ccw)
     min_inward = float("inf")
     for idx in range(n_verts):
@@ -68,7 +61,6 @@ def _signed_distance_to_convex_polygon(point_xy: np.ndarray, poly_ccw: np.ndarra
         edge_len = float(np.linalg.norm(edge))
         if edge_len == 0.0:
             continue
-        # For CCW polygon, inward normal is [-edge_y, edge_x] / len
         inward_normal = np.array([-edge[1], edge[0]], dtype=float) / edge_len
         dist = float(np.dot(point_xy - p0, inward_normal))
         if dist < min_inward:
@@ -103,7 +95,6 @@ def evaluate_stability(
 
     cog = weighted_pos / total_mass
     ax, ay = float(accel_xy_mps2[0]), float(accel_xy_mps2[1])
-    # Quasi-static ZMP shift under horizontal acceleration: x_zmp = x_cog - (z_cog / g) * a_x
     zmp_xy = np.array(
         [
             cog[0] - (cog[2] / GRAVITY_MPS2) * ax,
@@ -113,6 +104,7 @@ def evaluate_stability(
     )
 
     margin = _signed_distance_to_convex_polygon(zmp_xy, config.support_polygon_m)
+    tip_deg = float(np.rad2deg(np.arctan2(max(0.0, margin), max(1e-3, cog[2]))))
     accel_mag = float(np.hypot(ax, ay))
     max_friction_accel = config.wet_floor_friction_coeff * GRAVITY_MPS2
     slip_sf = max_friction_accel / accel_mag if accel_mag > 1e-6 else float("inf")
@@ -124,5 +116,6 @@ def evaluate_stability(
         zmp_xy_m=zmp_xy,
         inside_support_polygon=(margin >= 0.0),
         tipping_margin_m=float(margin),
+        tipping_angle_deg=tip_deg,
         lateral_slip_safety_factor=float(slip_sf),
     )

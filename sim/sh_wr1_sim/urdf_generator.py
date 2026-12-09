@@ -76,7 +76,7 @@ def _add_inertial(
 
 
 def build_urdf_xml(config: RobotConfig) -> str:
-    """Build a valid REP-103 URDF string matching RobotConfig dimensions & joints."""
+    """Build a valid REP-103 URDF string matching SH-WR1M CAD dimensions & joints."""
     robot = ET.Element("robot", name="sh_wr1m")
 
     materials = {
@@ -93,21 +93,20 @@ def build_urdf_xml(config: RobotConfig) -> str:
 
     base_link = ET.SubElement(robot, "link", name="base_link")
     _add_inertial(base_link, config.dry_mass_kg, tuple(config.dry_cog_m))
-    # Stepped chassis shell matching collision_boxes (lower deck + upper core behind pocket slide)
     for box in config.collision_boxes:
         size = tuple(box.max_m - box.min_m)
         center = tuple(0.5 * (box.max_m + box.min_m))
-        _add_box_visual_and_collision(base_link, size, center, "chassis_white")
+        mat_name = "chassis_white" if box.name == "lower_chassis_and_bumper" else "dark_slate"
+        _add_box_visual_and_collision(base_link, size, center, mat_name)
 
     j_base = ET.SubElement(robot, "joint", name="base_footprint_to_base_link", type="fixed")
     ET.SubElement(j_base, "parent", link="base_footprint")
     ET.SubElement(j_base, "child", link="base_link")
     ET.SubElement(j_base, "origin", xyz="0 0 0", rpy="0 0 0")
 
-    # Differential drive wheels
     for side, sign in (("left", 1.0), ("right", -1.0)):
         wlink = ET.SubElement(robot, "link", name=f"{side}_wheel_link")
-        _add_inertial(wlink, 2.0, (0.0, 0.0, 0.0))
+        _add_inertial(wlink, 2.7, (0.0, 0.0, 0.0))
         _add_cylinder_visual_and_collision(
             wlink,
             config.wheel_radius_m,
@@ -127,45 +126,46 @@ def build_urdf_xml(config: RobotConfig) -> str:
         )
         ET.SubElement(wjoint, "axis", xyz="0 1 0")
 
-    # Front active scrub deck & rear squeegee visual placeholders
+    # Front rotary floor scrub deck & rear curved V-squeegee
     scrub = ET.SubElement(robot, "link", name="scrub_deck_link")
-    _add_inertial(scrub, 3.0, (0.0, 0.0, 0.0))
-    _add_box_visual_and_collision(scrub, (0.11, 0.44, 0.06), (0.0, 0.0, 0.03), "accent_teal")
+    _add_inertial(scrub, 5.5, (0.0, 0.0, 0.0))
+    _add_cylinder_visual_and_collision(scrub, 0.150, 0.050, (0.0, 0.0, 0.025), (0.0, 0.0, 0.0), "accent_teal")
     j_scrub = ET.SubElement(robot, "joint", name="scrub_deck_fixed_joint", type="fixed")
     ET.SubElement(j_scrub, "parent", link="base_link")
     ET.SubElement(j_scrub, "child", link="scrub_deck_link")
-    ET.SubElement(j_scrub, "origin", xyz="0.14 0 0", rpy="0 0 0")
+    ET.SubElement(j_scrub, "origin", xyz="0.075 0 0", rpy="0 0 0")
 
     squeegee = ET.SubElement(robot, "link", name="rear_squeegee_link")
-    _add_inertial(squeegee, 1.5, (0.0, 0.0, 0.0))
-    _add_box_visual_and_collision(squeegee, (0.05, 0.46, 0.05), (0.0, 0.0, 0.025), "dark_slate")
+    _add_inertial(squeegee, 1.6, (0.0, 0.0, 0.0))
+    _add_box_visual_and_collision(squeegee, (0.08, 0.36, 0.05), (0.0, 0.0, 0.025), "dark_slate")
     j_sq = ET.SubElement(robot, "joint", name="rear_squeegee_fixed_joint", type="fixed")
     ET.SubElement(j_sq, "parent", link="base_link")
     ET.SubElement(j_sq, "child", link="rear_squeegee_link")
-    ET.SubElement(j_sq, "origin", xyz="-0.18 0 0", rpy="0 0 0")
+    ET.SubElement(j_sq, "origin", xyz="-0.21 0 0", rpy="0 0 0")
 
-    # 360-degree LiDAR sensor frame on top deck
-    lidar = ET.SubElement(robot, "link", name="lidar_360_link")
-    _add_inertial(lidar, 0.35, (0.0, 0.0, 0.0))
-    _add_cylinder_visual_and_collision(lidar, 0.045, 0.055, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), "dark_slate")
-    j_lidar = ET.SubElement(robot, "joint", name="lidar_360_joint", type="fixed")
-    ET.SubElement(j_lidar, "parent", link="base_link")
-    ET.SubElement(j_lidar, "child", link="lidar_360_link")
-    ET.SubElement(j_lidar, "origin", xyz=f"0.0 0.0 {config.height_m + 0.03:.5f}", rpy="0 0 0")
+    # Dual diagonal LiDAR frames (FL & RR) from CAD Studio
+    for lidar in config.lidars:
+        l_link = ET.SubElement(robot, "link", name=lidar.name)
+        _add_inertial(l_link, 0.19, (0.0, 0.0, 0.0))
+        _add_cylinder_visual_and_collision(l_link, 0.0385, 0.0385, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), "accent_teal")
+        l_joint = ET.SubElement(robot, "joint", name=f"{lidar.name}_joint", type="fixed")
+        ET.SubElement(l_joint, "parent", link="base_link")
+        ET.SubElement(l_joint, "child", link=lidar.name)
+        ET.SubElement(l_joint, "origin", xyz=_fmt(lidar.xyz_m), rpy="0 0 0")
 
-    # Kinematic chain: Z-lift + J1..J5
+    # 7-DOF starboard-pocket kinematic chain: LFT-01 + LFT-02 + J1..J5
     parent_link = "base_link"
     for joint in config.joints:
         link_el = ET.SubElement(robot, "link", name=joint.link_name)
         _add_inertial(link_el, joint.link_mass_kg, tuple(joint.link_com_local_m))
-        if joint.name in {"z_lift_joint", "j1_shoulder_yaw"}:
+        if joint.name in {"lft_01_vertical_lift", "j1_shoulder_yaw"}:
             _add_cylinder_visual_and_collision(
                 link_el,
                 joint.capsule_radius_m,
                 joint.link_length_m,
                 (0.0, 0.0, joint.link_length_m / 2.0),
                 (0.0, 0.0, 0.0),
-                "dark_slate" if joint.name == "z_lift_joint" else "accent_teal",
+                "dark_slate" if "lft" in joint.name else "accent_teal",
             )
         else:
             _add_cylinder_visual_and_collision(
@@ -198,8 +198,8 @@ def build_urdf_xml(config: RobotConfig) -> str:
     _add_cylinder_visual_and_collision(
         ee_link,
         config.tool_capsule_radius_m,
-        0.10,
-        (-0.05, 0.0, 0.0),
+        0.085,
+        (-0.0425, 0.0, 0.0),
         (0.0, 1.5708, 0.0),
         "accent_teal",
     )

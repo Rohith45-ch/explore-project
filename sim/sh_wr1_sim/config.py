@@ -62,11 +62,19 @@ class CollisionBox:
 
 
 @dataclass(frozen=True)
+class LidarSpec:
+    """2D/3D LiDAR mounting pose in base_footprint frame."""
+
+    name: str
+    xyz_m: np.ndarray
+
+
+@dataclass(frozen=True)
 class RobotConfig:
     """Validated SH-WR1M system configuration loaded from YAML."""
 
+    length_m: float
     width_m: float
-    depth_m: float
     height_m: float
     doorway_width_m: float
     min_doorway_side_clearance_m: float
@@ -81,6 +89,7 @@ class RobotConfig:
     max_linear_accel_mps2: float
     wet_floor_friction_coeff: float
     support_polygon_m: np.ndarray
+    lidars: list[LidarSpec]
     tanks: dict[str, TankSpec]
     joints: list[JointSpec]
     tool_origin_xyz: np.ndarray
@@ -88,6 +97,7 @@ class RobotConfig:
     tool_mass_kg: float
     tool_com_local_m: np.ndarray
     tool_capsule_radius_m: float
+    presets_deg_mm: dict[str, list[float]]
     fixture_zones: dict[str, FixtureZone]
 
 
@@ -164,9 +174,19 @@ def load_config(path: str | Path | None = None) -> RobotConfig:
         for box in chassis["collision_boxes"]
     ]
 
+    lidars = [
+        LidarSpec(name=str(item["name"]), xyz_m=_vec(item["xyz_m"]))
+        for item in raw.get("sensors", {}).get("dual_lidars", [])
+    ]
+
+    presets = {
+        str(name): [float(v) for v in vals]
+        for name, vals in raw.get("presets_deg_mm", {}).items()
+    }
+
     return RobotConfig(
+        length_m=float(chassis["length_m"]),
         width_m=float(chassis["width_m"]),
-        depth_m=float(chassis["depth_m"]),
         height_m=float(chassis["height_m"]),
         doorway_width_m=float(chassis["doorway_width_m"]),
         min_doorway_side_clearance_m=float(chassis["min_doorway_side_clearance_m"]),
@@ -181,6 +201,7 @@ def load_config(path: str | Path | None = None) -> RobotConfig:
         max_linear_accel_mps2=float(mob["max_linear_accel_mps2"]),
         wet_floor_friction_coeff=float(mob["wet_floor_friction_coeff"]),
         support_polygon_m=poly,
+        lidars=lidars,
         tanks=tanks,
         joints=joints,
         tool_origin_xyz=_vec(flange["origin_xyz"]),
@@ -188,5 +209,6 @@ def load_config(path: str | Path | None = None) -> RobotConfig:
         tool_mass_kg=float(flange["default_tool_mass_kg"]),
         tool_com_local_m=_vec(flange["default_tool_com_local_m"]),
         tool_capsule_radius_m=float(flange["capsule_radius_m"]),
+        presets_deg_mm=presets,
         fixture_zones=fixtures,
     )

@@ -1,16 +1,16 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sh_wr1m">
   <!--
-    Parametric Xacro wrapper for SH-WR1M Monolith.
-    Baseline envelope: 0.620 m (W) x 0.430 m (D) x 0.980 m (H).
+    Parametric Xacro wrapper for SH-WR1M Monolith (CAD-synchronized).
+    Envelope: 0.620 m (L) x 0.430 m (W) x 0.980 m (H), starboard arm pocket Y = -0.142 m.
     Synchronized with sim/config/sh_wr1m_params.yaml; standalone URDF is generated via
     `python3 -m sh_wr1_sim.urdf_generator`.
   -->
-  <xacro:property name="chassis_width" value="0.620"/>
-  <xacro:property name="chassis_depth" value="0.430"/>
+  <xacro:property name="chassis_length" value="0.620"/>
+  <xacro:property name="chassis_width" value="0.430"/>
   <xacro:property name="chassis_height" value="0.980"/>
   <xacro:property name="wheel_radius" value="0.075"/>
-  <xacro:property name="wheel_track" value="0.500"/>
+  <xacro:property name="wheel_track" value="0.364"/>
 
   <xacro:include filename="$(find sh_wr1_description)/urdf/sh_wr1m.urdf"/>
 
@@ -28,7 +28,12 @@
       <state_interface name="position"/>
       <state_interface name="velocity"/>
     </joint>
-    <joint name="z_lift_joint">
+    <joint name="lft_01_vertical_lift">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="lft_02_pocket_slide">
       <command_interface name="position"/>
       <state_interface name="position"/>
       <state_interface name="velocity"/>

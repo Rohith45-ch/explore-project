@@ -1,7 +1,6 @@
 # Phase 1: Operational Requirements Definition (`SH-WR1`)
 
-**Phase Status:** Draft — Requirements Freeze Pending Team Sign-Off  
-**Reference CAD Baseline:** `SH-WR1M` Monolith (`620 mm W × 430 mm D × 980 mm H`)
+**Phase Status:** Synchronized with `SH-WR1M` Interactive CAD Reference (`620 mm L × 430 mm W × 980 mm H`)
 
 ---
 
@@ -10,48 +9,35 @@
 | Requirement ID | Parameter | Baseline / Target Value | Source / Verification Status |
 | --- | --- | --- | --- |
 | `REQ-ENV-01` | Target Environments | Commercial & institutional multi-stall washrooms | Reference Doc §1 |
-| `REQ-ENV-02` | Standard Partition Doorway Width | `600 mm` clear opening | Reference Doc §3.1 |
-| `REQ-ENV-03` | Chassis Overall Footprint | `620 mm (W) × 430 mm (D) × 980 mm (H)` | Reference Doc §3.1 (`SH-WR1M`) |
-| `REQ-ENV-04` | Doorway Traversal Clearance | Minimum `≥ 40 mm` total lateral margin (`≥ 20 mm/side`) | Design target (TBD freeze) |
+| `REQ-ENV-02` | Standard Partition Doorway Width | `600 mm` clear opening | Reference Doc §3.1, `META.door_width_mm` |
+| `REQ-ENV-03` | Chassis Overall Envelope | `620 mm (Length, X) × 430 mm (Width, Y) × 980 mm (Height, Z)` | Verified in `ZERO_GLB_B64` (`FRM-02_BUMPER` & beacon) |
+| `REQ-ENV-04` | Doorway Traversal Clearance | `85.0 mm` per side (`430 mm` chassis width inside `600 mm` door when edge brushes stow to `Y = 125 mm`) | Passes (`≥ 80 mm/side` buffer) |
 | `REQ-ENV-05` | Minimum Stall Interior Width | `TBD` (typical commercial range `850–915 mm`) | Phase 1 facility audit required |
-| `REQ-ENV-06` | Door Threshold Step / Transition | `TBD` (target climb/traverse `≤ 12–15 mm` transition strip) | Phase 1 facility audit required |
+| `REQ-ENV-06` | Door Threshold Step / Transition | `20 mm` threshold climb evaluated (`1.67×` wet traction margin at `96.11 kg` dry) | CAD Studio physics check (`0.40` friction coeff) |
 | `REQ-ENV-07` | Surface Typologies | Porcelain (matte/gloss), stainless steel, mirror/glass, ceramic tile, grout | Reference Doc §3.2, §4, §5 |
 
-### Critical Geometric Alert: `620 mm` Width vs. `600 mm` Partition Doorway
+### Orientation Resolution (`620 mm × 430 mm × 980 mm` vs. `600 mm` Doorway)
 
-The `SH-WR1M` Monolith reference dimensions are **`620 mm (Width) × 430 mm (Depth) × 980 mm (Height)`**, while the target partition doorway opening is **`600 mm`**:
-
-- **Broadside / Width-Aligned Entry (`620 mm`):** Exceeds a `600 mm` doorway by `20 mm` (`-20 mm` interference). **Not passable** facing forward if the `620 mm` axis is perpendicular to the forward drive vector.
-- **Depth-Aligned / Narrow-Axis Entry (`430 mm`):** Leaves `170 mm` total clearance (`85 mm` per side) through a `600 mm` doorway.
-- **Phase 1 Action Item:** Before freezing Prototype v1 chassis dimensions, mechanical & robotics leads must confirm **either**:
-  1. The narrow `430 mm` axis is aligned with the primary forward locomotion direction (or the robot executes a `90°` zero-radius turn before doorway entry), **or**
-  2. Chassis width is narrowed to `≤ 560 mm` in CAD Rev 2.
-
-*(This check is codified as an automated assertion in `sim/sh_wr1_sim/stability.py`.)*
+- Earlier text documentation phrased the footprint as `620 mm (Width) × 430 mm (Depth)`.
+- Inspection of the actual `SH-WR1M` 3D mesh (`ZERO_GLB_B64`) and `META.body_width_mm` confirms **`430 mm` is the lateral width** and **`620 mm` is the front-to-back length** along the primary drive direction (`+X`).
+- With dual edge sweeper brushes (`FLR-03`) stowed inward (`Y = 125 mm`), total lateral width stays `430.0 mm`, yielding **`85.0 mm/side`** clearance through a `600 mm` partition doorway. Extending edge brushes to working width (`Y = 165 mm`, `88 mm` radius → `506 mm` span) still clears `600 mm` with `47.0 mm/side` margin.
 
 ---
 
-## 2. Target Fixture Envelopes & Kinematic Reach
+## 2. Target Fixture Envelopes & Kinematic Reach (CAD vs. BOM Stroke Comparison)
 
-| Requirement ID | Fixture / Zone | Typical Elevation Envelope | Required Subsystem |
-| --- | --- | --- | --- |
-| `REQ-FIX-01` | Floor perimeter, wall junctions, corners | `0 mm` (floor plane) | Active scrub deck, rear squeegee + suction, peripheral edge brush |
-| `REQ-FIX-02` | Floor-mounted toilets (seat, rim, deep bowl) | `~350–450 mm` rim; bowl interior down to `~150 mm` | Z-lift lowered + `J1–J5` + Nylon/Silicone Profiled Brush + 2-finger utility gripper |
-| `REQ-FIX-03` | Urinals (vertical porcelain, lip, trap area) | `~450–950 mm` | Z-lift mid + `J1–J5` + High-RPM Rotary Scrubber + fluid conduit |
-| `REQ-FIX-04` | Vanity counters & basins | `~800–900 mm` | Z-lift elevated + `J1–J5` + Combination Squeegee & Microfiber Wiper |
-| `REQ-FIX-05` | Mirrors & glass partitions | `~950–1700 mm` | Z-lift full stroke + `J1–J5` + Combination Squeegee & Microfiber Wiper |
-| `REQ-FIX-06` | Unlatched stall doors & debris clearance | `~0–1100 mm` | Rigid 2-finger utility hook / parallel clamp |
+| Requirement ID | Fixture / Zone | Typical Elevation | CAD Studio Stroke (`305 mm` Lift + `220 mm` Slide) | BOM Spec Stroke (`900 mm` Lift + `600 mm` Slide) |
+| --- | --- | --- | --- | --- |
+| `REQ-FIX-01` | Floor scrub & rear recovery | `0 mm` (floor plane) | Covered (`FLR-01` 300 mm disc, `FLR-03` edge, `FLR-04` 450 mm V-squeegee) | Covered |
+| `REQ-FIX-02` | Floor-mounted toilets (bowl & rim) | `~220–420 mm` | Reachable (`≤ 0.4 mm` error, `> 39 mm` chassis clearance) | Reachable |
+| `REQ-FIX-03` | Urinals (vertical porcelain) | `~450–950 mm` | Reachable (`780 mm` zone `0.34 mm` err; tight pocket roof clearance) | Reachable with higher lift clearance |
+| `REQ-FIX-04` | Vanity counters & basins | `~800–900 mm` | Reachable (`880 mm` target requires slide-out before pitch-up to clear pocket roof) | Reachable cleanly |
+| `REQ-FIX-05` | Mirrors & glass partitions | `~950–1700 mm` | **Capped at `~1.39 m` max tip height** (cannot reach `1.55 m+` high mirror) | **Reachable up to `~1.99 m`** |
 
 ---
 
-## 3. Operational Cycle & Fluid Autonomy Targets (Phase 1 Baseline Placeholders)
+## 3. Operational Cycle & Fluid Autonomy Baseline
 
-> **Note:** Numeric timing and flow budgets below are **initial Phase 1 design targets** to guide Phase 2 sizing and Phase 3 simulations; validate against facility trials before Prototype v1 freeze.
-
-| Requirement ID | Metric | Target Range (Design Baseline) | Notes |
-| --- | --- | --- | --- |
-| `REQ-CYC-01` | Per-stall cleaning time budget | `TBD` (target `≤ 5–8 min/stall`) | Includes floor scrub/recovery + fixture sanitation |
-| `REQ-CYC-02` | Automated tool exchange cycle | `TBD` (target `≤ 15 s` per dock/undock) | Cross-contamination prevention between toilet vs. vanity tools |
-| `REQ-CYC-03` | Fluid bay autonomy | `TBD` (clean solution, chemical disinfectant, wet recovery tanks) | Must preserve dynamic CoG tipping margin across 0%–100% fill states |
-| `REQ-ENV-08` | Ingress Protection (IP Rating) | Wrist & exposed lower deck `≥ IP65/IP67`; sealed electronics bay `≥ IP65` | Washdown & chemical mist resistance |
-| `REQ-SAF-01` | Wet-floor traction & dynamic stability | Positive tipping margin across all tank fill states + max acceleration + max arm extension | Verified in Phase 3 CoG/ZMP simulation |
+- **Onboard Tanks (CAD Studio):** `WAT-01` `10 L` Clean Water + `WAT-02` `12 L` Recovery Dirty Water (`+22 L` working payload) + `EXC-02` `1.5 L` Descaler + `WAT-05` `1.5 L` Disinfectant (`EO/HOCl`).
+- **Mass & Stability Envelope:** `96.11 kg` dry (`118.11 kg` wet with `+22 L`); static stowed tipping margin `138.0 mm` (`24.8°`) dry / `132.5 mm` (`21.4°`) wet.
+- **Ingress Protection:** Wrist silicone bellows (`EXC-05`), sealed electronics attic bay (`≥ IP65`), and Vortex self-wash basin (`EXC-10`) at starboard front pocket (`[250.2, -142.0, 304.3] mm`).

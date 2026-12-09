@@ -28,6 +28,9 @@ def test_urdf_matches_yaml_single_source_of_truth() -> None:
         xyz = [float(v) for v in j_el.find("origin").attrib["xyz"].split()]
         assert xyz == [round(float(v), 5) for v in spec.origin_xyz]
 
+    for lidar in cfg.lidars:
+        assert f"{lidar.name}_joint" in joint_map
+
 
 def test_xml_and_yaml_configs_parse_cleanly() -> None:
     xml_files = [

@@ -15,34 +15,60 @@
   <link name="base_footprint"/>
   <link name="base_link">
     <inertial>
-      <origin xyz="-0.01500 0.00000 0.34000" rpy="0 0 0"/>
-      <mass value="46.0000"/>
-      <inertia ixx="0.92000" ixy="0.0" ixz="0.0" iyy="0.92000" iyz="0.0" izz="0.92000"/>
+      <origin xyz="-0.03470 -0.00051 0.27765" rpy="0 0 0"/>
+      <mass value="82.5435"/>
+      <inertia ixx="1.65087" ixy="0.0" ixz="0.0" iyy="1.65087" iyz="0.0" izz="1.65087"/>
     </inertial>
     <visual>
-      <origin xyz="0.00000 0.00000 0.13000" rpy="0 0 0"/>
+      <origin xyz="-0.00100 0.00000 0.15800" rpy="0 0 0"/>
       <geometry>
-        <box size="0.43000 0.62000 0.22000"/>
+        <box size="0.62200 0.43400 0.27600"/>
       </geometry>
       <material name="chassis_white"/>
     </visual>
     <collision>
-      <origin xyz="0.00000 0.00000 0.13000" rpy="0 0 0"/>
+      <origin xyz="-0.00100 0.00000 0.15800" rpy="0 0 0"/>
       <geometry>
-        <box size="0.43000 0.62000 0.22000"/>
+        <box size="0.62200 0.43400 0.27600"/>
       </geometry>
     </collision>
     <visual>
-      <origin xyz="-0.05750 0.00000 0.61000" rpy="0 0 0"/>
+      <origin xyz="-0.00100 0.07000 0.61550" rpy="0 0 0"/>
       <geometry>
-        <box size="0.31500 0.62000 0.74000"/>
+        <box size="0.62200 0.29400 0.63900"/>
       </geometry>
-      <material name="chassis_white"/>
+      <material name="dark_slate"/>
     </visual>
     <collision>
-      <origin xyz="-0.05750 0.00000 0.61000" rpy="0 0 0"/>
+      <origin xyz="-0.00100 0.07000 0.61550" rpy="0 0 0"/>
       <geometry>
-        <box size="0.31500 0.62000 0.74000"/>
+        <box size="0.62200 0.29400 0.63900"/>
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.11900 -0.14700 0.61550" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.38600 0.14000 0.63900"/>
+      </geometry>
+      <material name="dark_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.11900 -0.14700 0.61550" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.38600 0.14000 0.63900"/>
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.19200 -0.14700 0.83000" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.23600 0.14000 0.21000"/>
+      </geometry>
+      <material name="dark_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="0.19200 -0.14700 0.83000" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.23600 0.14000 0.21000"/>
       </geometry>
     </collision>
   </link>
@@ -54,315 +80,367 @@
   <link name="left_wheel_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="2.0000"/>
-      <inertia ixx="0.04000" ixy="0.0" ixz="0.0" iyy="0.04000" iyz="0.0" izz="0.04000"/>
+      <mass value="2.7000"/>
+      <inertia ixx="0.05400" ixy="0.0" ixz="0.0" iyy="0.05400" iyz="0.0" izz="0.05400"/>
     </inertial>
     <visual>
       <origin xyz="0.00000 0.00000 0.00000" rpy="1.57080 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.07500" length="0.04000"/>
+        <cylinder radius="0.07500" length="0.04500"/>
       </geometry>
       <material name="rubber_black"/>
     </visual>
     <collision>
       <origin xyz="0.00000 0.00000 0.00000" rpy="1.57080 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.07500" length="0.04000"/>
+        <cylinder radius="0.07500" length="0.04500"/>
       </geometry>
     </collision>
   </link>
   <joint name="left_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="left_wheel_link"/>
-    <origin xyz="-0.01000 0.25000 0.07500" rpy="0 0 0"/>
+    <origin xyz="-0.03500 0.18200 0.07500" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
   </joint>
   <link name="right_wheel_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="2.0000"/>
-      <inertia ixx="0.04000" ixy="0.0" ixz="0.0" iyy="0.04000" iyz="0.0" izz="0.04000"/>
+      <mass value="2.7000"/>
+      <inertia ixx="0.05400" ixy="0.0" ixz="0.0" iyy="0.05400" iyz="0.0" izz="0.05400"/>
     </inertial>
     <visual>
       <origin xyz="0.00000 0.00000 0.00000" rpy="1.57080 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.07500" length="0.04000"/>
+        <cylinder radius="0.07500" length="0.04500"/>
       </geometry>
       <material name="rubber_black"/>
     </visual>
     <collision>
       <origin xyz="0.00000 0.00000 0.00000" rpy="1.57080 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.07500" length="0.04000"/>
+        <cylinder radius="0.07500" length="0.04500"/>
       </geometry>
     </collision>
   </link>
   <joint name="right_wheel_joint" type="continuous">
     <parent link="base_link"/>
     <child link="right_wheel_link"/>
-    <origin xyz="-0.01000 -0.25000 0.07500" rpy="0 0 0"/>
+    <origin xyz="-0.03500 -0.18200 0.07500" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
   </joint>
   <link name="scrub_deck_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="3.0000"/>
-      <inertia ixx="0.06000" ixy="0.0" ixz="0.0" iyy="0.06000" iyz="0.0" izz="0.06000"/>
+      <mass value="5.5000"/>
+      <inertia ixx="0.11000" ixy="0.0" ixz="0.0" iyy="0.11000" iyz="0.0" izz="0.11000"/>
     </inertial>
     <visual>
-      <origin xyz="0.00000 0.00000 0.03000" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02500" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <box size="0.11000 0.44000 0.06000"/>
+        <cylinder radius="0.15000" length="0.05000"/>
       </geometry>
       <material name="accent_teal"/>
     </visual>
     <collision>
-      <origin xyz="0.00000 0.00000 0.03000" rpy="0 0 0"/>
+      <origin xyz="0.00000 0.00000 0.02500" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <box size="0.11000 0.44000 0.06000"/>
+        <cylinder radius="0.15000" length="0.05000"/>
       </geometry>
     </collision>
   </link>
   <joint name="scrub_deck_fixed_joint" type="fixed">
     <parent link="base_link"/>
     <child link="scrub_deck_link"/>
-    <origin xyz="0.14 0 0" rpy="0 0 0"/>
+    <origin xyz="0.075 0 0" rpy="0 0 0"/>
   </joint>
   <link name="rear_squeegee_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="1.5000"/>
-      <inertia ixx="0.03000" ixy="0.0" ixz="0.0" iyy="0.03000" iyz="0.0" izz="0.03000"/>
+      <mass value="1.6000"/>
+      <inertia ixx="0.03200" ixy="0.0" ixz="0.0" iyy="0.03200" iyz="0.0" izz="0.03200"/>
     </inertial>
     <visual>
       <origin xyz="0.00000 0.00000 0.02500" rpy="0 0 0"/>
       <geometry>
-        <box size="0.05000 0.46000 0.05000"/>
+        <box size="0.08000 0.36000 0.05000"/>
       </geometry>
       <material name="dark_slate"/>
     </visual>
     <collision>
       <origin xyz="0.00000 0.00000 0.02500" rpy="0 0 0"/>
       <geometry>
-        <box size="0.05000 0.46000 0.05000"/>
+        <box size="0.08000 0.36000 0.05000"/>
       </geometry>
     </collision>
   </link>
   <joint name="rear_squeegee_fixed_joint" type="fixed">
     <parent link="base_link"/>
     <child link="rear_squeegee_link"/>
-    <origin xyz="-0.18 0 0" rpy="0 0 0"/>
+    <origin xyz="-0.21 0 0" rpy="0 0 0"/>
   </joint>
-  <link name="lidar_360_link">
+  <link name="lidar_fl_link">
     <inertial>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="0.3500"/>
-      <inertia ixx="0.00700" ixy="0.0" ixz="0.0" iyy="0.00700" iyz="0.0" izz="0.00700"/>
+      <mass value="0.1900"/>
+      <inertia ixx="0.00380" ixy="0.0" ixz="0.0" iyy="0.00380" iyz="0.0" izz="0.00380"/>
     </inertial>
     <visual>
       <origin xyz="0.00000 0.00000 0.00000" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.04500" length="0.05500"/>
-      </geometry>
-      <material name="dark_slate"/>
-    </visual>
-    <collision>
-      <origin xyz="0.00000 0.00000 0.00000" rpy="0.00000 0.00000 0.00000"/>
-      <geometry>
-        <cylinder radius="0.04500" length="0.05500"/>
-      </geometry>
-    </collision>
-  </link>
-  <joint name="lidar_360_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="lidar_360_link"/>
-    <origin xyz="0.0 0.0 1.01000" rpy="0 0 0"/>
-  </joint>
-  <link name="lift_carriage_link">
-    <inertial>
-      <origin xyz="0.02000 0.00000 0.02500" rpy="0 0 0"/>
-      <mass value="3.5000"/>
-      <inertia ixx="0.07000" ixy="0.0" ixz="0.0" iyy="0.07000" iyz="0.0" izz="0.07000"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.00000 0.00000 0.02500" rpy="0.00000 0.00000 0.00000"/>
-      <geometry>
-        <cylinder radius="0.06500" length="0.05000"/>
-      </geometry>
-      <material name="dark_slate"/>
-    </visual>
-    <collision>
-      <origin xyz="0.00000 0.00000 0.02500" rpy="0.00000 0.00000 0.00000"/>
-      <geometry>
-        <cylinder radius="0.06500" length="0.05000"/>
-      </geometry>
-    </collision>
-  </link>
-  <joint name="z_lift_joint" type="prismatic">
-    <parent link="base_link"/>
-    <child link="lift_carriage_link"/>
-    <origin xyz="0.10500 0.00000 0.38000" rpy="0 0 0"/>
-    <axis xyz="0.00000 0.00000 1.00000"/>
-    <limit lower="0.00000" upper="0.57000" effort="450.00" velocity="1.5"/>
-  </joint>
-  <link name="shoulder_yaw_link">
-    <inertial>
-      <origin xyz="0.00000 0.00000 0.03000" rpy="0 0 0"/>
-      <mass value="2.2000"/>
-      <inertia ixx="0.04400" ixy="0.0" ixz="0.0" iyy="0.04400" iyz="0.0" izz="0.04400"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.00000 0.00000 0.03000" rpy="0.00000 0.00000 0.00000"/>
-      <geometry>
-        <cylinder radius="0.05500" length="0.06000"/>
+        <cylinder radius="0.03850" length="0.03850"/>
       </geometry>
       <material name="accent_teal"/>
     </visual>
     <collision>
-      <origin xyz="0.00000 0.00000 0.03000" rpy="0.00000 0.00000 0.00000"/>
+      <origin xyz="0.00000 0.00000 0.00000" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.05500" length="0.06000"/>
+        <cylinder radius="0.03850" length="0.03850"/>
       </geometry>
     </collision>
   </link>
-  <joint name="j1_shoulder_yaw" type="revolute">
-    <parent link="lift_carriage_link"/>
-    <child link="shoulder_yaw_link"/>
-    <origin xyz="0.06000 0.00000 0.05000" rpy="0 0 0"/>
-    <axis xyz="0.00000 0.00000 1.00000"/>
-    <limit lower="-2.35620" upper="2.35620" effort="45.00" velocity="1.5"/>
+  <joint name="lidar_fl_link_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_fl_link"/>
+    <origin xyz="0.26200 0.16800 0.18000" rpy="0 0 0"/>
   </joint>
-  <link name="upper_arm_link">
+  <link name="lidar_rr_link">
     <inertial>
-      <origin xyz="0.21000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="2.6000"/>
-      <inertia ixx="0.05200" ixy="0.0" ixz="0.0" iyy="0.05200" iyz="0.0" izz="0.05200"/>
+      <origin xyz="0.00000 0.00000 0.00000" rpy="0 0 0"/>
+      <mass value="0.1900"/>
+      <inertia ixx="0.00380" ixy="0.0" ixz="0.0" iyy="0.00380" iyz="0.0" izz="0.00380"/>
     </inertial>
     <visual>
-      <origin xyz="0.21000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.00000 0.00000 0.00000" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.04800" length="0.42000"/>
+        <cylinder radius="0.03850" length="0.03850"/>
+      </geometry>
+      <material name="accent_teal"/>
+    </visual>
+    <collision>
+      <origin xyz="0.00000 0.00000 0.00000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03850" length="0.03850"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="lidar_rr_link_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_rr_link"/>
+    <origin xyz="-0.26200 -0.16800 0.18000" rpy="0 0 0"/>
+  </joint>
+  <link name="lift_carriage_link">
+    <inertial>
+      <origin xyz="0.02485 0.00000 0.00372" rpy="0 0 0"/>
+      <mass value="1.7333"/>
+      <inertia ixx="0.03467" ixy="0.0" ixz="0.0" iyy="0.03467" iyz="0.0" izz="0.03467"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.00000 0.00000 0.04000" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03800" length="0.08000"/>
       </geometry>
       <material name="dark_slate"/>
     </visual>
     <collision>
-      <origin xyz="0.21000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.00000 0.00000 0.04000" rpy="0.00000 0.00000 0.00000"/>
       <geometry>
-        <cylinder radius="0.04800" length="0.42000"/>
+        <cylinder radius="0.03800" length="0.08000"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="lft_01_vertical_lift" type="prismatic">
+    <parent link="base_link"/>
+    <child link="lift_carriage_link"/>
+    <origin xyz="0.08200 -0.14200 0.31800" rpy="0 0 0"/>
+    <axis xyz="0.00000 0.00000 1.00000"/>
+    <limit lower="0.00000" upper="0.30500" effort="450.00" velocity="1.5"/>
+  </joint>
+  <link name="pocket_slide_link">
+    <inertial>
+      <origin xyz="0.01371 0.00000 0.01132" rpy="0 0 0"/>
+      <mass value="1.4000"/>
+      <inertia ixx="0.02800" ixy="0.0" ixz="0.0" iyy="0.02800" iyz="0.0" izz="0.02800"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.03000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03200" length="0.06000"/>
+      </geometry>
+      <material name="dark_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="0.03000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03200" length="0.06000"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="lft_02_pocket_slide" type="prismatic">
+    <parent link="lift_carriage_link"/>
+    <child link="pocket_slide_link"/>
+    <origin xyz="0.03600 0.00000 0.00000" rpy="0 0 0"/>
+    <axis xyz="1.00000 0.00000 0.00000"/>
+    <limit lower="0.00000" upper="0.22000" effort="250.00" velocity="1.5"/>
+  </joint>
+  <link name="shoulder_yaw_link">
+    <inertial>
+      <origin xyz="-0.00042 0.00000 -0.00076" rpy="0 0 0"/>
+      <mass value="1.7300"/>
+      <inertia ixx="0.03460" ixy="0.0" ixz="0.0" iyy="0.03460" iyz="0.0" izz="0.03460"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.00000 0.00000 0.01700" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03600" length="0.03400"/>
+      </geometry>
+      <material name="accent_teal"/>
+    </visual>
+    <collision>
+      <origin xyz="0.00000 0.00000 0.01700" rpy="0.00000 0.00000 0.00000"/>
+      <geometry>
+        <cylinder radius="0.03600" length="0.03400"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="j1_shoulder_yaw" type="revolute">
+    <parent link="pocket_slide_link"/>
+    <child link="shoulder_yaw_link"/>
+    <origin xyz="0.00000 0.00000 0.04300" rpy="0 0 0"/>
+    <axis xyz="0.00000 0.00000 1.00000"/>
+    <limit lower="-2.09440" upper="2.09440" effort="20.00" velocity="1.5"/>
+  </joint>
+  <link name="upper_arm_link">
+    <inertial>
+      <origin xyz="0.09371 0.00406 0.00034" rpy="0 0 0"/>
+      <mass value="2.1300"/>
+      <inertia ixx="0.04260" ixy="0.0" ixz="0.0" iyy="0.04260" iyz="0.0" izz="0.04260"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.16250 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <geometry>
+        <cylinder radius="0.02500" length="0.32500"/>
+      </geometry>
+      <material name="dark_slate"/>
+    </visual>
+    <collision>
+      <origin xyz="0.16250 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <geometry>
+        <cylinder radius="0.02500" length="0.32500"/>
       </geometry>
     </collision>
   </link>
   <joint name="j2_shoulder_pitch" type="revolute">
     <parent link="shoulder_yaw_link"/>
     <child link="upper_arm_link"/>
-    <origin xyz="0.00000 0.00000 0.06000" rpy="0 0 0"/>
-    <axis xyz="0.00000 1.00000 0.00000"/>
-    <limit lower="-1.39630" upper="1.39630" effort="60.00" velocity="1.5"/>
+    <origin xyz="0.00000 0.00000 0.03400" rpy="0 0 0"/>
+    <axis xyz="0.00000 -1.00000 0.00000"/>
+    <limit lower="-0.52360" upper="1.65810" effort="20.00" velocity="1.5"/>
   </joint>
   <link name="forearm_link">
     <inertial>
-      <origin xyz="0.19000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="1.8000"/>
-      <inertia ixx="0.03600" ixy="0.0" ixz="0.0" iyy="0.03600" iyz="0.0" izz="0.03600"/>
+      <origin xyz="0.02878 -0.00257 0.00041" rpy="0 0 0"/>
+      <mass value="1.7300"/>
+      <inertia ixx="0.03460" ixy="0.0" ixz="0.0" iyy="0.03460" iyz="0.0" izz="0.03460"/>
     </inertial>
     <visual>
-      <origin xyz="0.19000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.07838 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.04200" length="0.38000"/>
+        <cylinder radius="0.02200" length="0.15675"/>
       </geometry>
       <material name="dark_slate"/>
     </visual>
     <collision>
-      <origin xyz="0.19000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.07838 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.04200" length="0.38000"/>
+        <cylinder radius="0.02200" length="0.15675"/>
       </geometry>
     </collision>
   </link>
   <joint name="j3_elbow_pitch" type="revolute">
     <parent link="upper_arm_link"/>
     <child link="forearm_link"/>
-    <origin xyz="0.42000 0.00000 0.00000" rpy="0 0 0"/>
-    <axis xyz="0.00000 1.00000 0.00000"/>
-    <limit lower="-2.09440" upper="2.09440" effort="38.00" velocity="1.5"/>
+    <origin xyz="0.32500 0.00000 0.00000" rpy="0 0 0"/>
+    <axis xyz="0.00000 -1.00000 0.00000"/>
+    <limit lower="-2.72270" upper="1.30900" effort="20.00" velocity="1.5"/>
   </joint>
   <link name="wrist_roll_link">
     <inertial>
-      <origin xyz="0.04000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="0.8000"/>
-      <inertia ixx="0.01600" ixy="0.0" ixz="0.0" iyy="0.01600" iyz="0.0" izz="0.01600"/>
+      <origin xyz="0.05287 0.00000 0.00025" rpy="0 0 0"/>
+      <mass value="1.1750"/>
+      <inertia ixx="0.02350" ixy="0.0" ixz="0.0" iyy="0.02350" iyz="0.0" izz="0.02350"/>
     </inertial>
     <visual>
-      <origin xyz="0.04000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.06413 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.03600" length="0.08000"/>
+        <cylinder radius="0.02200" length="0.12825"/>
       </geometry>
       <material name="accent_teal"/>
     </visual>
     <collision>
-      <origin xyz="0.04000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.06413 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.03600" length="0.08000"/>
+        <cylinder radius="0.02200" length="0.12825"/>
       </geometry>
     </collision>
   </link>
   <joint name="j4_wrist_roll" type="revolute">
     <parent link="forearm_link"/>
     <child link="wrist_roll_link"/>
-    <origin xyz="0.38000 0.00000 0.00000" rpy="0 0 0"/>
+    <origin xyz="0.15675 0.00000 0.00000" rpy="0 0 0"/>
     <axis xyz="1.00000 0.00000 0.00000"/>
-    <limit lower="-3.14160" upper="3.14160" effort="16.00" velocity="1.5"/>
+    <limit lower="-3.14160" upper="3.14160" effort="9.00" velocity="1.5"/>
   </joint>
   <link name="wrist_pitch_link">
     <inertial>
-      <origin xyz="0.06000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="0.6000"/>
-      <inertia ixx="0.01200" ixy="0.0" ixz="0.0" iyy="0.01200" iyz="0.0" izz="0.01200"/>
+      <origin xyz="0.01557 -0.00160 0.00775" rpy="0 0 0"/>
+      <mass value="2.7680"/>
+      <inertia ixx="0.05536" ixy="0.0" ixz="0.0" iyy="0.05536" iyz="0.0" izz="0.05536"/>
     </inertial>
     <visual>
-      <origin xyz="0.06000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.02750 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.03400" length="0.12000"/>
+        <cylinder radius="0.02400" length="0.05500"/>
       </geometry>
       <material name="accent_teal"/>
     </visual>
     <collision>
-      <origin xyz="0.06000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="0.02750 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.03400" length="0.12000"/>
+        <cylinder radius="0.02400" length="0.05500"/>
       </geometry>
     </collision>
   </link>
   <joint name="j5_wrist_pitch" type="revolute">
     <parent link="wrist_roll_link"/>
     <child link="wrist_pitch_link"/>
-    <origin xyz="0.08000 0.00000 0.00000" rpy="0 0 0"/>
-    <axis xyz="0.00000 1.00000 0.00000"/>
-    <limit lower="-1.74530" upper="1.74530" effort="18.00" velocity="1.5"/>
+    <origin xyz="0.12825 0.00000 0.00000" rpy="0 0 0"/>
+    <axis xyz="0.00000 -1.00000 0.00000"/>
+    <limit lower="-1.91990" upper="0.61090" effort="20.00" velocity="1.5"/>
   </joint>
   <link name="ee_tool_tip">
     <inertial>
-      <origin xyz="0.08000 0.00000 0.00000" rpy="0 0 0"/>
-      <mass value="1.2000"/>
-      <inertia ixx="0.02400" ixy="0.0" ixz="0.0" iyy="0.02400" iyz="0.0" izz="0.02400"/>
+      <origin xyz="0.07850 0.00000 0.00000" rpy="0 0 0"/>
+      <mass value="0.9000"/>
+      <inertia ixx="0.01800" ixy="0.0" ixz="0.0" iyy="0.01800" iyz="0.0" izz="0.01800"/>
     </inertial>
     <visual>
-      <origin xyz="-0.05000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="-0.04250 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.04500" length="0.10000"/>
+        <cylinder radius="0.02500" length="0.08500"/>
       </geometry>
       <material name="accent_teal"/>
     </visual>
     <collision>
-      <origin xyz="-0.05000 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
+      <origin xyz="-0.04250 0.00000 0.00000" rpy="0.00000 1.57080 0.00000"/>
       <geometry>
-        <cylinder radius="0.04500" length="0.10000"/>
+        <cylinder radius="0.02500" length="0.08500"/>
       </geometry>
     </collision>
   </link>
   <joint name="ee_tool_mount_joint" type="fixed">
     <parent link="wrist_pitch_link"/>
     <child link="ee_tool_tip"/>
-    <origin xyz="0.16000 0.00000 0.00000" rpy="0 0 0"/>
+    <origin xyz="0.08500 0.00000 0.00000" rpy="0 0 0"/>
   </joint>
 </robot>

@@ -47,6 +47,16 @@ def _point_to_box_distance(point: np.ndarray, bmin: np.ndarray, bmax: np.ndarray
     return float(np.linalg.norm(point - clamped))
 
 
+def preset_to_q(preset_deg_mm: list[float]) -> np.ndarray:
+    """Convert CAD [lift_mm, slide_mm, j1_deg, j2_deg, j3_deg, j4_deg, j5_deg] to SI."""
+    if len(preset_deg_mm) != 7:
+        raise ValueError(f"Expected 7 values [lift_mm, slide_mm, j1..j5 deg], got {len(preset_deg_mm)}")
+    lift_m = preset_deg_mm[0] * 0.001
+    slide_m = preset_deg_mm[1] * 0.001
+    angles_rad = np.deg2rad(preset_deg_mm[2:])
+    return np.concatenate([[lift_m, slide_m], angles_rad])
+
+
 @dataclass(frozen=True)
 class LinkPose:
     """Pose and mass metadata for an articulated link in base_footprint frame."""
@@ -68,7 +78,7 @@ class ReachabilityResult:
     target_xyz_m: np.ndarray
     achieved_xyz_m: np.ndarray
     position_error_m: float
-    q_rad_m: np.ndarray
+    q_si: np.ndarray
     within_tolerance: bool
     collision_free: bool
     min_chassis_clearance_m: float
@@ -76,7 +86,7 @@ class ReachabilityResult:
 
 
 class ManipulatorKinematics:
-    """Kinematic & collision analyzer for SH-WR1M Z-lift + 5-DOF arm."""
+    """Kinematic & collision analyzer for SH-WR1M 7-DOF starboard-pocket manipulator."""
 
     def __init__(self, config: RobotConfig) -> None:
         self.config = config
@@ -107,9 +117,10 @@ class ManipulatorKinematics:
             com_local = np.append(joint.link_com_local_m, 1.0)
             com_world = (t_curr @ com_local)[:3]
             cap_start = t_curr[:3, 3].copy()
-            # Approximate capsule end along local +X (or +Z for vertical carriages)
-            dir_local = np.array([0.0, 0.0, joint.link_length_m])
-            if joint.name in {"j2_shoulder_pitch", "j3_elbow_pitch", "j4_wrist_roll", "j5_wrist_pitch"}:
+
+            if joint.name in {"lft_01_vertical_lift", "j1_shoulder_yaw"}:
+                dir_local = np.array([0.0, 0.0, joint.link_length_m])
+            else:
                 dir_local = np.array([joint.link_length_m, 0.0, 0.0])
             cap_end = (t_curr @ np.append(dir_local, 1.0))[:3]
 
@@ -175,9 +186,9 @@ class ManipulatorKinematics:
         return float(np.min(svals))
 
     def check_self_collision(
-        self, q: np.ndarray, checked_from_joint: int = 2
+        self, q: np.ndarray, checked_from_joint: int = 3
     ) -> tuple[bool, float]:
-        """Check distal arm links (J2..tool) against the chassis collision boxes.
+        """Check distal arm links (J2..tool) against the carved pocket chassis boxes.
 
         Returns (collision_free, min_clearance_m).
         """
@@ -201,25 +212,26 @@ class ManipulatorKinematics:
     ) -> np.ndarray:
         """Solve bounded damped least-squares inverse kinematics for tool-tip position."""
         target = np.asarray(target_xyz_m, dtype=float)
-        # Align nominal shoulder pivot height (z_lift + ~0.49 m) near target height
-        z_pref = float(np.clip(target[2] - 0.49, self.lower_limits[0], self.upper_limits[0]))
+        z_pref = float(np.clip(target[2] - 0.40, self.lower_limits[0], self.upper_limits[0]))
+        s_pref = float(self.upper_limits[1])
         if q_init is None:
-            q0 = np.array([z_pref, 0.0, 0.10, 0.25, 0.0, 0.0], dtype=float)
+            q0 = np.array([z_pref, s_pref, 0.0, 0.25, -0.35, 0.0, 0.0], dtype=float)
         else:
             q0 = self.clip_to_limits(q_init)
 
         def residual(q_vec: np.ndarray) -> np.ndarray:
             p_curr = self.forward_kinematics(q_vec)[:3, 3]
             pos_err = p_curr - target
-            # Prefer Z-lift tracking target height and keeping wrist/yaw centered
+            # Prefer extended pocket slide during active cleaning and aligned lift height
             reg = np.array(
                 [
-                    0.06 * (q_vec[0] - z_pref),
-                    0.05 * q_vec[1],
+                    0.05 * (q_vec[0] - z_pref),
+                    0.05 * (q_vec[1] - s_pref),
+                    0.03 * q_vec[2],
                     0.0,
                     0.0,
-                    0.02 * q_vec[4],
                     0.02 * q_vec[5],
+                    0.02 * q_vec[6],
                 ]
             )
             return np.concatenate([pos_err, reg])
@@ -230,7 +242,7 @@ class ManipulatorKinematics:
             bounds=(self.lower_limits, self.upper_limits),
             ftol=1e-9,
             xtol=1e-9,
-            max_nfev=300,
+            max_nfev=350,
         )
         return self.clip_to_limits(res.x)
 
@@ -238,13 +250,15 @@ class ManipulatorKinematics:
         """Solve IK and run self-collision + singularity checks for all fixture zones."""
         results: list[ReachabilityResult] = []
         for zone in self.config.fixture_zones.values():
-            # Seed z_lift proportionally to target height to keep shoulder near target plane
             z_seed = np.clip(
-                zone.target_xyz_m[2] - 0.50,
+                zone.target_xyz_m[2] - 0.40,
                 self.lower_limits[0],
                 self.upper_limits[0],
             )
-            q_seed = np.array([z_seed, 0.0, 0.15, 0.20, 0.0, 0.0], dtype=float)
+            q_seed = np.array(
+                [z_seed, self.upper_limits[1], 0.0, 0.20, -0.30, 0.0, -0.10],
+                dtype=float,
+            )
             q_sol = self.solve_ik_position(zone.target_xyz_m, q_init=q_seed)
             achieved = self.forward_kinematics(q_sol)[:3, 3]
             err = float(np.linalg.norm(achieved - zone.target_xyz_m))
@@ -257,7 +271,7 @@ class ManipulatorKinematics:
                     target_xyz_m=zone.target_xyz_m.copy(),
                     achieved_xyz_m=achieved,
                     position_error_m=err,
-                    q_rad_m=q_sol,
+                    q_si=q_sol,
                     within_tolerance=(err <= zone.max_position_error_m),
                     collision_free=collision_free,
                     min_chassis_clearance_m=min_clear,

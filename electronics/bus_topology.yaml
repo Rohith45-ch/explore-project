@@ -1,70 +1,70 @@
 metadata:
   platform: SH-WR1M
-  status: phase_2_draft
-  notes: "Baseline bus and power topology pending final BOM vendor freeze."
+  status: phase_2_cad_bom_synced_with_open_voltage_conflict
+  voltage_conflict_warning: >
+    CAD UI header and DRV-02/BAT-01 instances reference 48V, whereas META.bom lists
+    25.6V BAT-01, 24V DRV-01, 24V WAT-03/04/05, and DM-J4340P (15-32V max, NOT 48V compatible).
+    Do not energize mixed rails without freezing bus architecture and adding isolated 24V DC-DC.
 
 power_domains:
   battery_bus:
-    nominal_voltage_v: TBD_24_OR_48
-    chemistry: LiFePO4_or_industrial_LiIon
-    protections: [BMS_overcurrent, cell_undervoltage, thermal_cutoff, hardware_e_stop]
+    bom_spec_voltage_v: 25.6
+    cad_label_voltage_v: 48.0
+    bom_part: BAT-01 (25.6V 30Ah 8S LiFePO4 w/ 50A BMS, 768 Wh)
+    protections: [Albright_SW80_100A_contactor, Littelfuse_50A_MIDI_fuse, G7SA_safety_relay_STO]
   actuator_bus_rail:
-    controlled_by: hardware_safety_relay_STO
+    controlled_by: G7SA_dual_channel_STO_relay
     consumers:
-      - diff_drive_left
-      - diff_drive_right
-      - z_lift_actuator
-      - j1_shoulder_yaw
-      - j2_shoulder_pitch
-      - j3_elbow_pitch
-      - j4_wrist_roll
-      - j5_wrist_pitch
-      - rotary_tool_drive
-  logic_and_compute_rail:
-    voltage_v: [12, 24]
+      - drv_01_left_right_bldc_60w_24v
+      - drv_02_zlac8015d_canopen_driver
+      - lft_01_nema23_sfu1605
+      - arm_01_j1_j2_j3_j5_dm_j8009p
+      - arm_02_j4_dm_j4340p_24v_only
+      - tls_01_brush_motor
+  compute_and_sensor_rail:
+    board: ELC-01_PIB1_6layer_PCBA
     consumers:
-      - main_ai_compute
-      - realtime_motion_mcu
-      - fluidics_and_deck_mcu
-      - lidar_360
-      - vision_cameras
-      - imu
+      - cmp_01_jetson_orin_nano_8gb
+      - cam_01_orbbec_gemini_335_head
+      - cam_02_orbbec_gemini_e_wrist
+      - sen_02_rplidar_s2l_fl_and_rr
+      - sen_03_hlk_ld2410b_24ghz_mmwave
+      - exc_08_dpdp_camera_privacy_shutter_led
   fluidics_and_deck_rail:
+    drivers: [PWR-02_Cytron_MD30C_R2_30A, vacuum_mosfet_ssr]
     consumers:
-      - scrub_deck_motor
-      - vacuum_suction_turbine
-      - clean_water_pump
-      - disinfectant_dosing_pump
-      - solenoid_valve_manifold
+      - flr_02_scrub_brush_motor_24v
+      - flr_03_edge_brush_motors_24v
+      - flr_05_ametek_lamb_116157_24v_vacuum
+      - wat_03_diaphragm_pumps_24v
+      - wat_04_solenoid_valves_24v
+      - wat_05_eocl_sanitizing_cell_24v
 
 communication_buses:
-  ethernet_backbone:
-    protocol: Gigabit_Ethernet
+  high_bandwidth_usb_eth:
     nodes:
-      - id: main_ai_compute
-        role: ROS 2 planning, SLAM, CV inference
-      - id: lidar_360
-        role: 360-degree planar/3D scan streaming
-      - id: depth_rgb_cameras
-        role: sanitary fixture segmentation & depth profiling
-      - id: realtime_motion_mcu
-        role: deterministic trajectory bridge / HIL endpoint
+      - id: cmp_01_jetson_orin_nano
+        role: Main AI, SLAM, MoveIt 2, CV pipeline (67 TOPS)
+      - id: sen_02_rplidar_s2l
+        role: Dual diagonal FL & RR 360-deg 2D LiDAR scans
+      - id: cam_01_gemini_335_and_cam_02_gemini_e
+        role: Head & wrist RGB-D depth + cleanliness vision (via USB-C 3.2 repeater)
   realtime_control_bus:
-    protocol: CAN_FD_or_EtherCAT
+    protocol: CAN_FD_and_CANopen
     target_cycle_hz: 500
     nodes:
-      - diff_drive_controllers
-      - z_lift_servo_driver
-      - arm_j1_j5_servo_chain
-      - wrist_tool_hub_telemetry
-      - fluidics_and_deck_mcu
+      - drv_02_zlac8015d_diff_drive
+      - arm_01_dm_j8009p_j1_j2_j3_j5
+      - arm_02_dm_j4340p_j4
+      - sen_01_wrist_force_torque_sensor
+      - elc_01_pib1_io_mcu
   safety_interlock_loop:
-    protocol: hardwired_dual_channel_24v
+    protocol: hardwired_dual_channel_24v_G7SA
     inputs:
-      - chassis_estop_buttons
-      - collision_bumper_switches
-      - electronics_bay_leak_sensor
-      - z_lift_hardware_overtravel_limits
+      - chassis_estop_sto_button
+      - bumper_contact_switches
+      - sen_03_mmwave_human_presence
+      - exc_08_privacy_camera_kill_switch
     outputs:
       - actuator_STO_cutout
-      - high_pressure_pump_inhibit
+      - albright_sw80_contactor_drop

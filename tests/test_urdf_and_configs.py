@@ -50,3 +50,27 @@ def test_xml_and_yaml_configs_parse_cleanly() -> None:
     for path in yaml_files:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         assert isinstance(data, dict) and len(data) > 0
+
+
+def test_reports_images_and_pdf_exist() -> None:
+    report_pdf = (
+        REPO_ROOT
+        / "docs/reports/SH-WR1-Global-Benchmark-Hands-Tanks-India-Feasibility.pdf"
+    )
+    assert report_pdf.is_file() and report_pdf.stat().st_size > 1_000_000
+    assert report_pdf.read_bytes().startswith(b"%PDF-")
+
+    expected_imgs = [
+        "01_cad_anatomy_and_doorway.png",
+        "02_arm_poses_and_exploded.png",
+        "03_kinematic_workspace_comparison.png",
+        "04_stability_cog_and_torques.png",
+        "05_bom_mass_cost_and_audit.png",
+        "06_hands_and_end_effectors.png",
+        "07_arm_kinematics_and_dual_vs_single.png",
+        "08_tanks_body_and_brushes.png",
+        "09_india_feasibility_and_sourcing.png",
+    ]
+    for img_name in expected_imgs:
+        img_path = REPO_ROOT / "docs/reports/images" / img_name
+        assert img_path.is_file() and img_path.stat().st_size > 50_000

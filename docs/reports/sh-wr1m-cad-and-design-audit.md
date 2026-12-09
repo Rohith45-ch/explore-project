@@ -84,6 +84,7 @@
 3. **Update `FRM-01`/`FRM-02` BOM for V2 `620×430×980 mm`:** Remove leftover V1 `650×500/512 mm` frame notes and export real solid-body mass/inertia from the native `.STEP` (`sh_wr1_v2_detailed.step`).
 4. **Confirm LiDAR Quantity (`1×` vs. `2× RPLIDAR S2L`):** Either add a second `S2L` to the BOM (`+₹26,358`) or verify single-corner blind spots in Gazebo/Nav2.
 5. **Complete Detailed Mechanical CAD:** Add fasteners, dynamic hose/drag-chain bend radii across `LFT-01`/`LFT-02`, IP65/IP67 lip-seal grooves, and FEA on the `LFT-02` cantilevered slide.
+6. **Evaluate Cylindrical Roller Upgrade (ADR-001):** See the full benchmark study in [Clean-Sheet Scrub Deck Research & ADR-001](../research/clean-sheet-scrub-deck-adr-001.md) on replacing the `Ø300 mm` `FLR-01` rotary disc with a `Ø100 × 320 mm` cylindrical roller + upstream hair hopper to prevent rear squeegee streaking.
 
 ---
 

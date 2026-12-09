@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sh-wr1"
+version = "0.1.0"
+description = "SH-WR1 Autonomous Washroom-Cleaning Robot: engineering specs, kinematic/CoG simulation, perception, and control architecture"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+    "scipy>=1.10",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "matplotlib>=3.7",
+]
+
+[tool.setuptools.packages.find]
+where = ["sim", "perception", "control"]
+include = ["sh_wr1_sim*", "sh_wr1_perception*", "sh_wr1_control*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["sim", "perception", "control"]
+testpaths = ["tests"]
+addopts = "-v"

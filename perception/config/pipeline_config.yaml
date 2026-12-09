@@ -1,0 +1,24 @@
+metadata:
+  status: baseline_interface
+  model_topology: pending_compute_hardware_selection
+
+segmentation:
+  classes:
+    - toilet_bowl
+    - toilet_seat_cover
+    - urinal_porcelain
+    - vanity_counter
+    - sink_basin
+    - mirror_glass
+    - glass_partition
+    - stall_door
+    - floor_debris
+
+specular_surface_handling:
+  reflective_classes: [mirror_glass, glass_partition, urinal_porcelain, vanity_counter]
+  min_valid_depth_confidence: 0.65
+  fallback_mode: planar_ransac_with_rgb_edges
+
+cleanliness_inspection:
+  target_clean_score_max_residue: 0.15
+  max_rescrub_passes: 2

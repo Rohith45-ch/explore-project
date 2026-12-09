@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# ROS 2 / colcon
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Simulation artifacts
+sim/output/
+*.png
+*.bag
+*.db3
+*.mcap
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp

@@ -1,0 +1,70 @@
+metadata:
+  platform: SH-WR1M
+  status: phase_2_draft
+  notes: "Baseline bus and power topology pending final BOM vendor freeze."
+
+power_domains:
+  battery_bus:
+    nominal_voltage_v: TBD_24_OR_48
+    chemistry: LiFePO4_or_industrial_LiIon
+    protections: [BMS_overcurrent, cell_undervoltage, thermal_cutoff, hardware_e_stop]
+  actuator_bus_rail:
+    controlled_by: hardware_safety_relay_STO
+    consumers:
+      - diff_drive_left
+      - diff_drive_right
+      - z_lift_actuator
+      - j1_shoulder_yaw
+      - j2_shoulder_pitch
+      - j3_elbow_pitch
+      - j4_wrist_roll
+      - j5_wrist_pitch
+      - rotary_tool_drive
+  logic_and_compute_rail:
+    voltage_v: [12, 24]
+    consumers:
+      - main_ai_compute
+      - realtime_motion_mcu
+      - fluidics_and_deck_mcu
+      - lidar_360
+      - vision_cameras
+      - imu
+  fluidics_and_deck_rail:
+    consumers:
+      - scrub_deck_motor
+      - vacuum_suction_turbine
+      - clean_water_pump
+      - disinfectant_dosing_pump
+      - solenoid_valve_manifold
+
+communication_buses:
+  ethernet_backbone:
+    protocol: Gigabit_Ethernet
+    nodes:
+      - id: main_ai_compute
+        role: ROS 2 planning, SLAM, CV inference
+      - id: lidar_360
+        role: 360-degree planar/3D scan streaming
+      - id: depth_rgb_cameras
+        role: sanitary fixture segmentation & depth profiling
+      - id: realtime_motion_mcu
+        role: deterministic trajectory bridge / HIL endpoint
+  realtime_control_bus:
+    protocol: CAN_FD_or_EtherCAT
+    target_cycle_hz: 500
+    nodes:
+      - diff_drive_controllers
+      - z_lift_servo_driver
+      - arm_j1_j5_servo_chain
+      - wrist_tool_hub_telemetry
+      - fluidics_and_deck_mcu
+  safety_interlock_loop:
+    protocol: hardwired_dual_channel_24v
+    inputs:
+      - chassis_estop_buttons
+      - collision_bumper_switches
+      - electronics_bay_leak_sensor
+      - z_lift_hardware_overtravel_limits
+    outputs:
+      - actuator_STO_cutout
+      - high_pressure_pump_inhibit

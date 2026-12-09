@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="sh_wr1m">
+  <!--
+    Parametric Xacro wrapper for SH-WR1M Monolith.
+    Baseline envelope: 0.620 m (W) x 0.430 m (D) x 0.980 m (H).
+    Synchronized with sim/config/sh_wr1m_params.yaml; standalone URDF is generated via
+    `python3 -m sh_wr1_sim.urdf_generator`.
+  -->
+  <xacro:property name="chassis_width" value="0.620"/>
+  <xacro:property name="chassis_depth" value="0.430"/>
+  <xacro:property name="chassis_height" value="0.980"/>
+  <xacro:property name="wheel_radius" value="0.075"/>
+  <xacro:property name="wheel_track" value="0.500"/>
+
+  <xacro:include filename="$(find sh_wr1_description)/urdf/sh_wr1m.urdf"/>
+
+  <ros2_control name="sh_wr1m_hardware" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+    </hardware>
+    <joint name="left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="z_lift_joint">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="j1_shoulder_yaw">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="j2_shoulder_pitch">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="j3_elbow_pitch">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="j4_wrist_roll">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="j5_wrist_pitch">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

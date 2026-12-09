@@ -1,0 +1,168 @@
+metadata:
+  platform: SH-WR1M
+  reference_status: evolving_benchmark_not_production_ready
+  coordinate_convention: REP-103 (+X forward, +Y left, +Z up)
+  parameter_note: >
+    Overall envelope (0.620 x 0.430 x 0.980 m), 0.600 m doorway target,
+    and kinematic topology are fixed from the SH-WR1M reference doc.
+    Link lengths, link masses, tank volumes, and torque limits are Phase 3
+    initial design baselines pending BOM & CAD mass-property freeze.
+
+chassis:
+  width_m: 0.620
+  depth_m: 0.430
+  height_m: 0.980
+  doorway_width_m: 0.600
+  min_doorway_side_clearance_m: 0.020
+  dry_mass_kg: 46.0
+  dry_cog_m: [-0.015, 0.0, 0.340]
+  # Stepped chassis collision boxes in base_footprint frame (reflects recessed front Pocket Slide bay)
+  collision_boxes:
+    - name: lower_base_and_scrub_deck
+      min_m: [-0.215, -0.310, 0.020]
+      max_m: [0.215, 0.310, 0.240]
+    - name: upper_electronics_and_fluid_core
+      min_m: [-0.215, -0.310, 0.240]
+      max_m: [0.100, 0.310, 0.980]
+
+mobility:
+  wheel_radius_m: 0.075
+  wheel_width_m: 0.040
+  wheel_track_m: 0.500
+  drive_wheel_x_m: -0.010
+  castor_radius_m: 0.030
+  max_linear_accel_mps2: 1.2
+  wet_floor_friction_coeff: 0.35
+  # Ordered (CCW) ground-contact support polygon vertices [x_m, y_m]
+  support_polygon_m:
+    - [0.165, -0.210]   # front-right castor
+    - [0.165, 0.210]    # front-left castor
+    - [-0.010, 0.250]   # mid-left drive wheel
+    - [-0.175, 0.200]   # rear-left castor
+    - [-0.175, -0.200]  # rear-right castor
+    - [-0.010, -0.250]  # mid-right drive wheel
+
+fluid_tanks:
+  clean_solution:
+    max_volume_l: 12.0
+    fluid_density_kg_per_l: 1.00
+    center_m: [-0.060, 0.140, 0.440]
+  disinfectant:
+    max_volume_l: 4.0
+    fluid_density_kg_per_l: 1.02
+    center_m: [-0.060, -0.140, 0.440]
+  recovery_wet:
+    max_volume_l: 14.0
+    fluid_density_kg_per_l: 1.00
+    center_m: [-0.110, 0.000, 0.320]
+
+manipulator:
+  # Composite 6-DOF chain: z_lift_joint (prismatic) + J1..J5 (revolute)
+  joints:
+    - name: z_lift_joint
+      type: prismatic
+      origin_xyz: [0.105, 0.000, 0.380]
+      axis_xyz: [0, 0, 1]
+      lower_limit: 0.000
+      upper_limit: 0.570
+      max_effort: 450.0   # N (axial lift force baseline)
+      link_name: lift_carriage_link
+      link_mass_kg: 3.5
+      link_com_local_m: [0.020, 0.000, 0.025]
+      link_length_m: 0.050
+      capsule_radius_m: 0.065
+
+    - name: j1_shoulder_yaw
+      type: revolute
+      origin_xyz: [0.060, 0.000, 0.050]
+      axis_xyz: [0, 0, 1]
+      lower_limit: -2.3562   # -135 deg
+      upper_limit: 2.3562    # +135 deg
+      max_effort: 45.0       # N*m
+      link_name: shoulder_yaw_link
+      link_mass_kg: 2.2
+      link_com_local_m: [0.000, 0.000, 0.030]
+      link_length_m: 0.060
+      capsule_radius_m: 0.055
+
+    - name: j2_shoulder_pitch
+      type: revolute
+      origin_xyz: [0.000, 0.000, 0.060]
+      axis_xyz: [0, 1, 0]
+      lower_limit: -1.3963   # -80 deg (pitched up)
+      upper_limit: 1.3963    # +80 deg (pitched down)
+      max_effort: 60.0       # N*m
+      link_name: upper_arm_link
+      link_mass_kg: 2.6
+      link_com_local_m: [0.210, 0.000, 0.000]
+      link_length_m: 0.420
+      capsule_radius_m: 0.048
+
+    - name: j3_elbow_pitch
+      type: revolute
+      origin_xyz: [0.420, 0.000, 0.000]
+      axis_xyz: [0, 1, 0]
+      lower_limit: -2.0944   # -120 deg
+      upper_limit: 2.0944    # +120 deg
+      max_effort: 38.0       # N*m
+      link_name: forearm_link
+      link_mass_kg: 1.8
+      link_com_local_m: [0.190, 0.000, 0.000]
+      link_length_m: 0.380
+      capsule_radius_m: 0.042
+
+    - name: j4_wrist_roll
+      type: revolute
+      origin_xyz: [0.380, 0.000, 0.000]
+      axis_xyz: [1, 0, 0]
+      lower_limit: -3.1416
+      upper_limit: 3.1416
+      max_effort: 16.0       # N*m
+      link_name: wrist_roll_link
+      link_mass_kg: 0.8
+      link_com_local_m: [0.040, 0.000, 0.000]
+      link_length_m: 0.080
+      capsule_radius_m: 0.036
+
+    - name: j5_wrist_pitch
+      type: revolute
+      origin_xyz: [0.080, 0.000, 0.000]
+      axis_xyz: [0, 1, 0]
+      lower_limit: -1.7453   # -100 deg
+      upper_limit: 1.7453    # +100 deg
+      max_effort: 18.0       # N*m
+      link_name: wrist_pitch_link
+      link_mass_kg: 0.6
+      link_com_local_m: [0.060, 0.000, 0.000]
+      link_length_m: 0.120
+      capsule_radius_m: 0.034
+
+  tool_flange:
+    origin_xyz: [0.160, 0.000, 0.000]
+    link_name: ee_tool_tip
+    default_tool_mass_kg: 1.2
+    default_tool_com_local_m: [0.080, 0.000, 0.000]
+    capsule_radius_m: 0.045
+
+fixture_zones:
+  # Target points [x_m, y_m, z_m] in base_footprint frame when robot is positioned at working standoff
+  toilet_bowl_interior:
+    target_xyz_m: [0.68, 0.00, 0.22]
+    max_position_error_m: 0.03
+    contact_force_n: [12.0, 0.0, 15.0]
+  toilet_rim_and_seat:
+    target_xyz_m: [0.65, 0.00, 0.42]
+    max_position_error_m: 0.03
+    contact_force_n: [10.0, 0.0, 15.0]
+  urinal_vertical_porcelain:
+    target_xyz_m: [0.72, 0.00, 0.78]
+    max_position_error_m: 0.03
+    contact_force_n: [20.0, 0.0, 5.0]
+  vanity_counter_surface:
+    target_xyz_m: [0.70, 0.00, 0.88]
+    max_position_error_m: 0.03
+    contact_force_n: [5.0, 0.0, 18.0]
+  mirror_high_plane:
+    target_xyz_m: [0.66, 0.00, 1.55]
+    max_position_error_m: 0.03
+    contact_force_n: [15.0, 0.0, 4.0]

@@ -9,6 +9,8 @@ End-to-end engineering repository for **SH-WR1**, an autonomous commercial servi
 | Directory | Purpose | Phase |
 | --- | --- | --- |
 | [`docs/reports/`](docs/reports/SH-WR1-Global-Benchmark-Hands-Tanks-India-Feasibility.pdf) | **Full Global Benchmark & India Feasibility PDF** ([Markdown view](docs/reports/SH-WR1-global-benchmark-and-india-feasibility.md) \| [CAD Audit](docs/reports/sh-wr1m-cad-and-design-audit.md)) | Phases 1–3 |
+| [`docs/reports/`](docs/reports/SH-WR1-Global-Arm-Brush-Placement-Visual-Atlas.pdf) | **Global Arm & Brush Placement Visual Atlas PDF (25+ Platforms & `pomodo.co`)** ([Markdown view](docs/reports/SH-WR1-Global-Arm-Brush-Placement-Visual-Atlas.md)) | Phases 2–3 |
+| [`docs/reports/`](docs/reports/SH-WR1-16Company-Arm-Brush-Exchange-Dossier.pdf) | **16-Company Arm, One-vs-Two Hands & Brush-Storage PDF** ([Markdown view](docs/reports/SH-WR1-16Company-Arm-Brush-Exchange-Dossier.md)) | Phases 2–3 |
 | [`docs/research/`](docs/research/clean-sheet-scrub-deck-adr-001.md) | **Clean-Sheet Scrub Deck Research & ADR-001** (16-robot benchmark, CDC rules, cylindrical roller vs. rotary disc) | Architecture / V2 |
 | [`docs/`](docs/architecture/SH-WR1-system-reference.md) | System reference, Phase 1 requirements, 48-item Phase 2 BOM/bus specs, AI/ROS 2 architecture, tooling | Phases 1–2 |
 | [`cad/`](cad/README.md) | `SH-WR1M` Monolith CAD reference notes, packaging envelopes, inspection layers | Baseline Reference |

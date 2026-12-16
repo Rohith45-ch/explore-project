@@ -4,22 +4,34 @@ End-to-end engineering repository for **SH-WR1**, an autonomous commercial servi
 
 > **Design Status Clarification:** The **SH-WR1M Monolith** 3D CAD studio (`620 mm L × 430 mm W × 980 mm H`) is an evolving digital packaging prototype rather than a verified, production-ready release. See the full illustrated audit in [`docs/reports/sh-wr1m-cad-and-design-audit.md`](docs/reports/sh-wr1m-cad-and-design-audit.md).
 
-## Repository Structure
+## Repository Categories (Clear-Cut Navigation)
 
-| Directory | Purpose | Phase |
-| --- | --- | --- |
-| [`docs/reports/`](docs/reports/SH-WR1-Global-Benchmark-Hands-Tanks-India-Feasibility.pdf) | **Full Global Benchmark & India Feasibility PDF** ([Markdown view](docs/reports/SH-WR1-global-benchmark-and-india-feasibility.md) \| [CAD Audit](docs/reports/sh-wr1m-cad-and-design-audit.md)) | Phases 1–3 |
-| [`docs/reports/`](docs/reports/SH-WR1-Global-Arm-Brush-Placement-Visual-Atlas.pdf) | **Global Arm & Brush Placement Visual Atlas PDF (25+ Platforms & `pomodo.co`)** ([Markdown view](docs/reports/SH-WR1-Global-Arm-Brush-Placement-Visual-Atlas.md)) | Phases 2–3 |
-| [`docs/reports/`](docs/reports/SH-WR1-16Company-Arm-Brush-Exchange-Dossier.pdf) | **16-Company Arm, One-vs-Two Hands & Brush-Storage PDF** ([Markdown view](docs/reports/SH-WR1-16Company-Arm-Brush-Exchange-Dossier.md)) | Phases 2–3 |
-| [`docs/research/`](docs/research/clean-sheet-scrub-deck-adr-001.md) | **Clean-Sheet Scrub Deck Research & ADR-001** (16-robot benchmark, CDC rules, cylindrical roller vs. rotary disc) | Architecture / V2 |
-| [`docs/`](docs/architecture/SH-WR1-system-reference.md) | System reference, Phase 1 requirements, 48-item Phase 2 BOM/bus specs, AI/ROS 2 architecture, tooling | Phases 1–2 |
-| [`cad/`](cad/README.md) | `SH-WR1M` Monolith CAD reference notes, packaging envelopes, inspection layers | Baseline Reference |
-| [`sim/`](sim/README.md) | Parametric `SH-WR1M` 7-DOF starboard-pocket model, FK/Jacobian kinematics, CoG/ZMP stability, torques | Phase 3 |
-| [`ros2_ws/`](ros2_ws/README.md) | ROS 2 workspace containing `sh_wr1_description` URDF/Xacro, `ros2_control` configs, and launch files | Phase 3 |
-| [`perception/`](perception/README.md) | Computer vision & multi-spectral surface inspection interfaces (transparent/reflective surface handling) | Phase 2–3 |
-| [`control/`](control/README.md) | Sanitation cycle finite-state machine, tool-exchange sequencing, and recovery policy scaffold | Phase 2–3 |
-| [`electronics/`](electronics/README.md) | Power distribution unit (PDU), CAN/Ethernet bus topology, safety interlock specification | Phase 2 |
-| [`tests/`](tests/) | Automated `pytest` verification for kinematics, CoG tipping margin, joint torques, URDF validity, perception, and control FSM | Continuous |
+Every subsystem, document, and simulation module is separated by category so you can jump directly to what you need:
+
+### 1. Documentation, Specifications & Reports ([`docs/`](docs/README.md))
+| Category | Location | What's Inside | Phase |
+| --- | --- | --- | --- |
+| **System & Software Architecture** | [`docs/architecture/`](docs/architecture/SH-WR1-system-reference.md) | Master system reference + ROS 2 / AI / perception architecture | Phases 1–2 |
+| **Phase 1: Operational Requirements** | [`docs/phase-1/`](docs/phase-1/operational-requirements.md) | Washroom fixtures, `600 mm` doorway rules, sanitation workflows | Phase 1 |
+| **Phase 2: BOM & Bus Architecture** | [`docs/phase-2/`](docs/phase-2/subsystem-bom-and-bus-architecture.md) | 48-item BOM (`₹6,90,779`), voltage/stroke reconciliation, buses | Phase 2 |
+| **End-Effector & Tooling** | [`docs/end-effector/`](docs/end-effector/autonomous-hand-tooling.md) | `J5` quick-change wrist hub, segregated brushes, utility gripper | Phase 2 |
+| **Research & ADR-001** | [`docs/research/`](docs/research/README.md) | Clean-sheet scrub-deck study & cylindrical roller vs. disc ADR-001 | Architecture / V2 |
+| **Engineering Audits & PDFs** | [`docs/reports/`](docs/reports/README.md) | CAD/BOM audit, Global Benchmark PDF, 16-Company Dossier PDF, Visual Atlas PDF, and categorized `images/` | Phases 1–3 |
+
+### 2. Hardware, CAD & Simulation (`cad/`, `sim/`, `ros2_ws/`)
+| Category | Location | What's Inside | Phase |
+| --- | --- | --- | --- |
+| **3D CAD Reference Notes** | [`cad/`](cad/README.md) | `SH-WR1M` Monolith (`620×430×980 mm`) packaging & inspection layers | Baseline Reference |
+| **Kinematics, Stability & Scripts** | [`sim/`](sim/README.md) | `sh_wr1m_params.yaml`, FK/Jacobian/ZMP/torque solvers, URDF generator, and figure/PDF scripts (`sim/scripts/`) | Phase 3 |
+| **ROS 2 Description & Control** | [`ros2_ws/`](ros2_ws/README.md) | `sh_wr1_description` URDF/Xacro, `ros2_control` configs, RViz launch files | Phase 3 |
+
+### 3. Autonomy, Electronics & Testing (`perception/`, `control/`, `electronics/`, `tests/`)
+| Category | Location | What's Inside | Phase |
+| --- | --- | --- | --- |
+| **Computer Vision & Inspection** | [`perception/`](perception/README.md) | Fixture segmentation config, specular/mirror depth gating, cleanliness scoring | Phase 2–3 |
+| **Sanitation FSM & Recovery** | [`control/`](control/README.md) | Deterministic sanitation cycle FSM, tool-exchange & cross-contamination interlocks | Phase 2–3 |
+| **Electronics & Safety Loop** | [`electronics/`](electronics/README.md) | PDU, `CAN-FD`/Ethernet `bus_topology.yaml`, hardware STO safety interlocks | Phase 2 |
+| **Automated Verification** | [`tests/`](tests/README.md) | `pytest` suite covering kinematics, ZMP/torques, URDF sync, perception, and FSM | Continuous |
 
 ## Development Status Matrix
 

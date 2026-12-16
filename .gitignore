@@ -30,3 +30,7 @@ sim/output/
 
 # Node.js
 node_modules/
+
+**/node_modules/
+
+**/node_modules

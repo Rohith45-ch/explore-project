@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>Hybrid Autonomous Washroom Cleaning Robot – Rev 3.0 | 3D Robotics Simulator</title>
+<!-- __APP_STYLES__ -->
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>HYBRID WASHROOM CLEANING ROBOT</h1>
+    <span class="pill">REV 3.0 · 640×430×1120 mm</span>
+    <span id="pill-op-mode" class="pill pill-mode mode-idle">IDLE</span>
+    <span class="pill pill-sim">SOFTWARE SIMULATION</span>
+  </div>
+
+  <div class="toolbar">
+    <div class="btn-grp">
+      <label for="sel-op-mode" style="font-size:10px;color:#8fa3bf;padding:0 4px;">Mode:</label>
+      <select id="sel-op-mode">
+        <option value="IDLE">Idle</option>
+        <option value="MANUAL">Manual Control</option>
+        <option value="AUTONOMOUS_NAV">Autonomous Navigation</option>
+        <option value="FLOOR_CLEANING">Floor Cleaning (V1)</option>
+        <option value="ARM_CLEANING">Arm Cleaning (V2)</option>
+        <option value="CAMERA_INSPECTION">Camera Inspection</option>
+        <option value="MAINTENANCE">Maintenance</option>
+      </select>
+    </div>
+
+    <div class="btn-grp">
+      <button data-cam="iso">Iso</button>
+      <button data-cam="front">Front</button>
+      <button data-cam="rear">Rear</button>
+      <button data-cam="left">Left</button>
+      <button data-cam="right">Right</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="bottom">Bottom</button>
+      <button id="btn-ortho">Persp</button>
+      <button id="btn-cam-reset">Reset Cam</button>
+    </div>
+
+    <div class="btn-grp">
+      <button id="btn-explode">Explode</button>
+      <button id="btn-trans">Shell X-Ray</button>
+      <button id="btn-section">Section</button>
+      <button id="btn-dims" class="active">Dims</button>
+      <button id="btn-cg-overlay" class="active">CG</button>
+      <button id="btn-bbox">BBox</button>
+      <button id="btn-measure">Measure</button>
+      <button id="btn-fullscreen">Fullscreen</button>
+    </div>
+
+    <button id="btn-estop" class="btn-estop">E-STOP</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="left-panel">
+    <div class="panel-hdr">
+      <div class="panel-hdr-row">
+        <span class="panel-title">Engineering Subsystems (9)</span>
+        <button id="btn-restore-tree" class="tiny-btn" title="Show All Components">Show All</button>
+      </div>
+      <input id="tree-search" class="search-inp" type="search" placeholder="Search component, ID, subsystem..."/>
+    </div>
+    <div id="component-tree"></div>
+  </aside>
+
+  <main id="viewport-wrap">
+    <div id="viewport"></div>
+    <div id="hover-tooltip"></div>
+
+    <div id="estop-banner">
+      <span>EMERGENCY STOP ACTIVE — ALL ACTUATORS &amp; PUMPS HALTED</span>
+      <button id="btn-reset-estop" class="btn-sm btn-warn">Reset E-Stop</button>
+    </div>
+
+    <div id="isolation-banner">
+      <span id="isolation-banner-text">ISOLATED</span>
+      <button id="btn-restore-iso" class="btn-sm">Restore Full Assembly</button>
+    </div>
+
+    <div id="hud-telemetry">
+      <div><b>BASE</b> <span id="tel-base">X:0 Y:0 mm · Yaw:0°</span></div>
+      <div><b>SPEED</b> <span id="tel-speed">0.00 m/s · Steer:0°</span></div>
+      <div><b>ARM TIP</b> <span id="tel-fk">X:226.6 Y:0.0 Z:781.0 mm</span></div>
+      <div><b>SHUTTER</b> <span id="tel-shutter">CLOSED (Occ: EMPTY)</span></div>
+    </div>
+
+    <div id="measure-bar" class="float-bar">
+      <span id="measure-readout">Measure Tool: Click 2 points on robot/floor</span>
+      <button id="btn-clear-measure" class="btn-sm">Clear Pins</button>
+    </div>
+
+    <div id="explode-bar" class="float-bar">
+      <span>Explode Assembly:</span>
+      <input id="sl-explode" type="range" min="0" max="100" value="0" style="width:140px;"/>
+      <span id="val-explode" style="font-family:monospace;">0%</span>
+    </div>
+
+    <div id="section-bar" class="float-bar">
+      <span>Section Cut:</span>
+      <select id="sel-sec-axis">
+        <option value="Z">Z (Vertical)</option>
+        <option value="Y">Y (Left/Right)</option>
+        <option value="X">X (Front/Rear)</option>
+      </select>
+      <input id="sl-sec-pos" type="range" min="0" max="1150" value="600" style="width:125px;"/>
+      <span id="val-sec-pos" style="font-family:monospace;min-width:52px;">600 mm</span>
+    </div>
+
+    <div id="hud-bottom">
+      <div class="hud-pill"><b>Viewport:</b> Drag=Orbit · Right-Drag=Pan · Scroll=Zoom · Click=Select · DblClick=Isolate</div>
+      <div class="hud-pill"><b>Circuits:</b> <span style="color:#60a5fa">T1 Det(6L)</span> · <span style="color:#34d399">T2 HOCl(7L)</span> · <span style="color:#fb923c">T3 Acid(2L)</span> · <span style="color:#c084fc">T4 Glass(1L)</span></div>
+    </div>
+  </main>
+
+  <aside class="right-panel">
+    <div class="rtabs">
+      <button class="rtab-btn active" data-tab="inspector">Inspector</button>
+      <button class="rtab-btn" data-tab="arm">Arm &amp; Cam</button>
+      <button class="rtab-btn" data-tab="clean">Clean &amp; Drive</button>
+      <button class="rtab-btn" data-tab="fluids">Fluids</button>
+      <button class="rtab-btn" data-tab="eng">Engineering</button>
+    </div>
+
+    <!-- TAB 1: INSPECTOR -->
+    <div id="tab-inspector" class="rtab-pane active"></div>
+
+    <!-- TAB 2: ARM & PERCEPTION -->
+    <div id="tab-arm" class="rtab-pane">
+      <div class="notice-box">
+        <b>PROVISIONAL KINEMATICS:</b> 6-DOF order, link lengths (L1=350, L2=320, L3=120 mm), and limits are <b>UNVERIFIED / NOT FINAL CAD</b>.
+      </div>
+      <div class="insp-card">
+        <h3>Arm Pose Presets &amp; FK Trajectory</h3>
+        <div id="arm-presets" class="preset-grid"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-arm-reset" class="btn-sm btn-teal" style="flex:1;">Reset Arm Pose</button>
+          <button id="btn-toggle-fk" class="btn-sm active" style="flex:1;">FK Triad &amp; Trail</button>
+          <button id="btn-clear-fk" class="btn-sm">Clear Trail</button>
+        </div>
+        <div class="spec-row" style="margin-top:6px;"><span class="sk">Tool Tip (Local FK)</span><span id="arm-fk-xyz" class="sv">—</span></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>6-DOF Joint Articulation Controls</h3>
+        <div id="arm-joint-sliders"></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Dual Orbbec Gemini 335Le &amp; Shutter Gate</h3>
+        <div class="notice-info" style="margin-bottom:6px;">
+          <b>SIMULATED VISUALIZATION:</b> Frustums &amp; depth grid are geometric overlays, not live camera hardware data.
+        </div>
+        <div class="spec-row">
+          <span class="sk">Stall Occupancy Gate</span>
+          <select id="sel-occupancy">
+            <option value="EMPTY">EMPTY (Safe to Open)</option>
+            <option value="OCCUPIED">OCCUPIED (Fail-Closed)</option>
+            <option value="UNCERTAIN">UNCERTAIN (Fail-Closed)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+          <button id="btn-shutter" class="btn-sm" style="flex:1;">Shutter: CLOSED</button>
+          <button id="btn-sim-env" class="btn-sm" style="flex:1;">Show Sim Fixture</button>
+        </div>
+        <div class="chk-grid">
+          <label class="chk-item"><input type="checkbox" id="chk-fov-base"/> Base Cam FOV (CAM-V1)</label>
+          <label class="chk-item"><input type="checkbox" id="chk-fov-arm"/> Arm Cam FOV (ARM-CAM)</label>
+          <label class="chk-item"><input type="checkbox" id="chk-depth-grid"/> Depth Perception Grid</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: FLOOR CLEANING & MOBILITY -->
+    <div id="tab-clean" class="rtab-pane">
+      <div class="insp-card">
+        <h3>4-Brush Floor Scrubber (V1)</h3>
+        <div style="display:flex;gap:5px;margin-bottom:6px;">
+          <button id="btn-brush-spin" class="btn-sm" style="flex:1;">Spin Active Brushes</button>
+          <button id="btn-scrub-lift" class="btn-sm" style="flex:1;">+22 mm Threshold Lift</button>
+        </div>
+        <div class="chk-grid">
+          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="0" checked/> Brush 1 (FL · CCW)</label>
+          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="1" checked/> Brush 2 (FR · CW)</label>
+          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="2" checked/> Brush 3 (RL · CW)</label>
+          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="3" checked/> Brush 4 (RR · CCW)</label>
+        </div>
+        <div class="spec-row" style="margin-top:6px;"><span class="sk">Floor Contact</span><span id="scrub-contact-txt" class="sv">ENGAGED (Z = 0 mm)</span></div>
+        <div class="spec-row"><span class="sk">Mode State</span><span id="scrub-motion-txt" class="sv">Stationary</span></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Swerve Mobility &amp; Floor Travel</h3>
+        <div class="slider-row"><span>Swerve Angle</span><input id="sl-swerve" type="range" min="-90" max="90" value="0"/><span id="val-swerve" class="sv">0°</span></div>
+        <div class="slider-row"><span>Drive Speed</span><input id="sl-drive-speed" type="range" min="-50" max="60" value="0"/><span id="val-drive-speed" class="sv">0.00 m/s</span></div>
+        <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+          <button id="btn-crab-demo" class="btn-sm" style="flex:1;">Crab Steer Sweep</button>
+          <button id="btn-travel-toggle" class="btn-sm" style="flex:1;">Robot Floor Motion</button>
+        </div>
+        <div style="display:flex;gap:5px;margin-top:5px;flex-wrap:wrap;">
+          <button id="btn-follow-cam" class="btn-sm" style="flex:1;">Follow Robot Cam</button>
+          <button id="btn-clear-path" class="btn-sm">Clear Coverage Trail</button>
+        </div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Quick Subsystem Isolation</h3>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-scrub-iso" class="btn-sm" style="flex:1;">Isolate Scrubber</button>
+          <button id="btn-mob-iso" class="btn-sm" style="flex:1;">Isolate Swerve &amp; Castors</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: FLUIDS & CHEMICAL TANKS -->
+    <div id="tab-fluids" class="rtab-pane">
+      <div class="notice-box">
+        <b>SEGREGATION INTERLOCK:</b> Acid Descaler (T3) and HOCl Disinfectant (T2) occupy opposite bays separated by the 44 mm sealed spine and cannot dispense simultaneously.
+      </div>
+      <div class="insp-card">
+        <h3>Global Tank Controls (16 L Provisional)</h3>
+        <div style="display:flex;gap:5px;">
+          <button id="btn-tanks-full" class="btn-sm btn-teal" style="flex:1;">Refill All (16.0 L)</button>
+          <button id="btn-tanks-empty" class="btn-sm" style="flex:1;">Empty All (0.0 L)</button>
+          <button id="btn-pumps-off" class="btn-sm btn-warn">Stop Pumps</button>
+        </div>
+      </div>
+      <div id="tank-cards-wrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+    </div>
+
+    <!-- TAB 5: ENGINEERING, CG & BOM -->
+    <div id="tab-eng" class="rtab-pane">
+      <div class="insp-card">
+        <h3>CG, ZMP &amp; Stability (REV3_WEIGHT_AND_CG_ANALYSIS.md)</h3>
+        <select id="sel-cg-case" style="width:100%;margin-bottom:6px;"></select>
+        <div id="cg-mode-note" style="font-size:10px;line-height:1.38;margin-bottom:6px;"></div>
+        <div class="spec-row"><span class="sk">Total Robot Mass</span><span id="cg-mass" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">CG (X, Y, Z)</span><span id="cg-xyz" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">ZMP (X, Y)</span><span id="cg-zmp" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">Min Polygon Margin</span><span id="cg-margin" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">Static Tilt Limit</span><span id="cg-tilt" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">F/R · L/R Split</span><span id="cg-splits" class="sv">—</span></div>
+        <p id="cg-notes" class="insp-p" style="margin-top:5px;color:#94a3b8;"></p>
+      </div>
+
+      <div class="insp-card">
+        <h3>Mass Distribution (ESTIMATE)</h3>
+        <div class="mass-bar">
+          <div style="width:14.3%;background:#f59e0b;" title="Battery 12.0 kg"></div>
+          <div style="width:11.9%;background:#38bdf8;" title="6-DOF Arm 10.02 kg"></div>
+          <div style="width:54.8%;background:#64748b;" title="Dry Base & Shared 46.16 kg"></div>
+          <div id="mass-bar-liq" style="width:19.0%;background:#10b981;" title="Liquid Payload"></div>
+        </div>
+        <div class="spec-row"><span class="sk">48 V, 30 Ah Battery</span><span class="sv">12.00 kg</span></div>
+        <div class="spec-row"><span class="sk">6-DOF Articulated Arm</span><span class="sv">10.02 kg</span></div>
+        <div class="spec-row"><span class="sk">Dry Base (Excl. Battery)</span><span class="sv">46.16 kg</span></div>
+        <div class="spec-row"><span class="sk">Chemical Payload</span><span id="cg-liq-mass" class="sv">16.00 kg (100%)</span></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Engineering Visualization &amp; Export</h3>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-collisions" class="btn-sm" style="flex:1;">Sweep &amp; Reach Envelopes</button>
+          <button id="btn-export-glb" class="btn-sm btn-teal" style="flex:1;">Export .GLB</button>
+          <button id="btn-screenshot" class="btn-sm" style="flex:1;">Screenshot .PNG</button>
+        </div>
+      </div>
+
+      <div class="insp-card" style="flex:1;display:flex;flex-direction:column;min-height:180px;">
+        <h3>Bill of Materials (67 Components)</h3>
+        <input id="bom-search" class="search-inp" type="search" placeholder="Filter BOM..." style="margin-bottom:5px;"/>
+        <div style="overflow-y:auto;flex:1;max-height:220px;">
+          <table class="bom-tbl">
+            <thead>
+              <tr><th>ID</th><th>Component</th><th>Mass(kg)</th><th>Status</th></tr>
+            </thead>
+            <tbody id="bom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<footer class="sim-footer">
+  <div class="sim-transport">
+    <button id="btn-sim-play" class="btn-sm btn-teal">▶ Play</button>
+    <button id="btn-sim-pause" class="btn-sm">❚❚ Pause</button>
+    <button id="btn-sim-reset" class="btn-sm btn-warn">↺ Reset Sim</button>
+    <select id="sel-sim-speed" title="Playback Speed">
+      <option value="0.25">0.25×</option>
+      <option value="0.5">0.5×</option>
+      <option value="1" selected>1.0×</option>
+      <option value="2">2.0×</option>
+    </select>
+  </div>
+
+  <div class="sim-timeline-wrap">
+    <span style="font-size:10px;color:#8fa3bf;font-weight:700;">MISSION TIMELINE</span>
+    <input id="sl-timeline" type="range" min="0" max="60" step="0.1" value="0"/>
+    <span id="val-timeline" class="sim-time-txt">0.0s / 60.0s</span>
+  </div>
+
+  <div id="sim-status-msg" class="sim-status-txt">Simulator ready · Software simulation only (no hardware connected).</div>
+</footer>
+
+<!-- __APP_SCRIPT__ -->
+</body>
+</html>

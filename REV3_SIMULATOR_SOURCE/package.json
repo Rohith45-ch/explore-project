@@ -1,0 +1,22 @@
+{
+  "name": "rev3_simulator_source",
+  "version": "3.1.0",
+  "type": "module",
+  "description": "Advanced Interactive 3D Robotics Simulator for Hybrid Autonomous Washroom Cleaning Robot Rev 3.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify_simulator.mjs"
+  },
+  "keywords": [
+    "robotics",
+    "threejs",
+    "simulation",
+    "rev3"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

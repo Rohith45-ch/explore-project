@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>REV 3.0 — Integrated Hybrid Robot Physical Layout &amp; CG Explorer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { background: #090f1d; border-bottom: 1px solid #1e293b; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  h1 { font-size: 14px; font-weight: 700; color: #f8fafc; }
+  .pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; background: #1e3a5f; color: #7dd3fc; border: 1px solid #0284c7; }
+  .pill-ok { background: #064e3b; color: #6ee7b7; border-color: #10b981; }
+  .pill-est { background: #451a03; color: #fcd34d; border-color: #d97706; }
+  .tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+  button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  button:hover { background: #334155; border-color: #38bdf8; }
+  button.active { background: #0d9488; color: #fff; border-color: #14b8a6; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  #canvas-wrap { flex: 1; position: relative; background: radial-gradient(circle at 50% 45%, #162238 0%, #090f1d 80%); }
+  canvas { width: 100%; height: 100%; display: block; }
+  aside { width: 350px; background: #0f172a; border-left: 1px solid #1e293b; padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 11.5px; }
+  .card { background: #162033; border: 1px solid #2b3a52; border-radius: 6px; padding: 9px 11px; }
+  .card h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: #5eead4; margin-bottom: 6px; }
+  .row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 11px; }
+  .k { color: #94a3b8; }
+  .v { font-family: monospace; color: #f8fafc; font-weight: 600; }
+  select { width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 5px 8px; border-radius: 5px; font-size: 11px; margin-top: 4px; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; font-size: 10.5px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  #hud { position: absolute; top: 10px; left: 10px; background: rgba(11,17,32,0.86); border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-size: 11px; line-height: 1.5; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <h1>REV 3.0 — Integrated Hybrid Robot Conceptual Layout</h1>
+    <span class="pill">640 × 430 × 1120 mm Envelope</span>
+    <span class="pill pill-ok">ONE Integrated Machine</span>
+    <span class="pill pill-est">Conceptual Blocks (Pre-CAD Freeze)</span>
+  </div>
+  <div class="tabs">
+    <button data-view="iso" class="active">Isometric 3D</button>
+    <button data-view="front">Front (+X→-X)</button>
+    <button data-view="side">Side (-Y→+Y)</button>
+    <button data-view="top">Top (Z→0)</button>
+    <button data-view="section">Vertical Section</button>
+    <button data-view="cg">Support &amp; CG</button>
+  </div>
+</header>
+<div class="main">
+  <div id="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div id="hud"></div>
+  </div>
+  <aside>
+    <div class="card">
+      <h2>Operating Condition &amp; Arm Pose</h2>
+      <label class="k">Select CG / Stability Case:</label>
+      <select id="sel-case"></select>
+      <div class="row" style="margin-top:8px;"><span class="k">Total Mass:</span><span class="v" id="st-mass">—</span></div>
+      <div class="row"><span class="k">CG (X, Y, Z):</span><span class="v" id="st-cg">—</span></div>
+      <div class="row"><span class="k">ZMP (X, Y):</span><span class="v" id="st-zmp">—</span></div>
+      <div class="row"><span class="k">Min Polygon Margin:</span><span class="v" id="st-marg">—</span></div>
+      <div class="row"><span class="k">Static Tilt Limit:</span><span class="v" id="st-tilt">—</span></div>
+    </div>
+    <div class="card">
+      <h2>Confirmed Rev 3.0 Baseline</h2>
+      <div class="row"><span class="k">Envelope:</span><span class="v">640 × 430 × 1120 mm</span></div>
+      <div class="row"><span class="k">Battery:</span><span class="v">48 V, 30 Ah</span></div>
+      <div class="row"><span class="k">Mobility:</span><span class="v">2× Swerve + 4× Castors</span></div>
+      <div class="row"><span class="k">Arm Mount:</span><span class="v">960 mm (6-DOF: 2×RS04/03/02)</span></div>
+      <div class="row"><span class="k">Compute:</span><span class="v">Orin Nano + STM32 + 4G</span></div>
+      <div class="row"><span class="k">Cameras:</span><span class="v">2× Orbbec 335Le</span></div>
+      <div class="row"><span class="k">Chemicals:</span><span class="v">16 L (6+7+2+1 Prelim)</span></div>
+    </div>
+    <div class="card">
+      <h2>Subsystem Color Legend</h2>
+      <div class="legend">
+        <div><span class="sw" style="background:#38bdf8"></span>V2 6-DOF Arm</div>
+        <div><span class="sw" style="background:#f59e0b"></span>48V 30Ah Battery</div>
+        <div><span class="sw" style="background:#10b981"></span>T1 Det (6L)</div>
+        <div><span class="sw" style="background:#06b6d4"></span>T2 HOCl (7L)</div>
+        <div><span class="sw" style="background:#ef4444"></span>T3 Acid (2L)</div>
+        <div><span class="sw" style="background:#a855f7"></span>T4 Glass (1L)</div>
+        <div><span class="sw" style="background:#fb7185"></span>3 Colour Pods</div>
+        <div><span class="sw" style="background:#64748b"></span>4-Brush Scrubber</div>
+        <div><span class="sw" style="background:#84cc16"></span>Wastewater Cass.</div>
+        <div><span class="sw" style="background:#eab308"></span>Board 2 Attic</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Isometric Controls</h2>
+      <div style="color:#94a3b8;line-height:1.45;">Drag horizontally/vertically in <b>Isometric 3D</b> mode to orbit around the robot. All dimensions in millimeters (mm).</div>
+    </div>
+  </aside>
+</div>
+<script>
+const BOXES = [
+  { id:"Envelope (640x430x1120)", b:[-320,320,-215,215,0,1120], c:"rgba(148,163,184,0.10)", s:"#475569", wire:true },
+  { id:"Castor FL", b:[239,311,119,191,0,75], c:"rgba(148,163,184,0.55)", s:"#cbd5e1" },
+  { id:"Castor FR", b:[239,311,-191,-119,0,75], c:"rgba(148,163,184,0.55)", s:"#cbd5e1" },
+  { id:"Castor RL", b:[-311,-239,119,191,0,75], c:"rgba(148,163,184,0.55)", s:"#cbd5e1" },
+  { id:"Castor RR", b:[-311,-239,-191,-119,0,75], c:"rgba(148,163,184,0.55)", s:"#cbd5e1" },
+  { id:"Swerve Pod L", b:[-95,25,75,195,0,165], c:"rgba(59,130,246,0.55)", s:"#60a5fa" },
+  { id:"Swerve Pod R", b:[-95,25,-195,-75,0,165], c:"rgba(59,130,246,0.55)", s:"#60a5fa" },
+  { id:"4-Brush Scrubber", b:[40,225,-165,165,0,135], c:"rgba(100,116,139,0.55)", s:"#94a3b8" },
+  { id:"Wastewater Cassette", b:[40,225,-145,145,145,225], c:"rgba(132,204,22,0.45)", s:"#a3e635" },
+  { id:"48V 30Ah Battery", b:[-270,-105,-155,155,85,265], c:"rgba(245,158,11,0.55)", s:"#fbbf24" },
+  { id:"T1 Detergent (6L)", b:[-190,25,22,187,275,480], c:"rgba(16,185,129,0.48)", s:"#34d399" },
+  { id:"T3 Acid (2L)", b:[40,145,22,172,235,390], c:"rgba(239,68,68,0.55)", s:"#f87171" },
+  { id:"T2 HOCl (7L)", b:[-205,25,-187,-22,275,485], c:"rgba(6,182,212,0.48)", s:"#22d3ee" },
+  { id:"T4 Glass (1L)", b:[45,135,-162,-22,235,355], c:"rgba(168,85,247,0.55)", s:"#c084fc" },
+  { id:"Pumps/Valves L", b:[-175,35,35,175,495,585], c:"rgba(20,184,166,0.35)", s:"#2dd4bf" },
+  { id:"Pumps/Valves R", b:[-175,35,-175,-35,495,585], c:"rgba(20,184,166,0.35)", s:"#2dd4bf" },
+  { id:"Power Dist Box", b:[-245,-115,-125,125,595,665], c:"rgba(251,146,60,0.45)", s:"#fb923c" },
+  { id:"3 Colour Pods", b:[170,295,-165,165,495,615], c:"rgba(251,113,133,0.45)", s:"#fb7185" },
+  { id:"Board 2 Attic", b:[-225,-20,-135,135,675,830], c:"rgba(234,179,8,0.55)", s:"#facc15" },
+  { id:"Shoulder Base (960)", b:[85,200,-65,65,895,1020], c:"rgba(56,189,248,0.50)", s:"#38bdf8" },
+  { id:"Base 335Le Brow", b:[215,295,-70,70,1035,1095], c:"rgba(14,165,233,0.70)", s:"#7dd3fc" }
+];
+
+const CASES = [
+  { name:"1. Full (16L) + Arm Stowed", mass:84.18, cg:[-13.2,0.0,371.0], zmp:[-13.2,0.0], marg:155.0, tilt:22.7, ang:[0,-98,162,-154] },
+  { name:"2. Empty (0L) + Arm Stowed", mass:68.18, cg:[-3.8,0.0,372.3], zmp:[-3.8,0.0], marg:155.0, tilt:22.6, ang:[0,-98,162,-154] },
+  { name:"6. Full + Arm Fwd Mid (Clean)", mass:84.18, cg:[18.3,0.0,370.7], zmp:[18.3,0.0], marg:155.0, tilt:22.7, ang:[0,-15,-25,-10] },
+  { name:"8. Empty + Arm Fwd Max", mass:68.18, cg:[40.0,0.0,390.1], zmp:[40.0,0.0], marg:155.0, tilt:21.7, ang:[0,0,0,0] },
+  { name:"10. Empty + Arm Side Max (-Y)", mass:68.18, cg:[-6.1,-46.1,390.1], zmp:[-6.1,-46.1], marg:108.9, tilt:15.6, ang:[-90,0,0,0] },
+  { name:"11. Full + High Mirror + 25N Push", mass:84.18, cg:[10.2,0.0,411.4], zmp:[-32.3,0.0], marg:155.0, tilt:20.6, ang:[0,55,-25,-30] },
+  { name:"12. Empty + Side Max + 25N Pull", mass:68.18, cg:[-6.1,-46.1,390.1], zmp:[-6.1,-81.9], marg:73.1, tilt:10.6, ang:[-90,0,0,0] },
+  { name:"15. Full + Stowed + Crab Stop (1.5m/s2)", mass:84.18, cg:[-13.2,0.0,371.0], zmp:[-13.2,-56.8], marg:98.2, tilt:14.8, ang:[0,-98,162,-154] }
+];
+
+let curView = "iso", curCase = CASES[0], yaw = 0.68, pitch = 0.36;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const sel = document.getElementById("sel-case");
+CASES.forEach((c,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=c.name; sel.appendChild(o); });
+sel.onchange = () => { curCase = CASES[+sel.value]; updateUI(); draw(); };
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); curView = b.dataset.view; draw();
+});
+
+let drag = false, lx=0, ly=0;
+cv.onmousedown = e => { drag = true; lx = e.clientX; ly = e.clientY; };
+window.onmouseup = () => drag = false;
+window.onmousemove = e => {
+  if (!drag || curView !== "iso") return;
+  yaw += (e.clientX - lx) * 0.008;
+  pitch = Math.max(-0.2, Math.min(1.3, pitch + (e.clientY - ly) * 0.008));
+  lx = e.clientX; ly = e.clientY; draw();
+};
+
+function armPts(ang) {
+  const [j1,j2,j3,j5] = ang.map(a=>a*Math.PI/180);
+  const dv = (y,p)=>[Math.cos(p)*Math.cos(y), Math.cos(p)*Math.sin(y), Math.sin(p)];
+  const p0=[135,0,960], u1=dv(j1,j2), u2=dv(j1,j2+j3), u3=dv(j1,j2+j3+j5);
+  const p3=[p0[0]+350*u1[0], p0[1]+350*u1[1], p0[2]+350*u1[2]];
+  const p5=[p3[0]+320*u2[0], p3[1]+320*u2[1], p3[2]+320*u2[2]];
+  const pt=[p5[0]+120*u3[0], p5[1]+120*u3[1], p5[2]+120*u3[2]];
+  return [p0,p3,p5,pt];
+}
+
+function projIso(x,y,z,w,h) {
+  const cz = z - 520;
+  const rx = x*Math.cos(yaw) - y*Math.sin(yaw);
+  const ry = x*Math.sin(yaw) + y*Math.cos(yaw);
+  const rz = cz*Math.cos(pitch) - ry*Math.sin(pitch);
+  const scale = Math.min(w,h)/1650;
+  return [w/2 + rx*scale, h/2 - rz*scale, ry*Math.cos(pitch) + cz*Math.sin(pitch)];
+}
+
+function drawBoxIso(b, fill, stroke, wire, w, h) {
+  const [x0,x1,y0,y1,z0,z1] = b;
+  const v = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(p=>projIso(p[0],p[1],p[2],w,h));
+  const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+  faces.forEach(f=>{
+    ctx.beginPath(); f.forEach((idx,k)=>k?ctx.lineTo(v[idx][0],v[idx][1]):ctx.moveTo(v[idx][0],v[idx][1]));
+    ctx.closePath(); if(!wire){ctx.fillStyle=fill;ctx.fill();} ctx.strokeStyle=stroke; ctx.lineWidth=wire?1:1.2; ctx.stroke();
+  });
+}
+
+function drawOrtho(ax, ay, lblX, lblY, rx, ry, w, h) {
+  const sc = Math.min((w-120)/rx, (h-120)/ry);
+  const ox = w/2, oy = h - 60 - (ay==="Z"? 0 : ry*sc/2);
+  const mapPt = (px, py) => [ox + px*sc, oy - py*sc];
+  // Grid & axes
+  ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+  ctx.strokeRect(ox - rx*sc/2, oy - (ay==="Z"?ry*sc:ry*sc/2), rx*sc, ry*sc);
+  BOXES.forEach(item=>{
+    const [x0,x1,y0,y1,z0,z1] = item.b;
+    const u = ax==="X"?[x0,x1]:[-y1,-y0];
+    const v = ay==="Z"?[z0,z1]:[y0,y1];
+    const [p0x,p0y] = mapPt(u[0], v[1]);
+    const bw = (u[1]-u[0])*sc, bh = (v[1]-v[0])*sc;
+    if(!item.wire){ ctx.fillStyle = item.c; ctx.fillRect(p0x, p0y, bw, bh); }
+    ctx.strokeStyle = item.s; ctx.lineWidth = item.wire?1.2:1.4; ctx.strokeRect(p0x, p0y, bw, bh);
+    if(!item.wire && bw > 34 && bh > 14){
+      ctx.fillStyle="#f8fafc"; ctx.font="10px system-ui"; ctx.fillText(item.id, p0x+4, p0y+12);
+    }
+  });
+  // Arm
+  const pts = armPts(curCase.ang).map(p=>{
+    const ux = ax==="X"?p[0]:-p[1], vy = ay==="Z"?p[2]:p[1];
+    return mapPt(ux, vy);
+  });
+  ctx.strokeStyle="#38bdf8"; ctx.lineWidth=6; ctx.lineCap="round";
+  ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+  pts.forEach(p=>{ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill();});
+  // CG dot
+  const cgx = ax==="X"?curCase.cg[0]:-curCase.cg[1], cgy = ay==="Z"?curCase.cg[2]:curCase.cg[1];
+  const [gx, gy] = mapPt(cgx, cgy);
+  ctx.fillStyle="#f59e0b"; ctx.beginPath(); ctx.arc(gx, gy, 6, 0, 7); ctx.fill();
+  ctx.fillStyle="#fde68a"; ctx.font="bold 11px monospace"; ctx.fillText("CG", gx+8, gy+4);
+}
+
+function drawCGView(w, h) {
+  const sc = Math.min((w-120)/700, (h-120)/500);
+  const map = (x,y)=>[w/2 + x*sc, h/2 - y*sc];
+  // Outer envelope
+  const [e0x,e0y] = map(-320,215);
+  ctx.strokeStyle="#475569"; ctx.setLineDash([5,4]); ctx.strokeRect(e0x,e0y,640*sc,430*sc); ctx.setLineDash([]);
+  // Support polygon 550 x 310
+  const [s0x,s0y] = map(-275,155);
+  ctx.fillStyle="rgba(16,185,129,0.12)"; ctx.fillRect(s0x,s0y,550*sc,310*sc);
+  ctx.strokeStyle="#34d399"; ctx.lineWidth=2; ctx.strokeRect(s0x,s0y,550*sc,310*sc);
+  // Castors & Swerve
+  [[-275,155],[-275,-155],[275,155],[275,-155]].forEach(([x,y])=>{
+    const [px,py]=map(x,y); ctx.fillStyle="#cbd5e1"; ctx.beginPath(); ctx.arc(px,py,7,0,7); ctx.fill();
+  });
+  [[-35,135],[-35,-135]].forEach(([x,y])=>{
+    const [px,py]=map(x,y); ctx.fillStyle="#3b82f6"; ctx.fillRect(px-14,py-9,28,18);
+  });
+  // All cases plot
+  CASES.forEach(c=>{
+    const [px,py]=map(c.zmp[0],c.zmp[1]);
+    ctx.fillStyle = (c===curCase)?"#ef4444":"#fbbf24";
+    ctx.beginPath(); ctx.arc(px,py,(c===curCase)?7:4,0,7); ctx.fill();
+  });
+  const [cx,cy]=map(curCase.zmp[0],curCase.zmp[1]);
+  ctx.fillStyle="#fca5a5"; ctx.font="bold 11px monospace"; ctx.fillText(`ZMP (${curCase.zmp[0]}, ${curCase.zmp[1]}) mm`, cx+10, cy+4);
+  ctx.fillStyle="#94a3b8"; ctx.fillText("FRONT (+X)", w/2+240*sc, h/2-8);
+  ctx.fillText("REAR (-X)", w/2-310*sc, h/2-8);
+}
+
+function draw() {
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const w = r.width, h = r.height;
+  ctx.clearRect(0,0,w,h);
+  if (curView === "iso") {
+    const items = BOXES.map(it=>({it, d:projIso((it.b[0]+it.b[1])/2,(it.b[2]+it.b[3])/2,(it.b[4]+it.b[5])/2,w,h)[2]}))
+      .sort((a,b)=>a.d-b.d);
+    items.forEach(({it})=>drawBoxIso(it.b, it.c, it.s, it.wire, w, h));
+    const pts = armPts(curCase.ang).map(p=>projIso(p[0],p[1],p[2],w,h));
+    ctx.strokeStyle="#38bdf8"; ctx.lineWidth=7; ctx.lineCap="round";
+    ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke();
+    pts.forEach(p=>{ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(p[0],p[1],4.5,0,7);ctx.fill();});
+    const gp = projIso(curCase.cg[0], curCase.cg[1], curCase.cg[2], w, h);
+    ctx.fillStyle="#f59e0b"; ctx.beginPath(); ctx.arc(gp[0], gp[1], 7, 0, 7); ctx.fill();
+  } else if (curView === "front") {
+    drawOrtho("Y","Z","Y","Z",430,1120,w,h);
+  } else if (curView === "side") {
+    drawOrtho("X","Z","X","Z",640,1120,w,h);
+  } else if (curView === "top") {
+    drawOrtho("X","Y","X","Y",640,430,w,h);
+  } else if (curView === "section") {
+    drawOrtho("X","Z","X","Z",640,1120,w,h);
+    const sc = Math.min((w-120)/640, (h-120)/1120);
+    const oy = h - 60;
+    const bands = [
+      [0,165,"BOTTOM: 4-Brush Scrubber (0..135) & Swerve Pods (0..165)","rgba(100,116,139,0.16)"],
+      [85,485,"LOWER INTERNAL: 48V Battery (85..265) + Wastewater (145..225) + 4 Tanks (235..485)","rgba(16,185,129,0.10)"],
+      [495,850,"MIDDLE: Pumps/Pods (495..615) + Power Dist (595..665) + Board 2 Attic (675..830)","rgba(234,179,8,0.10)"],
+      [620,1120,"UPPER: 6-DOF Arm (@960 mm) & Head 335Le Brow (1035..1095)","rgba(56,189,248,0.10)"]
+    ];
+    bands.forEach(([z0,z1,txt,col])=>{
+      const yTop = oy - z1*sc, bh = (z1-z0)*sc;
+      ctx.fillStyle = col; ctx.fillRect(40, yTop, w-80, bh);
+      ctx.strokeStyle = "#334155"; ctx.beginPath(); ctx.moveTo(40, yTop); ctx.lineTo(w-40, yTop); ctx.stroke();
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "bold 11px system-ui"; ctx.fillText(txt, 50, yTop + 16);
+    });
+  } else {
+    drawCGView(w,h);
+  }
+  document.getElementById("hud").innerHTML = `<b>View:</b> ${curView.toUpperCase()} &nbsp;|&nbsp; <b>Case:</b> ${curCase.name}<br/><b>Envelope:</b> 640 × 430 × 1120 mm &nbsp;|&nbsp; <b>Support Polygon:</b> 550 × 310 mm`;
+}
+
+function updateUI() {
+  document.getElementById("st-mass").textContent = `${curCase.mass.toFixed(2)} kg`;
+  document.getElementById("st-cg").textContent = `[${curCase.cg.join(", ")}] mm`;
+  document.getElementById("st-zmp").textContent = `[${curCase.zmp.join(", ")}] mm`;
+  document.getElementById("st-marg").textContent = `${curCase.marg.toFixed(1)} mm`;
+  document.getElementById("st-tilt").textContent = `${curCase.tilt.toFixed(1)}°`;
+}
+window.onresize = draw; updateUI(); draw();
+</script>
+</body>
+</html>

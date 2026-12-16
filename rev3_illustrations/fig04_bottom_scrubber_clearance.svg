@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" width="940" height="440" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect x="0" y="0" width="940" height="440" fill="#ffffff" rx="6"/>
+  <text x="18" y="24" font-size="13" font-weight="700" fill="#0f172a">BOTTOM SECTION: UNDERSIDE VIEW — 4-BRUSH FLOOR SCRUBBER &amp; WHEEL CLEARANCE</text>
+<text x="18" y="40" font-size="10" fill="#475569">Bottom Footprint: 640 × 430 mm · Conceptual 4-brush staggered deck + 2 swerve pods + 4 proposed passive corner castors</text>
+<rect x="48.6" y="74.4" width="492.8" height="331.1" rx="18" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<rect x="83.2" y="120.6" width="423.5" height="238.7" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,3"/>
+<circle cx="506.8" cy="120.6" r="27.7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+<rect x="492.8" y="113.6" width="28" height="14" rx="3" fill="#475569"/>
+<text x="506.8" y="123.6" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">FL</text>
+<circle cx="506.8" cy="359.4" r="27.7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+<rect x="492.8" y="352.4" width="28" height="14" rx="3" fill="#475569"/>
+<text x="506.8" y="362.4" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">FR</text>
+<circle cx="83.2" cy="120.6" r="27.7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+<rect x="69.2" y="113.6" width="28" height="14" rx="3" fill="#475569"/>
+<text x="83.2" y="123.6" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">RL</text>
+<circle cx="83.2" cy="359.4" r="27.7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+<rect x="69.2" y="352.4" width="28" height="14" rx="3" fill="#475569"/>
+<text x="83.2" y="362.4" font-size="8.5" font-weight="700" fill="#fff" text-anchor="middle">RR</text>
+<circle cx="268.1" cy="136.1" r="46.2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,2"/>
+<rect x="236.1" y="122.1" width="64" height="28" rx="5" fill="#2563eb"/>
+<text x="268.1" y="140.1" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">SWERVE L</text>
+<circle cx="268.1" cy="343.9" r="46.2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,2"/>
+<rect x="236.1" y="329.9" width="64" height="28" rx="5" fill="#2563eb"/>
+<text x="268.1" y="347.9" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">SWERVE R</text>
+<rect x="325.8" y="113.0" width="142.5" height="254.1" rx="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+<rect x="321.8" y="109.0" width="150.5" height="262.1" rx="12" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4,3"/>
+<circle cx="422.1" cy="176.9" r="42.4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="422.1" cy="176.9" r="19.1" fill="#0284c7" fill-opacity="0.25" stroke="#0369a1" stroke-width="1"/>
+<text x="422.1" y="179.9" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">CW</text>
+<circle cx="422.1" cy="303.1" r="42.4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="422.1" cy="303.1" r="19.1" fill="#0284c7" fill-opacity="0.25" stroke="#0369a1" stroke-width="1"/>
+<text x="422.1" y="306.1" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">CCW</text>
+<circle cx="370.5" cy="161.5" r="42.4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="370.5" cy="161.5" r="19.1" fill="#0284c7" fill-opacity="0.25" stroke="#0369a1" stroke-width="1"/>
+<text x="370.5" y="164.5" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">CCW</text>
+<circle cx="370.5" cy="318.5" r="42.4" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="370.5" cy="318.5" r="19.1" fill="#0284c7" fill-opacity="0.25" stroke="#0369a1" stroke-width="1"/>
+<text x="370.5" y="321.5" font-size="8" font-weight="700" fill="#0f172a" text-anchor="middle">CW</text>
+<rect x="330.4" y="128.3" width="16.9" height="223.3" rx="4" fill="#ecfccb" stroke="#65a30d" stroke-width="1.6"/>
+<text x="338.4" y="240.0" font-size="8" font-weight="700" fill="#3f6212" text-anchor="middle" transform="rotate(-90 338.4 240.0)">PVA PICKUP ROLLER</text>
+<line x1="314.2" y1="96.0" x2="325.8" y2="96.0" stroke="#dc2626" stroke-width="2"/>
+<text x="320.0" y="88.0" font-size="9" font-weight="700" fill="#dc2626" text-anchor="middle">15 mm gap</text>
+<line x1="468.2" y1="96.0" x2="479.0" y2="96.0" stroke="#dc2626" stroke-width="2"/>
+<text x="473.6" y="88.0" font-size="9" font-weight="700" fill="#dc2626" text-anchor="middle">14 mm gap</text>
+<text x="504.4" y="243.0" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">FRONT (+X)</text>
+<text x="102.5" y="243.0" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">REAR (-X)</text>
+<rect x="588" y="58" width="334" height="354" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="602" y="82" font-size="11.2" font-weight="700" fill="#0f172a">BOTTOM SCRUBBER &amp; WHEEL CLEARANCE</text>
+<text x="602" y="106" font-size="9" font-weight="700" fill="#0f172a">Deck Envelope:</text>
+<text x="602" y="119" font-size="8.6" fill="#475569">X = +40..+225 mm · Y = -165..+165 mm · Z = 0..135 mm</text>
+<text x="602" y="139" font-size="9" font-weight="700" fill="#0f172a">4-Brush Layout:</text>
+<text x="602" y="152" font-size="8.6" fill="#475569">Staggered counter-rotating pairs (~330 mm scrub swath)</text>
+<text x="602" y="172" font-size="9" font-weight="700" fill="#0f172a">Yaw Cancellation:</text>
+<text x="602" y="185" font-size="8.6" fill="#475569">Paired CW/CCW spin prevents side-drift on wet tile</text>
+<text x="602" y="205" font-size="9" font-weight="700" fill="#0f172a">Threshold Lift:</text>
+<text x="602" y="218" font-size="8.6" fill="#475569">+22 mm lift retraction clears 20 mm washroom sills</text>
+<text x="602" y="238" font-size="9" font-weight="700" fill="#0f172a">Splash Skirt:</text>
+<text x="602" y="251" font-size="8.6" fill="#475569">360° flexible EPDM skirt (red dashed) lifts for access</text>
+<text x="602" y="271" font-size="9" font-weight="700" fill="#0f172a">Swerve Clearance:</text>
+<text x="602" y="284" font-size="8.6" fill="#475569">15 mm hard gap to Ø120 mm swerve pods @ 360° steer</text>
+<text x="602" y="304" font-size="9" font-weight="700" fill="#0f172a">Castor Clearance:</text>
+<text x="602" y="317" font-size="8.6" fill="#475569">14 mm hard gap to Ø72 mm front castor sweep</text>
+<text x="602" y="337" font-size="9" font-weight="700" fill="#0f172a">Load Sharing:</text>
+<text x="602" y="350" font-size="8.6" fill="#475569">~65–70% on spring swerve pods; ~30–35% on 4 castors</text>
+<text x="602" y="370" font-size="9" font-weight="700" fill="#0f172a">Service Access:</text>
+<text x="602" y="383" font-size="8.6" fill="#475569">Lift front skirt for tool-free brush hub swap</text>
+</svg>

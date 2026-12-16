@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 410" width="940" height="410" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect x="0" y="0" width="940" height="410" fill="#ffffff" rx="6"/>
+  <text x="18" y="24" font-size="13" font-weight="700" fill="#0f172a">COMPLETE COORDINATED OPERATIONAL WORKFLOW (14-STEP SINGLE-ROBOT MISSION)</text>
+<text x="18" y="40" font-size="10" fill="#475569">Intended operational concept: floor cleaning and fixture cleaning execute as coordinated phases of ONE machine</text>
+<rect x="20" y="62" width="166" height="74" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+<circle cx="36" cy="80" r="10" fill="#475569"/>
+<text x="36" y="84" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="52" y="84" font-size="9.8" font-weight="700" fill="#0f172a">Start &amp; Self-Check</text>
+<text x="32" y="108" font-size="8.6" fill="#334155">Battery, tanks, stow</text>
+<line x1="186" y1="99.0" x2="200" y2="99.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="204,99.0 198,95.0 198,103.0" fill="#0f172a"/>
+<rect x="204" y="62" width="166" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="220" cy="80" r="10" fill="#2563eb"/>
+<text x="220" y="84" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="236" y="84" font-size="9.8" font-weight="700" fill="#0f172a">Navigate Washroom</text>
+<text x="216" y="108" font-size="8.6" fill="#334155">Swerve pods + 335Le</text>
+<line x1="370" y1="99.0" x2="384" y2="99.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="388,99.0 382,95.0 382,103.0" fill="#0f172a"/>
+<rect x="388" y="62" width="166" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="404" cy="80" r="10" fill="#2563eb"/>
+<text x="404" y="84" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="420" y="84" font-size="9.8" font-weight="700" fill="#0f172a">Detect Obstacles</text>
+<text x="400" y="108" font-size="8.6" fill="#334155">Doors, stalls &amp; fixtures</text>
+<line x1="554" y1="99.0" x2="568" y2="99.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="572,99.0 566,95.0 566,103.0" fill="#0f172a"/>
+<rect x="572" y="62" width="166" height="74" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+<circle cx="588" cy="80" r="10" fill="#334155"/>
+<text x="588" y="84" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="604" y="84" font-size="9.8" font-weight="700" fill="#0f172a">Clean Floor (Bottom)</text>
+<text x="584" y="108" font-size="8.6" fill="#334155">4-brush + roller recovery</text>
+<line x1="738" y1="99.0" x2="752" y2="99.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="756,99.0 750,95.0 750,103.0" fill="#0f172a"/>
+<rect x="756" y="62" width="166" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="772" cy="80" r="10" fill="#2563eb"/>
+<text x="772" y="84" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<text x="788" y="84" font-size="9.8" font-weight="700" fill="#0f172a">Position at Fixture</text>
+<text x="768" y="108" font-size="8.6" fill="#334155">Crab align &amp; lock base</text>
+<polyline points="839.0,136 839.0,151.0 103.0,151.0 103.0,162" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4,2"/>
+<polygon points="103.0,166 99.0,160 107.0,160" fill="#0f172a"/>
+<rect x="20" y="166" width="166" height="74" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="36" cy="184" r="10" fill="#dc2626"/>
+<text x="36" y="188" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<text x="52" y="188" font-size="9.8" font-weight="700" fill="#0f172a">Verify Occupancy</text>
+<text x="32" y="212" font-size="8.6" fill="#334155">Fail-closed stall check</text>
+<line x1="186" y1="203.0" x2="200" y2="203.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="204,203.0 198,199.0 198,207.0" fill="#0f172a"/>
+<rect x="204" y="166" width="166" height="74" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="220" cy="184" r="10" fill="#dc2626"/>
+<text x="220" y="188" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">7</text>
+<text x="236" y="188" font-size="9.8" font-weight="700" fill="#0f172a">Open Arm Shutter</text>
+<text x="216" y="212" font-size="8.6" fill="#334155">ONLY if empty verified</text>
+<line x1="370" y1="203.0" x2="384" y2="203.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="388,203.0 382,199.0 382,207.0" fill="#0f172a"/>
+<rect x="388" y="166" width="166" height="74" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="404" cy="184" r="10" fill="#0284c7"/>
+<text x="404" y="188" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">8</text>
+<text x="420" y="188" font-size="9.8" font-weight="700" fill="#0f172a">6-DOF Arm Inspect</text>
+<text x="400" y="212" font-size="8.6" fill="#334155">Arm 335Le locates dirt</text>
+<line x1="554" y1="203.0" x2="568" y2="203.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="572,203.0 566,199.0 566,207.0" fill="#0f172a"/>
+<rect x="572" y="166" width="166" height="74" rx="6" fill="#d1fae5" stroke="#059669" stroke-width="1.8"/>
+<circle cx="588" cy="184" r="10" fill="#059669"/>
+<text x="588" y="188" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">9</text>
+<text x="604" y="188" font-size="9.8" font-weight="700" fill="#0f172a">Select Tool &amp; Chem</text>
+<text x="584" y="212" font-size="8.6" fill="#334155">3 pods / isolated line</text>
+<line x1="738" y1="203.0" x2="752" y2="203.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="756,203.0 750,199.0 750,207.0" fill="#0f172a"/>
+<rect x="756" y="166" width="166" height="74" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="772" cy="184" r="10" fill="#0284c7"/>
+<text x="772" y="188" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">10</text>
+<text x="788" y="188" font-size="9.8" font-weight="700" fill="#0f172a">Controlled Clean</text>
+<text x="768" y="212" font-size="8.6" fill="#334155">Targeted scrub &amp; spray</text>
+<polyline points="839.0,240 839.0,255.0 103.0,255.0 103.0,266" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4,2"/>
+<polygon points="103.0,270 99.0,264 107.0,264" fill="#0f172a"/>
+<rect x="20" y="270" width="166" height="74" rx="6" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="36" cy="288" r="10" fill="#ca8a04"/>
+<text x="36" y="292" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">11</text>
+<text x="52" y="292" font-size="9.8" font-weight="700" fill="#0f172a">Inspect Result</text>
+<text x="32" y="316" font-size="8.6" fill="#334155">In-memory pass/retry</text>
+<line x1="186" y1="307.0" x2="200" y2="307.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="204,307.0 198,303.0 198,311.0" fill="#0f172a"/>
+<rect x="204" y="270" width="166" height="74" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="220" cy="288" r="10" fill="#0284c7"/>
+<text x="220" y="292" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">12</text>
+<text x="236" y="292" font-size="9.8" font-weight="700" fill="#0f172a">Close &amp; Stow Arm</text>
+<text x="216" y="316" font-size="8.6" fill="#334155">Lock shutter, rinse pod</text>
+<line x1="370" y1="307.0" x2="384" y2="307.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="388,307.0 382,303.0 382,311.0" fill="#0f172a"/>
+<rect x="388" y="270" width="166" height="74" rx="6" fill="#f1f5f9" stroke="#475569" stroke-width="1.8"/>
+<circle cx="404" cy="288" r="10" fill="#475569"/>
+<text x="404" y="292" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">13</text>
+<text x="420" y="292" font-size="9.8" font-weight="700" fill="#0f172a">Next Fixture Loop</text>
+<text x="400" y="316" font-size="8.6" fill="#334155">Repeat steps 5–12</text>
+<line x1="554" y1="307.0" x2="568" y2="307.0" stroke="#0f172a" stroke-width="1.8"/>
+<polygon points="572,307.0 566,303.0 566,311.0" fill="#0f172a"/>
+<rect x="572" y="270" width="166" height="74" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="588" cy="288" r="10" fill="#d97706"/>
+<text x="588" y="292" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">14</text>
+<text x="604" y="292" font-size="9.8" font-weight="700" fill="#0f172a">Return to Dock</text>
+<text x="584" y="316" font-size="8.6" fill="#334155">Charge 48V, 4G report</text>
+<rect x="756" y="270" width="166" height="74" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4,2"/>
+<text x="839" y="290" font-size="9" font-weight="700" fill="#991b1b" text-anchor="middle">SAFETY &amp; PRIVACY RULES</text>
+<text x="766" y="306" font-size="8" fill="#7f1d1d">• Uncertain stall ≠ empty</text>
+<text x="766" y="319" font-size="8" fill="#7f1d1d">• Frames discarded in RAM</text>
+<text x="766" y="332" font-size="8" fill="#7f1d1d">• Retry loop on step 11 fail</text>
+<rect x="20" y="362" width="900" height="34" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="470" y="383" font-size="9.2" font-weight="600" fill="#334155" text-anchor="middle">Status Note: This workflow represents the intended Rev 3.0 operational architecture; firmware &amp; ROS 2 autonomy nodes are not yet implemented in the workspace.</text>
+</svg>

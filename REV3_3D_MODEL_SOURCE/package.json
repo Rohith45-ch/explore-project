@@ -1,0 +1,18 @@
+{
+  "name": "rev3_3d_model_source",
+  "version": "3.0.0",
+  "type": "module",
+  "description": "Interactive 3D Three.js engineering model source for Hybrid Washroom Cleaning Robot Rev 3.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "export": "node scripts/export_glb.mjs",
+    "all": "npm run build && npm run export"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

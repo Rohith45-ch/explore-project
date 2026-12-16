@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>Hybrid Autonomous Washroom Cleaning Robot – Rev 3.0 | Interactive 3D Engineering Model</title>
+<style>
+  :root {
+    --bg-deep: #090f1d;
+    --bg-panel: #0f172a;
+    --bg-card: #162033;
+    --border: #27354d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --teal: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+  }
+  header {
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand h1 { font-size: 13.5px; font-weight: 700; color: #f8fafc; letter-spacing: 0.2px; }
+  .pill { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #1e3a5f; color: #7dd3fc; border: 1px solid #0284c7; white-space: nowrap; }
+  .pill-ok { background: #064e3b; color: #6ee7b7; border-color: #10b981; }
+  .pill-warn { background: #451a03; color: #fcd34d; border-color: #d97706; }
+
+  .toolbar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .btn-grp { display: flex; align-items: center; gap: 3px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 3px; }
+  button, select {
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid #334155;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.14s;
+    white-space: nowrap;
+  }
+  button:hover, select:hover { background: #334155; border-color: var(--accent); }
+  button.active { background: #0d9488; color: #fff; border-color: #14b8a6; }
+  .btn-sm { padding: 4px 7px; font-size: 10.5px; }
+  .btn-teal { background: #0f766e; border-color: #14b8a6; color: #fff; }
+  .btn-teal:hover { background: #0d9488; }
+  .btn-warn { background: #78350f; border-color: #d97706; color: #fef3c7; }
+
+  .workspace { flex: 1; display: flex; min-height: 0; }
+  .left-panel {
+    width: 280px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  .panel-hdr {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .panel-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--teal); }
+  .search-inp {
+    width: 100%;
+    background: #090f1d;
+    border: 1px solid #334155;
+    color: var(--text);
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+  .search-inp:focus { outline: none; border-color: var(--accent); }
+
+  #component-tree { flex: 1; overflow-y: auto; padding: 6px; }
+  .tree-root-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 7px; background: #172554; border: 1px solid #1d4ed8;
+    border-radius: 5px; font-weight: 700; font-size: 11px; margin-bottom: 6px;
+  }
+  .pill-mini { font-size: 9.5px; color: #93c5fd; font-family: monospace; }
+  .tree-sub { margin-bottom: 4px; border: 1px solid #1e293b; border-radius: 5px; background: #0b1222; }
+  .tree-sub summary {
+    padding: 5px 7px; cursor: pointer; font-weight: 700; font-size: 11px;
+    color: #cbd5e1; display: flex; justify-content: space-between; align-items: center;
+    list-style: none;
+  }
+  .tree-sub summary:hover { background: #162033; }
+  .tree-list { padding: 2px 4px 5px; }
+  .tree-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 11px;
+  }
+  .tree-item:hover { background: #1e293b; }
+  .tree-item.selected { background: #0c4a6e; border: 1px solid #38bdf8; color: #fff; }
+  .tree-item.hidden-node { opacity: 0.45; }
+  .tree-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .tree-id { font-family: monospace; font-size: 9.5px; color: var(--accent); font-weight: 700; }
+  .tree-btns { display: flex; gap: 2px; flex-shrink: 0; }
+  .tiny-btn { padding: 1px 4px; font-size: 10px; border-radius: 3px; background: #1e293b; border: 1px solid #334155; }
+
+  #viewport-wrap {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    background: radial-gradient(circle at 50% 42%, #162238 0%, #090f1d 85%);
+  }
+  #viewport { width: 100%; height: 100%; touch-action: none; }
+  #viewport canvas { display: block; width: 100%; height: 100%; }
+
+  #hover-tooltip {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+    background: rgba(9, 15, 29, 0.94);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 9px;
+    z-index: 30;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    max-width: 260px;
+  }
+  .tt-title { font-weight: 700; font-size: 11px; color: #f8fafc; margin-bottom: 2px; }
+  .tt-sub { font-size: 10px; color: var(--muted); }
+
+  #isolation-banner {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 10px;
+    background: rgba(15, 118, 110, 0.94); color: #fff; border: 1px solid #5eead4;
+    padding: 6px 12px; border-radius: 6px; z-index: 25; font-size: 11px; font-weight: 700;
+  }
+  #isolation-banner.show { display: flex; }
+
+  .float-bar {
+    position: absolute; bottom: 68px; left: 12px;
+    background: rgba(9, 15, 29, 0.92); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; display: none; align-items: center; gap: 8px; z-index: 20;
+    font-size: 11px;
+  }
+  #explode-bar { bottom: 108px; }
+
+  #hud-bottom {
+    position: absolute; bottom: 10px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: center; pointer-events: none;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .hud-pill {
+    background: rgba(9, 15, 29, 0.86); border: 1px solid var(--border);
+    border-radius: 5px; padding: 4px 8px; font-size: 10px; color: var(--muted);
+    pointer-events: auto;
+  }
+  .hud-pill b { color: #e2e8f0; }
+
+  .right-panel {
+    width: 356px;
+    background: var(--bg-panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex-shrink: 0;
+  }
+  .rtabs { display: flex; border-bottom: 1px solid var(--border); background: var(--bg-deep); }
+  .rtab-btn {
+    flex: 1; border: none; border-bottom: 2px solid transparent; border-radius: 0;
+    background: transparent; padding: 8px 4px; font-size: 10.5px; color: var(--muted);
+  }
+  .rtab-btn.active { color: #f8fafc; border-bottom-color: var(--teal); background: var(--bg-panel); }
+  .rtab-pane { display: none; flex: 1; overflow-y: auto; padding: 10px; flex-direction: column; gap: 9px; }
+  .rtab-pane.active { display: flex; }
+
+  .insp-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 9px 10px; }
+  .insp-card h3 { font-size: 10px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--teal); margin-bottom: 6px; }
+  .insp-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .comp-id-tag { font-family: monospace; font-weight: 700; color: var(--accent); font-size: 11.5px; }
+  .insp-name { font-size: 13px; font-weight: 700; color: #f8fafc; line-height: 1.3; }
+  .insp-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .insp-actions { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .insp-p { font-size: 11px; line-height: 1.45; color: #cbd5e1; }
+
+  .spec-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.45); font-size: 10.8px; }
+  .spec-row:last-child { border-bottom: none; }
+  .sk { color: var(--muted); flex-shrink: 0; }
+  .sv { color: #f8fafc; text-align: right; font-weight: 600; word-break: break-word; }
+
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 4px; }
+  .conn-chip { font-size: 10px; padding: 3px 6px; background: #1e293b; border: 1px solid #334155; border-radius: 4px; color: #bae6fd; }
+
+  .badge { font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
+  .badge-CONFIRMED { background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+  .badge-PROPOSED { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
+  .badge-ESTIMATE { background: #451a03; color: #fcd34d; border: 1px solid #d97706; }
+  .badge-UNVERIFIED { background: #450a0a; color: #fca5a5; border: 1px solid #ef4444; }
+
+  .notice-box {
+    background: rgba(127, 29, 29, 0.35); border: 1px solid #ef4444; border-radius: 5px;
+    padding: 6px 8px; font-size: 10.5px; color: #fecaca; line-height: 1.4;
+  }
+  .slider-row { display: grid; grid-template-columns: 95px 1fr 42px; align-items: center; gap: 6px; margin: 4px 0; font-size: 10.5px; }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; }
+
+  table.bom-tbl { width: 100%; border-collapse: collapse; font-size: 10.2px; }
+  table.bom-tbl th, table.bom-tbl td { text-align: left; padding: 4px 5px; border-bottom: 1px solid #1e293b; }
+  table.bom-tbl th { color: var(--teal); position: sticky; top: 0; background: var(--bg-card); }
+  table.bom-tbl tr:hover { background: #1e293b; cursor: pointer; }
+
+  .empty-state { padding: 18px 10px; text-align: center; color: var(--muted); line-height: 1.5; }
+  .empty-title { font-size: 13px; font-weight: 700; color: #f8fafc; margin-bottom: 6px; }
+
+  @media (max-width: 1024px) {
+    .left-panel { width: 210px; }
+    .right-panel { width: 290px; }
+  }
+  @media (max-width: 780px) {
+    .workspace { flex-direction: column; }
+    .left-panel, .right-panel { width: 100%; height: 220px; border: none; border-top: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>HYBRID WASHROOM CLEANING ROBOT — REV 3.0</h1>
+    <span class="pill">640 × 430 × 1120 mm</span>
+    <span class="pill pill-ok">ONE Integrated Machine</span>
+    <span class="pill pill-warn">Interactive Engineering Model</span>
+  </div>
+  <div class="toolbar">
+    <div class="btn-grp">
+      <button id="btn-complete">Complete Robot</button>
+      <button data-cam="front">Front</button>
+      <button data-cam="side">Side</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="bottom">Bottom</button>
+      <button data-cam="iso">Isometric</button>
+      <button id="btn-ortho">Perspective</button>
+    </div>
+    <div class="btn-grp">
+      <button id="btn-explode">Exploded View</button>
+      <button id="btn-trans">Transparency</button>
+      <button id="btn-section">Section Cut</button>
+      <button id="btn-dims" class="active">Dimensions</button>
+      <button id="btn-cg-overlay" class="active">CG &amp; Polygon</button>
+      <button id="btn-reset" class="btn-warn">Reset Assembly</button>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="left-panel">
+    <div class="panel-hdr">
+      <div class="panel-title">Component Hierarchy</div>
+      <input id="tree-search" class="search-inp" type="search" placeholder="Search component, ID, subsystem..."/>
+    </div>
+    <div id="component-tree"></div>
+  </aside>
+
+  <main id="viewport-wrap">
+    <div id="viewport"></div>
+    <div id="hover-tooltip"></div>
+    <div id="isolation-banner">
+      <span id="isolation-banner-text">ISOLATED</span>
+      <button id="btn-restore-iso" class="btn-sm">Restore Full Assembly</button>
+    </div>
+
+    <div id="explode-bar" class="float-bar">
+      <span>Explode:</span>
+      <input id="sl-explode" type="range" min="0" max="100" value="0" style="width:140px;"/>
+    </div>
+
+    <div id="section-bar" class="float-bar">
+      <span>Section Axis:</span>
+      <select id="sel-sec-axis">
+        <option value="Z">Z (Vertical)</option>
+        <option value="Y">Y (Left/Right)</option>
+        <option value="X">X (Front/Rear)</option>
+      </select>
+      <input id="sl-sec-pos" type="range" min="0" max="1150" value="600" style="width:130px;"/>
+      <span id="val-sec-pos" style="font-family:monospace;min-width:52px;">600 mm</span>
+    </div>
+
+    <div id="hud-bottom">
+      <div class="hud-pill"><b>Controls:</b> Drag = Orbit · Right-Drag / 2-Finger = Pan · Scroll = Zoom · Click = Inspect · Double-Click = Isolate</div>
+      <div class="hud-pill"><b>Tanks:</b> <span style="color:#60a5fa">T1 Blue 6L</span> · <span style="color:#34d399">T2 Green 7L</span> · <span style="color:#fb923c">T3 Orange 2L</span> · <span style="color:#c084fc">T4 Purple 1L</span></div>
+    </div>
+  </main>
+
+  <aside class="right-panel">
+    <div class="rtabs">
+      <button class="rtab-btn active" data-tab="inspector">Inspector</button>
+      <button class="rtab-btn" data-tab="kinematics">Demo &amp; Arm</button>
+      <button class="rtab-btn" data-tab="cg">Weight &amp; CG</button>
+      <button class="rtab-btn" data-tab="bom">BOM &amp; Export</button>
+    </div>
+
+    <div id="tab-inspector" class="rtab-pane active"></div>
+
+    <div id="tab-kinematics" class="rtab-pane">
+      <div class="notice-box">
+        <b>DEMONSTRATION CONTROLS:</b> Exact 6-DOF joint order, axes, link lengths (L1=350, L2=320, L3=120 mm), and limits are <b>UNVERIFIED / NOT FINAL CAD</b>.
+      </div>
+      <div class="insp-card">
+        <h3>6-DOF Robotic Arm Presets</h3>
+        <div id="arm-presets" class="preset-grid"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-arm-stow" class="btn-sm btn-teal" style="flex:1;">Reset to Stowed</button>
+          <button id="btn-shutter" class="btn-sm" style="flex:1;">Shutter: CLOSED (Safe)</button>
+        </div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Independent Joint Controls (Demo)</h3>
+        <div class="slider-row"><span>J1 (RS04 Yaw)</span><input id="sl-j1" type="range" min="-170" max="170" value="0"/><span id="val-j1" class="sv">0°</span></div>
+        <div class="slider-row"><span>J2 (RS04 Pitch)</span><input id="sl-j2" type="range" min="-135" max="85" value="-98"/><span id="val-j2" class="sv">-98°</span></div>
+        <div class="slider-row"><span>J3 (RS03 Elbow)</span><input id="sl-j3" type="range" min="-165" max="170" value="162"/><span id="val-j3" class="sv">162°</span></div>
+        <div class="slider-row"><span>J4 (RS03 Roll)</span><input id="sl-j4" type="range" min="-180" max="180" value="0"/><span id="val-j4" class="sv">0°</span></div>
+        <div class="slider-row"><span>J5 (RS02 Wrist)</span><input id="sl-j5" type="range" min="-170" max="120" value="-154"/><span id="val-j5" class="sv">-154°</span></div>
+        <div class="slider-row"><span>J6 (RS02 Tool)</span><input id="sl-j6" type="range" min="-180" max="180" value="0"/><span id="val-j6" class="sv">0°</span></div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Bottom 4-Brush Floor Scrubber (Demo)</h3>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;">
+          <button id="btn-brush-spin" class="btn-sm" style="flex:1;">Rotate 4 Brushes</button>
+          <button id="btn-scrub-lift" class="btn-sm" style="flex:1;">+22 mm Lift</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-scrub-iso" class="btn-sm" style="flex:1;">Isolate Scrubber</button>
+          <button id="btn-scrub-hide" class="btn-sm" style="flex:1;">Hide/Show Scrubber</button>
+        </div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Swerve Mobility (Crab Demo)</h3>
+        <div class="slider-row"><span>Steer Angle</span><input id="sl-swerve" type="range" min="-90" max="90" value="0"/><span id="val-swerve" class="sv">0°</span></div>
+        <button id="btn-crab-demo" class="btn-sm" style="width:100%;margin-top:4px;">Animate Swerve Crab Steering</button>
+      </div>
+
+      <div class="insp-card">
+        <h3>Chemical Tank Levels (16 L Provisional)</h3>
+        <div style="display:flex;gap:5px;margin-bottom:6px;">
+          <button id="btn-tanks-full" class="btn-sm btn-teal" style="flex:1;">All Tanks Full (16 L)</button>
+          <button id="btn-tanks-empty" class="btn-sm" style="flex:1;">All Tanks Empty (0 L)</button>
+        </div>
+        <div class="slider-row"><span>Fill Level</span><input id="sl-tank-fill" type="range" min="0" max="100" value="100"/><span id="val-tank-fill" class="sv">100%</span></div>
+      </div>
+    </div>
+
+    <div id="tab-cg" class="rtab-pane">
+      <div class="insp-card">
+        <h3>Documented Condition (REV3_WEIGHT_AND_CG_ANALYSIS.md)</h3>
+        <select id="sel-cg-case" style="width:100%;margin-bottom:8px;"></select>
+        <div id="cg-mode-note" style="font-size:10.5px;line-height:1.4;margin-bottom:6px;"></div>
+        <div class="spec-row"><span class="sk">Total Robot Mass</span><span id="cg-mass" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">CG (X, Y, Z)</span><span id="cg-xyz" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">ZMP (X, Y)</span><span id="cg-zmp" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">Min Polygon Margin</span><span id="cg-margin" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">Static Tilt Limit</span><span id="cg-tilt" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">F/R Weight Split</span><span id="cg-fr" class="sv">—</span></div>
+        <div class="spec-row"><span class="sk">L/R Weight Split</span><span id="cg-lr" class="sv">—</span></div>
+        <p id="cg-notes" class="insp-p" style="margin-top:6px;color:#94a3b8;"></p>
+      </div>
+
+      <div class="insp-card">
+        <h3>Mass Breakdown (ESTIMATE)</h3>
+        <div class="spec-row"><span class="sk">48 V, 30 Ah Battery</span><span class="sv">12.00 kg</span></div>
+        <div class="spec-row"><span class="sk">6-DOF Articulated Arm</span><span class="sv">10.02 kg</span></div>
+        <div class="spec-row"><span class="sk">Dry Base &amp; Shared Systems</span><span class="sv">58.16 kg</span></div>
+        <div class="spec-row"><span class="sk">Chemical Liquid Mass</span><span id="cg-liq-mass" class="sv">16.00 kg (100%)</span></div>
+        <div class="spec-row"><span class="sk">Support Polygon (4 Castors)</span><span class="sv">550 × 310 mm</span></div>
+        <div class="spec-row"><span class="sk">Swerve Wheel Preload</span><span class="sv">~65–70% static</span></div>
+      </div>
+    </div>
+
+    <div id="tab-bom" class="rtab-pane">
+      <div class="insp-card">
+        <h3>Export &amp; Documentation</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-export-glb" class="btn-sm btn-teal" style="flex:1;">Download .GLB Model</button>
+          <button id="btn-screenshot" class="btn-sm" style="flex:1;">Save Screenshot (.png)</button>
+        </div>
+      </div>
+      <div class="insp-card" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+        <h3>Bill of Materials &amp; Measurements</h3>
+        <input id="bom-search" class="search-inp" type="search" placeholder="Filter BOM..." style="margin-bottom:6px;"/>
+        <div style="overflow-y:auto;flex:1;">
+          <table class="bom-tbl">
+            <thead>
+              <tr><th>ID</th><th>Component</th><th>Mass(kg)</th><th>Status</th></tr>
+            </thead>
+            <tbody id="bom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- __APP_SCRIPT__ -->
+</body>
+</html>

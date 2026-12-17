@@ -15,7 +15,7 @@ Every subsystem, document, and simulation module is separated by category so you
 | **Phase 1: Operational Requirements** | [`docs/phase-1/`](docs/phase-1/operational-requirements.md) | Washroom fixtures, `600 mm` doorway rules, sanitation workflows | Phase 1 |
 | **Phase 2: BOM & Bus Architecture** | [`docs/phase-2/`](docs/phase-2/subsystem-bom-and-bus-architecture.md) | 48-item BOM (`₹6,90,779`), voltage/stroke reconciliation, buses | Phase 2 |
 | **End-Effector & Tooling** | [`docs/end-effector/`](docs/end-effector/autonomous-hand-tooling.md) | `J5` quick-change wrist hub, segregated brushes, utility gripper | Phase 2 |
-| **Research & ADR-001** | [`docs/research/`](docs/research/README.md) | Clean-sheet scrub-deck study & cylindrical roller vs. disc ADR-001 | Architecture / V2 |
+| **Research & V2 Hybrid Architecture** | [`docs/research/`](docs/research/README.md) | Clean-sheet scrub-deck ADR-001 & [`sh-wr1-hybrid-robot-research.md`](docs/research/sh-wr1-hybrid-robot-research.md) (arm + belly scrubber + side vacuum integration) | Architecture / V2 |
 | **Engineering Audits & PDFs** | [`docs/reports/`](docs/reports/README.md) | CAD/BOM audit, Global Benchmark PDF, 16-Company Dossier PDF, Visual Atlas PDF, and categorized `images/` | Phases 1–3 |
 
 ### 2. Hardware, CAD & Simulation (`cad/`, `sim/`, `ros2_ws/`)

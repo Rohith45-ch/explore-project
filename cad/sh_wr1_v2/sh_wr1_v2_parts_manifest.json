@@ -1,0 +1,3522 @@
+{
+  "Frame_SS316_RearDeckPlate": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 4.2,
+    "spec": "Passivated SS316 lower rear deck",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -115.0,
+        45.0
+      ],
+      "max": [
+        -145.0,
+        115.0,
+        55.0
+      ]
+    }
+  },
+  "Frame_SS316_BatteryTrayPlate": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 3.8,
+    "spec": "SS316 battery sump tray",
+    "bounds_mm": {
+      "min": [
+        -142.0,
+        -138.0,
+        44.0
+      ],
+      "max": [
+        -2.0,
+        138.0,
+        54.0
+      ]
+    }
+  },
+  "Frame_SS316_FrontCenterPlate": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.4,
+    "spec": "SS316 front bridge clear of front castors",
+    "bounds_mm": {
+      "min": [
+        182.0,
+        -120.0,
+        48.0
+      ],
+      "max": [
+        312.0,
+        62.0,
+        58.0
+      ]
+    }
+  },
+  "Frame_SS316_PortLowerRail": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.1,
+    "spec": "Port wheel-arch inner spar above wheel",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        122.0,
+        160.0
+      ],
+      "max": [
+        -145.0,
+        155.0,
+        285.0
+      ]
+    }
+  },
+  "Frame_SS316_StarboardLowerRail": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.1,
+    "spec": "Starboard lower spar",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -162.0,
+        160.0
+      ],
+      "max": [
+        -145.0,
+        -122.0,
+        285.0
+      ]
+    }
+  },
+  "Frame_VertPillar_RL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.4,
+    "spec": "Rear-left vertical column",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        198.0,
+        98.0
+      ],
+      "max": [
+        -292.0,
+        218.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_VertPillar_RR": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.4,
+    "spec": "Rear-right vertical column",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -218.0,
+        98.0
+      ],
+      "max": [
+        -292.0,
+        -198.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_VertPillar_FL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.4,
+    "spec": "Front-left vertical column",
+    "bounds_mm": {
+      "min": [
+        292.0,
+        198.0,
+        98.0
+      ],
+      "max": [
+        312.0,
+        218.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_VertPillar_MidPocket": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.2,
+    "spec": "Starboard pocket inner structural column",
+    "bounds_mm": {
+      "min": [
+        25.0,
+        -78.0,
+        302.0
+      ],
+      "max": [
+        48.0,
+        -68.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_MidDeck_MainFluidBay": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 4.8,
+    "spec": "Mid SS316 deck supporting 12L/14L/1.5L tanks",
+    "bounds_mm": {
+      "min": [
+        -310.0,
+        -68.0,
+        290.0
+      ],
+      "max": [
+        310.0,
+        120.0,
+        300.0
+      ]
+    }
+  },
+  "Frame_MidDeck_PortDryShelf": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.8,
+    "spec": "Port cyclone & HEPA support flange",
+    "bounds_mm": {
+      "min": [
+        -260.0,
+        122.0,
+        305.0
+      ],
+      "max": [
+        -120.0,
+        216.0,
+        312.0
+      ]
+    }
+  },
+  "Frame_MidDeck_StarboardPocketFloor": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.4,
+    "spec": "Starboard pocket floor for LFT-01 mast & 5-tool rack",
+    "bounds_mm": {
+      "min": [
+        50.0,
+        -218.0,
+        290.0
+      ],
+      "max": [
+        310.0,
+        -74.0,
+        300.0
+      ]
+    }
+  },
+  "Frame_PocketBulkhead_Inner": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 3.4,
+    "spec": "Pocket vertical partition isolating fluids from arm",
+    "bounds_mm": {
+      "min": [
+        -290.0,
+        -80.0,
+        302.0
+      ],
+      "max": [
+        308.0,
+        -72.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_PocketBulkhead_Rear": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.8,
+    "spec": "Rear pocket bulkhead behind LFT-01 tower",
+    "bounds_mm": {
+      "min": [
+        -290.0,
+        -218.0,
+        302.0
+      ],
+      "max": [
+        48.0,
+        -82.0,
+        752.0
+      ]
+    }
+  },
+  "Frame_UpperIP65Bulkhead_Main": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 3.4,
+    "spec": "IP65 sealed attic floor (Port/Center)",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -76.0,
+        755.0
+      ],
+      "max": [
+        312.0,
+        218.0,
+        768.0
+      ]
+    }
+  },
+  "Frame_UpperIP65Bulkhead_RearS": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.9,
+    "spec": "IP65 attic floor (Starboard Rear)",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -218.0,
+        755.0
+      ],
+      "max": [
+        48.0,
+        -76.0,
+        768.0
+      ]
+    }
+  },
+  "Frame_UpperPocketRoof_FrontS": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.5,
+    "spec": "Pocket roof over 5-tool rack (open mast chimney behind X=+155mm)",
+    "bounds_mm": {
+      "min": [
+        155.0,
+        -218.0,
+        755.0
+      ],
+      "max": [
+        312.0,
+        -76.0,
+        768.0
+      ]
+    }
+  },
+  "Frame_AtticMastWall_Inner": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.6,
+    "spec": "Sealed IP65 chimney wall separating electronics from LFT-01 lift",
+    "bounds_mm": {
+      "min": [
+        44.0,
+        -82.0,
+        768.0
+      ],
+      "max": [
+        158.0,
+        -74.0,
+        986.0
+      ]
+    }
+  },
+  "Frame_AtticMastWall_Rear": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.5,
+    "spec": "Sealed IP65 chimney rear wall behind LFT-01",
+    "bounds_mm": {
+      "min": [
+        42.0,
+        -218.0,
+        768.0
+      ],
+      "max": [
+        49.0,
+        -82.0,
+        986.0
+      ]
+    }
+  },
+  "Frame_AtticPost_FL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.35,
+    "spec": "Attic corner post",
+    "bounds_mm": {
+      "min": [
+        291.0,
+        197.0,
+        769.0
+      ],
+      "max": [
+        309.0,
+        215.0,
+        985.0
+      ]
+    }
+  },
+  "Frame_IP68Gland_FL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.05,
+    "spec": "IP68 sealed cable gland",
+    "bounds_mm": {
+      "min": [
+        205.3,
+        102.3,
+        753.0
+      ],
+      "max": [
+        226.7,
+        124.3,
+        771.0
+      ]
+    }
+  },
+  "Frame_AtticPost_FR": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.35,
+    "spec": "Attic corner post",
+    "bounds_mm": {
+      "min": [
+        291.0,
+        -215.0,
+        769.0
+      ],
+      "max": [
+        309.0,
+        -197.0,
+        985.0
+      ]
+    }
+  },
+  "Frame_IP68Gland_FR": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.05,
+    "spec": "IP68 sealed cable gland",
+    "bounds_mm": {
+      "min": [
+        205.3,
+        102.3,
+        753.0
+      ],
+      "max": [
+        226.7,
+        124.3,
+        771.0
+      ]
+    }
+  },
+  "Frame_AtticPost_RL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.35,
+    "spec": "Attic corner post",
+    "bounds_mm": {
+      "min": [
+        -309.0,
+        197.0,
+        769.0
+      ],
+      "max": [
+        -291.0,
+        215.0,
+        985.0
+      ]
+    }
+  },
+  "Frame_IP68Gland_RL": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.05,
+    "spec": "IP68 sealed cable gland",
+    "bounds_mm": {
+      "min": [
+        -226.7,
+        102.3,
+        753.0
+      ],
+      "max": [
+        -205.3,
+        124.3,
+        771.0
+      ]
+    }
+  },
+  "Frame_AtticPost_RR": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.35,
+    "spec": "Attic corner post",
+    "bounds_mm": {
+      "min": [
+        -309.0,
+        -215.0,
+        769.0
+      ],
+      "max": [
+        -291.0,
+        -197.0,
+        985.0
+      ]
+    }
+  },
+  "Frame_IP68Gland_RR": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.05,
+    "spec": "IP68 sealed cable gland",
+    "bounds_mm": {
+      "min": [
+        -226.7,
+        102.3,
+        753.0
+      ],
+      "max": [
+        -205.3,
+        124.3,
+        771.0
+      ]
+    }
+  },
+  "Frame_RoofColdPlate_Main": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 2.1,
+    "spec": "Bonded Al roof cold-plate heatsink",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -76.0,
+        986.0
+      ],
+      "max": [
+        312.0,
+        218.0,
+        996.0
+      ]
+    }
+  },
+  "Frame_RoofColdPlate_RearS": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.5,
+    "spec": "Roof cold-plate starboard rear",
+    "bounds_mm": {
+      "min": [
+        -312.0,
+        -218.0,
+        986.0
+      ],
+      "max": [
+        48.0,
+        -76.0,
+        996.0
+      ]
+    }
+  },
+  "Frame_RoofColdPlate_FrontS": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.3,
+    "spec": "Pocket roof trim cap",
+    "bounds_mm": {
+      "min": [
+        155.0,
+        -218.0,
+        986.0
+      ],
+      "max": [
+        312.0,
+        -76.0,
+        996.0
+      ]
+    }
+  },
+  "Frame_SafetyBumper_Front": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.2,
+    "spec": "Tactile E-stop front bumper (X=+330mm)",
+    "bounds_mm": {
+      "min": [
+        316.0,
+        -215.0,
+        36.0
+      ],
+      "max": [
+        330.0,
+        215.0,
+        88.0
+      ]
+    }
+  },
+  "Frame_SafetyBumper_Rear": {
+    "layer": "V2_STRUCTURAL_CHASSIS",
+    "explode": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 1.0,
+    "spec": "Tactile rear bumper (X=-330mm)",
+    "bounds_mm": {
+      "min": [
+        -330.0,
+        -215.0,
+        52.0
+      ],
+      "max": [
+        -316.0,
+        215.0,
+        92.0
+      ]
+    }
+  },
+  "Shell_PortServiceDoor_F": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      0.48,
+      0.05
+    ],
+    "mass_kg": 1.8,
+    "spec": "Port front door w/ dry-vac shoe recess",
+    "bounds_mm": {
+      "min": [
+        32.0,
+        222.0,
+        95.0
+      ],
+      "max": [
+        314.0,
+        230.0,
+        752.0
+      ]
+    }
+  },
+  "Shell_PortServiceDoor_R": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      0.48,
+      0.05
+    ],
+    "mass_kg": 1.6,
+    "spec": "Port rear cyclone/HEPA access door",
+    "bounds_mm": {
+      "min": [
+        -314.0,
+        222.0,
+        160.0
+      ],
+      "max": [
+        -140.0,
+        230.0,
+        752.0
+      ]
+    }
+  },
+  "Shell_RearServiceDoor": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      -0.42,
+      0.0,
+      0.05
+    ],
+    "mass_kg": 2.2,
+    "spec": "Rear hinged service door",
+    "bounds_mm": {
+      "min": [
+        -326.0,
+        -216.0,
+        105.0
+      ],
+      "max": [
+        -316.0,
+        216.0,
+        752.0
+      ]
+    }
+  },
+  "Shell_FrontArmorPanel": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.42,
+      0.0,
+      0.05
+    ],
+    "mass_kg": 2.0,
+    "spec": "Front bulkhead armor panel",
+    "bounds_mm": {
+      "min": [
+        316.0,
+        -70.0,
+        95.0
+      ],
+      "max": [
+        326.0,
+        216.0,
+        752.0
+      ]
+    }
+  },
+  "Shell_StarboardRearFlank": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      -0.48,
+      0.05
+    ],
+    "mass_kg": 1.8,
+    "spec": "Starboard rear service panel",
+    "bounds_mm": {
+      "min": [
+        -314.0,
+        -230.0,
+        160.0
+      ],
+      "max": [
+        48.0,
+        -222.0,
+        752.0
+      ]
+    }
+  },
+  "Shell_AtticHood_Port": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      0.42,
+      0.16
+    ],
+    "mass_kg": 0.9,
+    "spec": "Upper attic port shroud",
+    "bounds_mm": {
+      "min": [
+        -316.0,
+        220.0,
+        769.0
+      ],
+      "max": [
+        316.0,
+        230.0,
+        996.0
+      ]
+    }
+  },
+  "Shell_AtticHood_StarboardRear": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      -0.42,
+      0.16
+    ],
+    "mass_kg": 0.6,
+    "spec": "Upper attic starboard rear shroud",
+    "bounds_mm": {
+      "min": [
+        -316.0,
+        -230.0,
+        769.0
+      ],
+      "max": [
+        48.0,
+        -220.0,
+        996.0
+      ]
+    }
+  },
+  "Shell_AtticHood_StarboardFront": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.0,
+      -0.42,
+      0.16
+    ],
+    "mass_kg": 0.3,
+    "spec": "Upper pocket roof starboard shroud (clear of LFT-01 chimney)",
+    "bounds_mm": {
+      "min": [
+        155.0,
+        -230.0,
+        769.0
+      ],
+      "max": [
+        316.0,
+        -220.0,
+        996.0
+      ]
+    }
+  },
+  "Shell_AtticHood_Rear": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      -0.36,
+      0.0,
+      0.16
+    ],
+    "mass_kg": 0.8,
+    "spec": "Upper attic rear shroud",
+    "bounds_mm": {
+      "min": [
+        -326.0,
+        -220.0,
+        769.0
+      ],
+      "max": [
+        -316.0,
+        220.0,
+        996.0
+      ]
+    }
+  },
+  "Shell_AtticHood_Front": {
+    "layer": "V2_SHELL_AND_PANELS",
+    "explode": [
+      0.36,
+      0.0,
+      0.16
+    ],
+    "mass_kg": 0.9,
+    "spec": "Upper attic front shroud",
+    "bounds_mm": {
+      "min": [
+        316.0,
+        -220.0,
+        769.0
+      ],
+      "max": [
+        326.0,
+        220.0,
+        996.0
+      ]
+    }
+  },
+  "DRV_WheelTire_Port_L": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 1.4,
+    "spec": "\u00d8150x45mm wet-grip polyurethane tire",
+    "bounds_mm": {
+      "min": [
+        -130.0,
+        173.0,
+        -0.0
+      ],
+      "max": [
+        20.0,
+        217.0,
+        150.0
+      ]
+    }
+  },
+  "DRV_WheelHub_Port_L": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.6,
+    "spec": "CNC drive hub",
+    "bounds_mm": {
+      "min": [
+        -101.0,
+        171.5,
+        29.0
+      ],
+      "max": [
+        -9.0,
+        218.5,
+        121.0
+      ]
+    }
+  },
+  "DRV_Motor200W_Port_L": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 2.1,
+    "spec": "200W 48V 30:1 planetary BLDC gearmotor (15.66 N.m cont)",
+    "bounds_mm": {
+      "min": [
+        -88.0,
+        121.0,
+        42.0
+      ],
+      "max": [
+        -22.0,
+        169.0,
+        108.0
+      ]
+    }
+  },
+  "DRV_RockerBeam_Port_L": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 1.1,
+    "spec": "4.5:1 preload rocker suspension arm (67.4% drive load share)",
+    "bounds_mm": {
+      "min": [
+        -115.0,
+        140.0,
+        112.0
+      ],
+      "max": [
+        5.0,
+        160.0,
+        138.0
+      ]
+    }
+  },
+  "DRV_RockerSpring_Port_L": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.3,
+    "spec": "Rocker preload coil spring",
+    "bounds_mm": {
+      "min": [
+        -38.6,
+        136.0,
+        140.0
+      ],
+      "max": [
+        -11.4,
+        164.0,
+        190.0
+      ]
+    }
+  },
+  "DRV_WheelTire_Starboard_R": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 1.4,
+    "spec": "\u00d8150x45mm wet-grip polyurethane tire",
+    "bounds_mm": {
+      "min": [
+        -130.0,
+        -217.0,
+        -0.0
+      ],
+      "max": [
+        20.0,
+        -173.0,
+        150.0
+      ]
+    }
+  },
+  "DRV_WheelHub_Starboard_R": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.6,
+    "spec": "CNC drive hub",
+    "bounds_mm": {
+      "min": [
+        -101.0,
+        -218.5,
+        29.0
+      ],
+      "max": [
+        -9.0,
+        -171.5,
+        121.0
+      ]
+    }
+  },
+  "DRV_Motor200W_Starboard_R": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 2.1,
+    "spec": "200W 48V 30:1 planetary BLDC gearmotor (15.66 N.m cont)",
+    "bounds_mm": {
+      "min": [
+        -88.0,
+        -169.0,
+        42.0
+      ],
+      "max": [
+        -22.0,
+        -121.0,
+        108.0
+      ]
+    }
+  },
+  "DRV_RockerBeam_Starboard_R": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 1.1,
+    "spec": "4.5:1 preload rocker suspension arm (67.4% drive load share)",
+    "bounds_mm": {
+      "min": [
+        -115.0,
+        -160.0,
+        112.0
+      ],
+      "max": [
+        5.0,
+        -140.0,
+        138.0
+      ]
+    }
+  },
+  "DRV_RockerSpring_Starboard_R": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.3,
+    "spec": "Rocker preload coil spring",
+    "bounds_mm": {
+      "min": [
+        -38.6,
+        -164.0,
+        140.0
+      ],
+      "max": [
+        -11.4,
+        -136.0,
+        190.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelA_FL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        192.5,
+        110.0,
+        -0.0
+      ],
+      "max": [
+        267.5,
+        124.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelB_FL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        192.5,
+        86.0,
+        -0.0
+      ],
+      "max": [
+        267.5,
+        100.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorYoke_FL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.35,
+    "spec": "SS316 swivel fork",
+    "bounds_mm": {
+      "min": [
+        208.0,
+        81.0,
+        36.0
+      ],
+      "max": [
+        252.0,
+        129.0,
+        88.0
+      ]
+    }
+  },
+  "DRV_TwinCastorPlate_FL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.15,
+    "spec": "Swivel bearing plate",
+    "bounds_mm": {
+      "min": [
+        202.4,
+        77.0,
+        88.0
+      ],
+      "max": [
+        257.6,
+        133.0,
+        96.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelA_FR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        192.5,
+        -160.0,
+        -0.0
+      ],
+      "max": [
+        267.5,
+        -146.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelB_FR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        192.5,
+        -184.0,
+        -0.0
+      ],
+      "max": [
+        267.5,
+        -170.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorYoke_FR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.35,
+    "spec": "SS316 swivel fork",
+    "bounds_mm": {
+      "min": [
+        208.0,
+        -189.0,
+        36.0
+      ],
+      "max": [
+        252.0,
+        -141.0,
+        88.0
+      ]
+    }
+  },
+  "DRV_TwinCastorPlate_FR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.15,
+    "spec": "Swivel bearing plate",
+    "bounds_mm": {
+      "min": [
+        202.4,
+        -193.0,
+        88.0
+      ],
+      "max": [
+        257.6,
+        -137.0,
+        96.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelA_RL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        -262.5,
+        165.0,
+        -0.0
+      ],
+      "max": [
+        -187.5,
+        179.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelB_RL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        -262.5,
+        141.0,
+        -0.0
+      ],
+      "max": [
+        -187.5,
+        155.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorYoke_RL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.35,
+    "spec": "SS316 swivel fork",
+    "bounds_mm": {
+      "min": [
+        -247.0,
+        136.0,
+        36.0
+      ],
+      "max": [
+        -203.0,
+        184.0,
+        88.0
+      ]
+    }
+  },
+  "DRV_TwinCastorPlate_RL": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.15,
+    "spec": "Swivel bearing plate",
+    "bounds_mm": {
+      "min": [
+        -252.6,
+        132.0,
+        88.0
+      ],
+      "max": [
+        -197.4,
+        188.0,
+        96.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelA_RR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        -262.5,
+        -155.0,
+        -0.0
+      ],
+      "max": [
+        -187.5,
+        -141.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorWheelB_RR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.25,
+    "spec": "\u00d875mm twin-wheel PU castor",
+    "bounds_mm": {
+      "min": [
+        -262.5,
+        -179.0,
+        -0.0
+      ],
+      "max": [
+        -187.5,
+        -165.0,
+        75.0
+      ]
+    }
+  },
+  "DRV_TwinCastorYoke_RR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.35,
+    "spec": "SS316 swivel fork",
+    "bounds_mm": {
+      "min": [
+        -247.0,
+        -184.0,
+        36.0
+      ],
+      "max": [
+        -203.0,
+        -136.0,
+        88.0
+      ]
+    }
+  },
+  "DRV_TwinCastorPlate_RR": {
+    "layer": "V2_MOBILITY_ROCKER_DRIVE",
+    "explode": [
+      0.0,
+      0.0,
+      -0.14
+    ],
+    "mass_kg": 0.15,
+    "spec": "Swivel bearing plate",
+    "bounds_mm": {
+      "min": [
+        -252.6,
+        -188.0,
+        88.0
+      ],
+      "max": [
+        -197.4,
+        -132.0,
+        96.0
+      ]
+    }
+  },
+  "FLR_CylindricalRoller_320mm": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 2.2,
+    "spec": "\u00d8100x320mm cylindrical scrub roller (1350 RPM)",
+    "bounds_mm": {
+      "min": [
+        70.0,
+        -178.0,
+        -0.0
+      ],
+      "max": [
+        170.0,
+        138.0,
+        100.0
+      ]
+    }
+  },
+  "FLR_RollerSwingCradle": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 1.8,
+    "spec": "Spring-loaded swing-arm roller shroud",
+    "bounds_mm": {
+      "min": [
+        68.0,
+        -186.0,
+        96.0
+      ],
+      "max": [
+        172.0,
+        146.0,
+        114.0
+      ]
+    }
+  },
+  "FLR_RollerDriveMotor_200W": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 1.1,
+    "spec": "200W BLDC cylindrical brush motor",
+    "bounds_mm": {
+      "min": [
+        96.0,
+        -183.0,
+        111.0
+      ],
+      "max": [
+        144.0,
+        -127.0,
+        159.0
+      ]
+    }
+  },
+  "FLR_DeckLiftActuator_25mm": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.7,
+    "spec": "Motorized >=25mm threshold lift actuator",
+    "bounds_mm": {
+      "min": [
+        102.0,
+        -38.0,
+        116.0
+      ],
+      "max": [
+        138.0,
+        -2.0,
+        194.0
+      ]
+    }
+  },
+  "FLR_SprayBar_3Nozzle": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.25,
+    "spec": "3-nozzle EO/HOCl floor spray bar",
+    "bounds_mm": {
+      "min": [
+        172.0,
+        -160.0,
+        66.0
+      ],
+      "max": [
+        184.0,
+        120.0,
+        78.0
+      ]
+    }
+  },
+  "FLR_DebrisHopper_08L": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.8,
+    "spec": "0.8L removable slide-out hair & debris hopper",
+    "bounds_mm": {
+      "min": [
+        8.0,
+        -170.0,
+        18.0
+      ],
+      "max": [
+        62.0,
+        135.0,
+        90.0
+      ]
+    }
+  },
+  "FLR_SS316_CombLip": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.2,
+    "spec": "SS316 detangling comb scraper",
+    "bounds_mm": {
+      "min": [
+        62.0,
+        -165.0,
+        36.0
+      ],
+      "max": [
+        70.0,
+        130.0,
+        48.0
+      ]
+    }
+  },
+  "FLR_EdgeSweeper_Port": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.35,
+    "spec": "Retractable front edge sweeper (stowed inside 660x460mm)",
+    "bounds_mm": {
+      "min": [
+        236.0,
+        1.0,
+        10.0
+      ],
+      "max": [
+        324.0,
+        89.0,
+        22.0
+      ]
+    }
+  },
+  "FLR_EdgeSweeper_Starboard": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.35,
+    "spec": "Retractable front edge sweeper (stowed inside 660x460mm)",
+    "bounds_mm": {
+      "min": [
+        236.0,
+        -119.0,
+        10.0
+      ],
+      "max": [
+        324.0,
+        -31.0,
+        22.0
+      ]
+    }
+  },
+  "FLR_VSqueegeeWing_L": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.6,
+    "spec": "410mm curved V-squeegee blade (left)",
+    "bounds_mm": {
+      "min": [
+        -318.7,
+        1.9,
+        0.0
+      ],
+      "max": [
+        -271.3,
+        204.1,
+        42.0
+      ]
+    }
+  },
+  "FLR_VSqueegeeWing_R": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.6,
+    "spec": "410mm curved V-squeegee blade (right)",
+    "bounds_mm": {
+      "min": [
+        -318.7,
+        -204.1,
+        0.0
+      ],
+      "max": [
+        -271.3,
+        -1.9,
+        42.0
+      ]
+    }
+  },
+  "FLR_SqueegeeCarrierNeck": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 0.8,
+    "spec": "Floating \u00b115 deg castered squeegee lift neck",
+    "bounds_mm": {
+      "min": [
+        -295.0,
+        -55.0,
+        44.0
+      ],
+      "max": [
+        -270.0,
+        55.0,
+        85.0
+      ]
+    }
+  },
+  "FLR_Domel457_WetTurbine": {
+    "layer": "V2_FLOOR_SCRUB_CYL_DECK",
+    "explode": [
+      0.0,
+      0.0,
+      -0.26
+    ],
+    "mass_kg": 1.8,
+    "spec": "Domel 457 48V 360W bypass wet recovery turbine (18 L/s @ 8.4 kPa)",
+    "bounds_mm": {
+      "min": [
+        -157.0,
+        -37.0,
+        661.0
+      ],
+      "max": [
+        -33.0,
+        87.0,
+        743.0
+      ]
+    }
+  },
+  "VAC_PortDropShoe_240mm": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 1.1,
+    "spec": "240mm port dry-vac drop shoe (swings +35mm to 495mm corridor reach)",
+    "bounds_mm": {
+      "min": [
+        32.0,
+        158.0,
+        8.0
+      ],
+      "max": [
+        272.0,
+        222.0,
+        62.0
+      ]
+    }
+  },
+  "VAC_DropShoeBrushRoll_40W": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.35,
+    "spec": "40W dry carpet/tile brush roll",
+    "bounds_mm": {
+      "min": [
+        47.0,
+        175.0,
+        7.0
+      ],
+      "max": [
+        257.0,
+        205.0,
+        37.0
+      ]
+    }
+  },
+  "VAC_SplashShutterGate": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.2,
+    "spec": "Wet-mode silicone splash seal gate",
+    "bounds_mm": {
+      "min": [
+        42.0,
+        152.0,
+        10.0
+      ],
+      "max": [
+        262.0,
+        157.0,
+        58.0
+      ]
+    }
+  },
+  "VAC_DropShoeLiftActuator": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.4,
+    "spec": "Dry shoe +25mm retract & +35mm swing actuator",
+    "bounds_mm": {
+      "min": [
+        137.4,
+        175.0,
+        65.0
+      ],
+      "max": [
+        166.6,
+        205.0,
+        125.0
+      ]
+    }
+  },
+  "VAC_DryDustBin_3L": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.7,
+    "spec": "3.0L pull-out dry dust bin (above drive wheel)",
+    "bounds_mm": {
+      "min": [
+        -242.0,
+        128.0,
+        168.0
+      ],
+      "max": [
+        -138.0,
+        214.0,
+        302.0
+      ]
+    }
+  },
+  "VAC_CycloneSeparator": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.8,
+    "spec": "Vertical cyclone pre-separator",
+    "bounds_mm": {
+      "min": [
+        -236.0,
+        125.0,
+        317.0
+      ],
+      "max": [
+        -144.0,
+        217.0,
+        527.0
+      ]
+    }
+  },
+  "VAC_H13_HEPA_Filter": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 0.35,
+    "spec": "Pleated H13 HEPA dry exhaust cartridge",
+    "bounds_mm": {
+      "min": [
+        -234.0,
+        127.0,
+        539.0
+      ],
+      "max": [
+        -146.0,
+        215.0,
+        631.0
+      ]
+    }
+  },
+  "VAC_Domel758_DryBlower": {
+    "layer": "V2_PORT_SIDE_DRY_VAC",
+    "explode": [
+      0.0,
+      0.42,
+      0.02
+    ],
+    "mass_kg": 1.2,
+    "spec": "Domel 758 48V 320W thru-flow dry blower (24 L/s @ 6.4 kPa)",
+    "bounds_mm": {
+      "min": [
+        -238.0,
+        123.0,
+        642.0
+      ],
+      "max": [
+        -142.0,
+        219.0,
+        738.0
+      ]
+    }
+  },
+  "PWR_BatteryPack_48V40Ah": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 16.5,
+    "spec": "48.0V (15S) 40Ah LiFePO4 pack (1,920 Wh) + 100A Smart BMS",
+    "bounds_mm": {
+      "min": [
+        -138.0,
+        -128.0,
+        58.0
+      ],
+      "max": [
+        -8.0,
+        128.0,
+        236.0
+      ]
+    }
+  },
+  "PWR_SmartBMS_Board": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 0.45,
+    "spec": "15S 100A Smart BMS CAN telemetry",
+    "bounds_mm": {
+      "min": [
+        -132.0,
+        -90.0,
+        238.0
+      ],
+      "max": [
+        -14.0,
+        90.0,
+        252.0
+      ]
+    }
+  },
+  "PWR_RegenBrakeClamp_5Ohm100W": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 0.55,
+    "spec": "5 Ohm 100W active regen clamp (<54.8V ZLAC protection)",
+    "bounds_mm": {
+      "min": [
+        -230.0,
+        -105.0,
+        236.0
+      ],
+      "max": [
+        -155.0,
+        -15.0,
+        282.0
+      ]
+    }
+  },
+  "PWR_AlbrightSW80_Contactor": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 0.75,
+    "spec": "Albright SW80 100A main contactor + pre-charge & MIDI fuse",
+    "bounds_mm": {
+      "min": [
+        -230.0,
+        5.0,
+        210.0
+      ],
+      "max": [
+        -155.0,
+        95.0,
+        282.0
+      ]
+    }
+  },
+  "PWR_IsoDCDC_48to24V_40A": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 1.4,
+    "spec": "Isolated 48V->24V 40A (960W) regulated converter for arm & fluidics",
+    "bounds_mm": {
+      "min": [
+        -220.0,
+        -185.0,
+        772.0
+      ],
+      "max": [
+        -85.0,
+        -45.0,
+        838.0
+      ]
+    }
+  },
+  "PWR_SafetyRelay_G7SA_STO": {
+    "layer": "V2_POWER_48V_24V_PDU",
+    "explode": [
+      0.0,
+      0.0,
+      -0.06
+    ],
+    "mass_kg": 0.45,
+    "spec": "Dual-channel G7SA Cat.3 STO safety relay board",
+    "bounds_mm": {
+      "min": [
+        -220.0,
+        45.0,
+        772.0
+      ],
+      "max": [
+        -85.0,
+        175.0,
+        822.0
+      ]
+    }
+  },
+  "WAT_01_CleanTank_12L": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 1.8,
+    "spec": "12.0L Rotomolded HDPE Clean Water Tank",
+    "bounds_mm": {
+      "min": [
+        32.0,
+        -65.0,
+        304.0
+      ],
+      "max": [
+        252.0,
+        105.0,
+        644.0
+      ]
+    }
+  },
+  "WAT_01_CleanLiquidLevel": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 10.2,
+    "spec": "Clean water working fill (~85%)",
+    "bounds_mm": {
+      "min": [
+        39.0,
+        -58.0,
+        311.0
+      ],
+      "max": [
+        245.0,
+        98.0,
+        575.0
+      ]
+    }
+  },
+  "WAT_02_DirtyTank_14L": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 2.1,
+    "spec": "14.0L Recovery Tank (>12L clean capacity)",
+    "bounds_mm": {
+      "min": [
+        -212.0,
+        -65.0,
+        304.0
+      ],
+      "max": [
+        18.0,
+        114.0,
+        654.0
+      ]
+    }
+  },
+  "WAT_02_DirtyLiquidLevel": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 3.0,
+    "spec": "Dirty recovery water level",
+    "bounds_mm": {
+      "min": [
+        -205.0,
+        -58.0,
+        311.0
+      ],
+      "max": [
+        11.0,
+        107.0,
+        420.0
+      ]
+    }
+  },
+  "WAT_02_MeshHairBasket": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 0.35,
+    "spec": "Removable SS316 hair strainer basket + float cutoff",
+    "bounds_mm": {
+      "min": [
+        -191.0,
+        -11.0,
+        480.0
+      ],
+      "max": [
+        -119.0,
+        61.0,
+        610.0
+      ]
+    }
+  },
+  "EXC_02_DescalerPod_1_5L": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 0.45,
+    "spec": "1.5L Acid Descaler Pod (FKM/PVDF wetted)",
+    "bounds_mm": {
+      "min": [
+        -302.0,
+        -65.0,
+        495.0
+      ],
+      "max": [
+        -224.0,
+        98.0,
+        665.0
+      ]
+    }
+  },
+  "WAT_05_BrinePod_1_5L": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 0.45,
+    "spec": "1.5L NaCl Brine Pod",
+    "bounds_mm": {
+      "min": [
+        -302.0,
+        -65.0,
+        304.0
+      ],
+      "max": [
+        -224.0,
+        30.0,
+        480.0
+      ]
+    }
+  },
+  "WAT_05_EO_HOCl_ReactorCell": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 0.75,
+    "spec": "Reverse-polarity RuO2-Ti EO/HOCl flow-through cell (150-200 ppm)",
+    "bounds_mm": {
+      "min": [
+        -302.0,
+        38.0,
+        304.0
+      ],
+      "max": [
+        -224.0,
+        112.0,
+        480.0
+      ]
+    }
+  },
+  "WAT_04_SolenoidManifold_4Way": {
+    "layer": "V2_FLUIDICS_AND_EO_TANKS",
+    "explode": [
+      0.0,
+      0.24,
+      0.08
+    ],
+    "mass_kg": 1.2,
+    "spec": "4-way PVDF/SS316 solenoid manifold + 24V dosing pumps",
+    "bounds_mm": {
+      "min": [
+        55.0,
+        -55.0,
+        665.0
+      ],
+      "max": [
+        215.0,
+        95.0,
+        725.0
+      ]
+    }
+  },
+  "LFT_01_MastColumn": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 3.4,
+    "spec": "LFT-01 900mm telescopic vertical lift column",
+    "bounds_mm": {
+      "min": [
+        54.0,
+        -184.0,
+        302.0
+      ],
+      "max": [
+        86.0,
+        -116.0,
+        746.0
+      ]
+    }
+  },
+  "LFT_01_RailHGR15_A": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.7,
+    "spec": "Dual HGR15 profile rail A (>=250 N.m pitch rating)",
+    "bounds_mm": {
+      "min": [
+        86.0,
+        -180.0,
+        305.0
+      ],
+      "max": [
+        96.0,
+        -168.0,
+        742.0
+      ]
+    }
+  },
+  "LFT_01_RailHGR15_B": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.7,
+    "spec": "Dual HGR15 profile rail B (>=120mm spaced carriages)",
+    "bounds_mm": {
+      "min": [
+        86.0,
+        -132.0,
+        305.0
+      ],
+      "max": [
+        96.0,
+        -120.0,
+        742.0
+      ]
+    }
+  },
+  "LFT_01_BallScrew_SFU2005": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.6,
+    "spec": "SFU2005 ball screw + 48V fail-safe EM brake",
+    "bounds_mm": {
+      "min": [
+        83.0,
+        -158.0,
+        307.5
+      ],
+      "max": [
+        99.0,
+        -142.0,
+        742.5
+      ]
+    }
+  },
+  "LFT_01_TelescopicStage": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.2,
+    "spec": "Telescopic inner stage extending +900mm with LFT-01",
+    "bounds_mm": {
+      "min": [
+        62.0,
+        -172.0,
+        306.0
+      ],
+      "max": [
+        84.0,
+        -128.0,
+        742.0
+      ]
+    }
+  },
+  "LFT_01_CarriageBlock": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.4,
+    "spec": "LFT-01 lift carriage",
+    "bounds_mm": {
+      "min": [
+        94.0,
+        -188.0,
+        306.0
+      ],
+      "max": [
+        118.0,
+        -112.0,
+        390.0
+      ]
+    }
+  },
+  "LFT_02_SlideBoom": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.8,
+    "spec": "Telescopic dual-rail slide beam extending +600mm",
+    "bounds_mm": {
+      "min": [
+        98.0,
+        -166.0,
+        328.0
+      ],
+      "max": [
+        144.0,
+        -134.0,
+        356.0
+      ]
+    }
+  },
+  "LFT_02_DualRailSlide": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.5,
+    "spec": "LFT-02 600mm dual-rail telescopic slide (LFT-02>=220mm interlock)",
+    "bounds_mm": {
+      "min": [
+        96.0,
+        -178.0,
+        322.0
+      ],
+      "max": [
+        146.0,
+        -122.0,
+        362.0
+      ]
+    }
+  },
+  "ARM_J1_Yaw_DMJ8009P": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.95,
+    "spec": "DM-J8009P-2EC J1 Yaw (\u00b1120 deg, 24V regulated)",
+    "bounds_mm": {
+      "min": [
+        68.0,
+        -194.0,
+        354.0
+      ],
+      "max": [
+        156.0,
+        -106.0,
+        390.0
+      ]
+    }
+  },
+  "ARM_J2_Pitch_DMJ8009P": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.1,
+    "spec": "DM-J8009P-2EC J2 Pitch (-30..+95 deg + ARM-03 gas assist)",
+    "bounds_mm": {
+      "min": [
+        66.0,
+        -178.0,
+        342.0
+      ],
+      "max": [
+        158.0,
+        -122.0,
+        434.0
+      ]
+    }
+  },
+  "ARM_03_GasSpringAssist": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.35,
+    "spec": "Suspa C16 ARM-03 >=18 N.m counterbalance gas strut",
+    "bounds_mm": {
+      "min": [
+        74.8,
+        -193.0,
+        404.8
+      ],
+      "max": [
+        125.2,
+        -171.0,
+        551.2
+      ]
+    }
+  },
+  "ARM_UpperArmLink_325mm": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.8,
+    "spec": "325mm upper arm boom",
+    "bounds_mm": {
+      "min": [
+        89.3,
+        -174.0,
+        381.5
+      ],
+      "max": [
+        224.3,
+        -126.0,
+        706.9
+      ]
+    }
+  },
+  "ARM_J3_Elbow_DMJ8009P": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.0,
+    "spec": "DM-J8009P-2EC J3 Elbow (-156..+75 deg)",
+    "bounds_mm": {
+      "min": [
+        159.6,
+        -176.0,
+        658.4
+      ],
+      "max": [
+        243.6,
+        -124.0,
+        742.4
+      ]
+    }
+  },
+  "ARM_ForearmLink_157mm": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 1.2,
+    "spec": "156.75mm forearm link",
+    "bounds_mm": {
+      "min": [
+        180.9,
+        -171.0,
+        543.7
+      ],
+      "max": [
+        222.3,
+        -129.0,
+        700.4
+      ]
+    }
+  },
+  "ARM_J4_Roll_DMJ4340P": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.55,
+    "spec": "DM-J4340P-2EC J4 Roll (regulated 24V, <=32V OVP safe)",
+    "bounds_mm": {
+      "min": [
+        172.6,
+        -179.0,
+        516.7
+      ],
+      "max": [
+        230.6,
+        -121.0,
+        570.7
+      ]
+    }
+  },
+  "ARM_WristTube_128mm": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.65,
+    "spec": "128.25mm wrist roll shaft",
+    "bounds_mm": {
+      "min": [
+        182.6,
+        -169.0,
+        415.4
+      ],
+      "max": [
+        220.6,
+        -131.0,
+        543.7
+      ]
+    }
+  },
+  "ARM_J5_Pitch_DMJ8009P": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.95,
+    "spec": "DM-J8009P-2EC J5 Wrist Pitch (-110..+35 deg)",
+    "bounds_mm": {
+      "min": [
+        165.9,
+        -174.0,
+        379.4
+      ],
+      "max": [
+        237.2,
+        -126.0,
+        451.4
+      ]
+    }
+  },
+  "ARM_J5_HybridHub_SEN01_TLS01": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.85,
+    "spec": "Upstream TLS-01 0.8 N.m spline + SEN-01 6-axis F/T + Viton 3-port bayonet",
+    "bounds_mm": {
+      "min": [
+        173.6,
+        -178.0,
+        341.4
+      ],
+      "max": [
+        229.6,
+        -122.0,
+        393.4
+      ]
+    }
+  },
+  "ARM_CAM02_GeminiE_Wrist": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.22,
+    "spec": "CAM-02 Orbbec Gemini E wrist RGB-D",
+    "bounds_mm": {
+      "min": [
+        223.6,
+        -172.0,
+        355.4
+      ],
+      "max": [
+        237.6,
+        -128.0,
+        381.4
+      ]
+    }
+  },
+  "ARM_UtilityClamp_2F_JawL": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.15,
+    "spec": "Permanent recessed 2F collar clamp (lids/doors)",
+    "bounds_mm": {
+      "min": [
+        179.6,
+        -184.0,
+        331.4
+      ],
+      "max": [
+        211.6,
+        -174.0,
+        359.4
+      ]
+    }
+  },
+  "ARM_UtilityClamp_2F_JawR": {
+    "layer": "V2_STARBOARD_ARM_7DOF",
+    "explode": [
+      0.0,
+      -0.4,
+      0.08
+    ],
+    "mass_kg": 0.15,
+    "spec": "Permanent recessed 2F collar clamp (lids/doors)",
+    "bounds_mm": {
+      "min": [
+        179.6,
+        -126.0,
+        331.4
+      ],
+      "max": [
+        211.6,
+        -116.0,
+        359.4
+      ]
+    }
+  },
+  "TOOL_SS316_DripBaffle": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.65,
+    "spec": "SS316 sloped drip baffle isolating dirty WC/urinal cups from clean shelf",
+    "bounds_mm": {
+      "min": [
+        225.9,
+        -216.0,
+        466.7
+      ],
+      "max": [
+        312.1,
+        -84.0,
+        481.3
+      ]
+    }
+  },
+  "TOOL_VortexCup1_Commode": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.25,
+    "spec": "EO/HOCl Vortex self-wash basin #1",
+    "bounds_mm": {
+      "min": [
+        246.4,
+        -208.0,
+        307.0
+      ],
+      "max": [
+        297.6,
+        -156.0,
+        377.0
+      ]
+    }
+  },
+  "TOOL_01_CommodeBrush": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.32,
+    "spec": "Tool 1: Dedicated Western Commode Brush (J-neck)",
+    "bounds_mm": {
+      "min": [
+        252.0,
+        -202.0,
+        364.0
+      ],
+      "max": [
+        292.0,
+        -162.0,
+        446.0
+      ]
+    }
+  },
+  "TOOL_VortexCup2_Urinal": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.25,
+    "spec": "EO/HOCl Vortex self-wash basin #2",
+    "bounds_mm": {
+      "min": [
+        246.4,
+        -144.0,
+        307.0
+      ],
+      "max": [
+        297.6,
+        -92.0,
+        377.0
+      ]
+    }
+  },
+  "TOOL_02_UrinalBrush": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.3,
+    "spec": "Tool 2: Dedicated Urinal Porcelain Brush",
+    "bounds_mm": {
+      "min": [
+        252.0,
+        -138.0,
+        364.0
+      ],
+      "max": [
+        292.0,
+        -98.0,
+        446.0
+      ]
+    }
+  },
+  "TOOL_CleanShuttleRail": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.45,
+    "spec": "3-slot motorized upper shuttle shelf",
+    "bounds_mm": {
+      "min": [
+        285.0,
+        -212.0,
+        508.0
+      ],
+      "max": [
+        310.0,
+        -88.0,
+        522.0
+      ]
+    }
+  },
+  "TOOL_03_BasinBrush": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.26,
+    "spec": "Tool 3: Dedicated Washbasin Radial Brush",
+    "bounds_mm": {
+      "min": [
+        250.0,
+        -208.0,
+        536.0
+      ],
+      "max": [
+        286.0,
+        -172.0,
+        614.0
+      ]
+    }
+  },
+  "TOOL_04_WallTileBrush": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.28,
+    "spec": "Tool 4: Dual-Pad Counter-Rotating Wall/Tile Brush",
+    "bounds_mm": {
+      "min": [
+        250.0,
+        -168.0,
+        536.0
+      ],
+      "max": [
+        286.0,
+        -132.0,
+        614.0
+      ]
+    }
+  },
+  "TOOL_05_MirrorWiper": {
+    "layer": "V2_FIVE_TOOL_BAY_AND_BAFFLE",
+    "explode": [
+      0.32,
+      -0.3,
+      0.04
+    ],
+    "mass_kg": 0.24,
+    "spec": "Tool 5: Microfiber + Silicone Squeegee Mirror Head",
+    "bounds_mm": {
+      "min": [
+        252.0,
+        -122.0,
+        538.0
+      ],
+      "max": [
+        284.0,
+        -96.0,
+        625.0
+      ]
+    }
+  },
+  "CMP_PIB1_CarrierPCB": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.35,
+    "spec": "PIB1 6-layer MCU & CAN-FD safety carrier",
+    "bounds_mm": {
+      "min": [
+        -65.0,
+        -20.0,
+        772.0
+      ],
+      "max": [
+        95.0,
+        145.0,
+        782.0
+      ]
+    }
+  },
+  "CMP_JetsonOrinNano_8GB": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.25,
+    "spec": "NVIDIA Jetson Orin Nano 8GB (67 TOPS)",
+    "bounds_mm": {
+      "min": [
+        -45.0,
+        10.0,
+        786.0
+      ],
+      "max": [
+        65.0,
+        115.0,
+        832.0
+      ]
+    }
+  },
+  "CMP_OrinHeatsink": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.32,
+    "spec": "Thermal bridge to roof cold plate",
+    "bounds_mm": {
+      "min": [
+        -42.0,
+        15.0,
+        834.0
+      ],
+      "max": [
+        62.0,
+        110.0,
+        858.0
+      ]
+    }
+  },
+  "SEN_LiDAR_S2L_FL": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.2,
+    "spec": "RPLIDAR S2L Front-Left (360 deg blind-spot-free diagonal pair)",
+    "bounds_mm": {
+      "min": [
+        254.3,
+        154.0,
+        159.0
+      ],
+      "max": [
+        309.7,
+        210.0,
+        197.0
+      ]
+    }
+  },
+  "SEN_LiDAR_S2L_RR": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.2,
+    "spec": "RPLIDAR S2L Rear-Right (360 deg blind-spot-free diagonal pair)",
+    "bounds_mm": {
+      "min": [
+        -309.7,
+        -210.0,
+        159.0
+      ],
+      "max": [
+        -254.3,
+        -154.0,
+        197.0
+      ]
+    }
+  },
+  "SEN_HeadVisorPod": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.65,
+    "spec": "Head sensor crown (Z max = 1,050 mm)",
+    "bounds_mm": {
+      "min": [
+        235.0,
+        -95.0,
+        998.0
+      ],
+      "max": [
+        318.0,
+        95.0,
+        1050.0
+      ]
+    }
+  },
+  "SEN_CAM01_Gemini335": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.2,
+    "spec": "CAM-01 Orbbec Gemini 335 Head RGB-D",
+    "bounds_mm": {
+      "min": [
+        304.0,
+        -48.0,
+        1012.0
+      ],
+      "max": [
+        324.0,
+        48.0,
+        1040.0
+      ]
+    }
+  },
+  "SEN_mmWave_HLK_LD2410B": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.05,
+    "spec": "24 GHz mmWave human presence radar (DPDP privacy gate)",
+    "bounds_mm": {
+      "min": [
+        312.0,
+        -24.0,
+        950.0
+      ],
+      "max": [
+        328.0,
+        24.0,
+        978.0
+      ]
+    }
+  },
+  "SEN_EXC08_DPDP_LED": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.05,
+    "spec": "EXC-08 hardware camera power-off DPDP privacy indicator",
+    "bounds_mm": {
+      "min": [
+        314.0,
+        -75.0,
+        1000.0
+      ],
+      "max": [
+        324.0,
+        75.0,
+        1008.0
+      ]
+    }
+  },
+  "SAF_EStopBracket_L": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.08,
+    "spec": "E-Stop L inner frame bracket",
+    "bounds_mm": {
+      "min": [
+        16.0,
+        196.0,
+        895.0
+      ],
+      "max": [
+        64.0,
+        218.0,
+        935.0
+      ]
+    }
+  },
+  "SAF_EStopBracket_R": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.08,
+    "spec": "E-Stop R inner frame bracket",
+    "bounds_mm": {
+      "min": [
+        16.0,
+        -218.0,
+        895.0
+      ],
+      "max": [
+        64.0,
+        -196.0,
+        935.0
+      ]
+    }
+  },
+  "SAF_EStop_L": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.12,
+    "spec": "Dual-channel ISO 13850 E-Stop Left (flush <=230mm)",
+    "bounds_mm": {
+      "min": [
+        20.3,
+        215.0,
+        895.0
+      ],
+      "max": [
+        59.7,
+        229.0,
+        935.0
+      ]
+    }
+  },
+  "SAF_EStop_R": {
+    "layer": "V2_COMPUTE_SENSORS_SAFETY",
+    "explode": [
+      0.0,
+      0.0,
+      0.3
+    ],
+    "mass_kg": 0.12,
+    "spec": "Dual-channel ISO 13850 E-Stop Right (flush <=230mm)",
+    "bounds_mm": {
+      "min": [
+        20.3,
+        -229.0,
+        895.0
+      ],
+      "max": [
+        59.7,
+        -215.0,
+        935.0
+      ]
+    }
+  },
+  "PIPE_WetSqueegeeRiser_32mm": {
+    "layer": "V2_WIRING_AND_PLUMBING",
+    "explode": [
+      0.0,
+      0.16,
+      0.16
+    ],
+    "mass_kg": 0.05,
+    "spec": "32mm ID wet recovery riser to 14L dirty tank",
+    "bounds_mm": {
+      "min": [
+        -289.0,
+        32.0,
+        58.5
+      ],
+      "max": [
+        -149.4,
+        88.3,
+        663.1
+      ]
+    }
+  },
+  "DUCT_PortDryVac_38mm": {
+    "layer": "V2_WIRING_AND_PLUMBING",
+    "explode": [
+      0.0,
+      0.16,
+      0.16
+    ],
+    "mass_kg": 0.05,
+    "spec": "38mm rigid isolated dry-vac duct",
+    "bounds_mm": {
+      "min": [
+        -160.9,
+        154.0,
+        61.4
+      ],
+      "max": [
+        61.2,
+        207.0,
+        423.2
+      ]
+    }
+  },
+  "PIPE_CleanToSprayBar": {
+    "layer": "V2_WIRING_AND_PLUMBING",
+    "explode": [
+      0.0,
+      0.16,
+      0.16
+    ],
+    "mass_kg": 0.05,
+    "spec": "Clean EO/HOCl feed to floor spray bar",
+    "bounds_mm": {
+      "min": [
+        137.3,
+        -26.0,
+        85.0
+      ],
+      "max": [
+        200.7,
+        -14.0,
+        684.9
+      ]
+    }
+  },
+  "WIRE_48V_MainBus": {
+    "layer": "V2_WIRING_AND_PLUMBING",
+    "explode": [
+      0.0,
+      0.16,
+      0.16
+    ],
+    "mass_kg": 0.05,
+    "spec": "48V main bus (50A MIDI protected)",
+    "bounds_mm": {
+      "min": [
+        -269.4,
+        -109.3,
+        240.4
+      ],
+      "max": [
+        -117.9,
+        49.9,
+        789.8
+      ]
+    }
+  },
+  "WIRE_ArmDragChain_CAN_Fluid": {
+    "layer": "V2_WIRING_AND_PLUMBING",
+    "explode": [
+      0.0,
+      0.16,
+      0.16
+    ],
+    "mass_kg": 0.05,
+    "spec": "High-flex R50mm drag chain (CAN-FD + 24V + 3 wrist lines)",
+    "bounds_mm": {
+      "min": [
+        36.1,
+        -155.9,
+        388.3
+      ],
+      "max": [
+        100.7,
+        -109.1,
+        755.8
+      ]
+    }
+  },
+  "DCK_FloorBasePlate": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "DCK-02 floor alignment ramp & base",
+    "bounds_mm": {
+      "min": [
+        -520.0,
+        -160.0,
+        0.0
+      ],
+      "max": [
+        -360.0,
+        160.0,
+        20.0
+      ]
+    }
+  },
+  "DCK_ServicePylon": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "DCK-02 janitor-closet utility pylon",
+    "bounds_mm": {
+      "min": [
+        -530.0,
+        -145.0,
+        20.0
+      ],
+      "max": [
+        -395.0,
+        145.0,
+        760.0
+      ]
+    }
+  },
+  "DCK_RO_SoftenerCartridge": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "Inline RO/softener cartridge (300-800 ppm Indian hard water)",
+    "bounds_mm": {
+      "min": [
+        -498.0,
+        47.0,
+        250.0
+      ],
+      "max": [
+        -422.0,
+        123.0,
+        590.0
+      ]
+    }
+  },
+  "DCK_Charger_54_75V_15A": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "54.75V 15A LiFePO4 dock charger",
+    "bounds_mm": {
+      "min": [
+        -495.0,
+        -95.0,
+        240.0
+      ],
+      "max": [
+        -420.0,
+        15.0,
+        420.0
+      ]
+    }
+  },
+  "DCK_ChargePad_L": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "Blind-mate 48V charge pad L",
+    "bounds_mm": {
+      "min": [
+        -395.0,
+        45.0,
+        135.0
+      ],
+      "max": [
+        -382.0,
+        75.0,
+        175.0
+      ]
+    }
+  },
+  "DCK_ChargePad_R": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "Blind-mate 48V charge pad R",
+    "bounds_mm": {
+      "min": [
+        -395.0,
+        -75.0,
+        135.0
+      ],
+      "max": [
+        -382.0,
+        -45.0,
+        175.0
+      ]
+    }
+  },
+  "DCK_RefillCoupler": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "Self-sealing clean water blind-mate coupler (\u00b110mm funnel)",
+    "bounds_mm": {
+      "min": [
+        -400.0,
+        11.0,
+        221.0
+      ],
+      "max": [
+        -376.0,
+        39.0,
+        249.0
+      ]
+    }
+  },
+  "DCK_DrainCoupler": {
+    "layer": "V2_DOCKING_STATION_DCK02",
+    "explode": [
+      -0.45,
+      0.0,
+      0.0
+    ],
+    "mass_kg": 0.0,
+    "spec": "Self-sealing dirty drain coupler",
+    "bounds_mm": {
+      "min": [
+        -400.0,
+        -39.0,
+        221.0
+      ],
+      "max": [
+        -376.0,
+        -11.0,
+        249.0
+      ]
+    }
+  }
+}

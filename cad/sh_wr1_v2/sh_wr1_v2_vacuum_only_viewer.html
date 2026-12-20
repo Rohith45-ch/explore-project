@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SH-WR1 V2 Hybrid — Dry &amp; Wet Vacuum Subsystem Visualizer</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.min.js",
+    "three/addons/": "./lib/"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #080d18;
+    --panel: #0f172a;
+    --card: #162033;
+    --border: #26354d;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dry: #38bdf8;
+    --dry-bg: rgba(14, 165, 233, 0.14);
+    --wet: #2dd4bf;
+    --wet-bg: rgba(20, 184, 166, 0.14);
+    --warn: #fbbf24;
+    --ok: #34d399;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: #0d1526;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--dry), var(--wet));
+    box-shadow: 0 0 12px rgba(56,189,248,0.8);
+  }
+  .brand h1 { font-size: 13.5px; font-weight: 700; letter-spacing: 0.2px; }
+  .brand p { font-size: 10.5px; color: var(--muted); }
+  .mode-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+  button {
+    background: #1a263d;
+    color: var(--text);
+    border: 1px solid #30425f;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: #243554; border-color: var(--dry); }
+  button.active-both { background: #0e7490; border-color: #22d3ee; color: #fff; }
+  button.active-dry { background: #0369a1; border-color: #38bdf8; color: #fff; }
+  button.active-wet { background: #0f766e; border-color: #2dd4bf; color: #fff; }
+  button.active-purge { background: #92400e; border-color: #fbbf24; color: #fff; }
+  button.toggle-on { background: #1e3a5f; border-color: #38bdf8; color: #e0f2fe; }
+  button.toggle-wet-on { background: #11403b; border-color: #2dd4bf; color: #ccfbf1; }
+
+  .layout { flex: 1; display: flex; min-height: 0; }
+  aside {
+    width: 318px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  aside.right {
+    width: 332px;
+    border-right: none;
+    border-left: 1px solid var(--border);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 10px;
+  }
+  .card h2 {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chip-dry { color: var(--dry); font-weight: 700; }
+  .chip-wet { color: var(--wet); font-weight: 700; }
+
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .cam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .slider-row { margin-top: 6px; }
+  .slider-row label {
+    display: flex; justify-content: space-between;
+    font-size: 10.5px; color: #cbd5e1; margin-bottom: 3px;
+  }
+  .slider-row label span { color: var(--dry); font-weight: 700; }
+  input[type=range] { width: 100%; accent-color: #38bdf8; cursor: pointer; }
+
+  .part-list { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }
+  .part-item {
+    display: flex; align-items: center; gap: 7px;
+    background: #0d1526; border: 1px solid #1e2d45;
+    border-radius: 5px; padding: 5px 7px; font-size: 10.5px; cursor: pointer;
+  }
+  .part-item:hover { border-color: #475569; }
+  .part-item.sel { border-color: var(--dry); background: #10253f; }
+  .swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .part-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .part-z { color: var(--muted); font-size: 9.5px; }
+
+  .stat-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  .stat {
+    background: #0d1526; border: 1px solid #1e2d45;
+    border-radius: 6px; padding: 6px 8px;
+  }
+  .stat small { display: block; font-size: 9px; color: var(--muted); margin-bottom: 2px; }
+  .stat b { font-size: 11px; }
+
+  .check-item {
+    background: #0d1526;
+    border-left: 3px solid var(--ok);
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+  }
+  .check-item.warn { border-left-color: var(--warn); }
+  .check-item.info { border-left-color: var(--dry); }
+  .check-item strong { display: block; font-size: 10.5px; margin-bottom: 1px; }
+  .check-item .tag {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    padding: 1px 5px; border-radius: 3px; margin-left: 4px;
+  }
+  .tag-ok { background: rgba(52,211,153,0.16); color: var(--ok); }
+  .tag-warn { background: rgba(251,191,36,0.16); color: var(--warn); }
+
+  #viewport-wrap {
+    flex: 1; position: relative; min-width: 0;
+    background: radial-gradient(circle at 48% 42%, #17233a 0%, #070b14 78%);
+  }
+  #loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    background: rgba(8,13,24,0.92); z-index: 25; font-size: 13px;
+  }
+  .spinner {
+    width: 30px; height: 30px; border: 3px solid #26354d;
+    border-top-color: var(--dry); border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #hud-mode {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(11,17,32,0.88); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 11px; font-size: 11px; max-width: 340px; line-height: 1.45;
+    pointer-events: none;
+  }
+  #hud-legend {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(11,17,32,0.88); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; font-size: 10.5px; line-height: 1.6;
+    pointer-events: none;
+  }
+  .leg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  #hud-tip {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(11,17,32,0.85); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 9px; font-size: 10px; color: var(--muted);
+    pointer-events: none;
+  }
+  #label-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .lbl3d {
+    position: absolute; transform: translate(-50%, -100%);
+    background: rgba(8,13,24,0.88); border: 1px solid #334155;
+    color: #f1f5f9; font-size: 9.5px; font-weight: 600;
+    padding: 2px 6px; border-radius: 4px; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  .lbl3d.dry { border-color: rgba(56,189,248,0.7); color: #bae6fd; }
+  .lbl3d.wet { border-color: rgba(45,212,191,0.7); color: #99f6e4; }
+  .lbl3d.warn { border-color: rgba(251,191,36,0.85); color: #fde68a; }
+  #sel-card { font-size: 10.5px; line-height: 1.45; }
+  #sel-card .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin-top: 5px; }
+  #sel-card .kv span { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <div>
+      <h1>SH-WR1 V2 Hybrid — Vacuum-Only 3D Visualizer (Dry + Wet)</h1>
+      <p>Isolated airflow, intake heads, ducts, cyclone/HEPA tower, dirty recovery tank &amp; real clearance check</p>
+    </div>
+  </div>
+  <div class="mode-bar">
+    <button id="m-both" class="active-both" onclick="setMode('both')">Both (Compare)</button>
+    <button id="m-dry" onclick="setMode('dry')">Dry Vac Mode (Carpet)</button>
+    <button id="m-wet" onclick="setMode('wet')">Wet Scrub + Vac (Washroom)</button>
+    <button id="m-purge" onclick="setMode('purge')">Transition Purge (3s)</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="card">
+      <h2>Visibility &amp; Cutaway</h2>
+      <div class="toggle-grid">
+        <button id="t-dry" class="toggle-on" onclick="toggleOpt('dry')">Dry System</button>
+        <button id="t-wet" class="toggle-wet-on" onclick="toggleOpt('wet')">Wet System</button>
+        <button id="t-flow" class="toggle-on" onclick="toggleOpt('flow')">Air/Water Flow</button>
+        <button id="t-xray" class="toggle-on" onclick="toggleOpt('xray')">Flow X-Ray</button>
+        <button id="t-wheels" class="toggle-on" onclick="toggleOpt('wheels')">Wheels / Castors</button>
+        <button id="t-shell" class="toggle-on" onclick="toggleOpt('shell')">Chassis Envelope</button>
+        <button id="t-clean" onclick="toggleOpt('clean')">12L Clean Tank</button>
+        <button id="t-wall" class="toggle-on" onclick="toggleOpt('wall')">Wet/Dry Divider</button>
+        <button id="t-labels" class="toggle-on" onclick="toggleOpt('labels')">3D Labels</button>
+        <button id="t-dim" onclick="toggleOpt('dim')">Check Clearances</button>
+      </div>
+      <div class="slider-row">
+        <label>Explode Separation <span id="v-explode">0%</span></label>
+        <input id="s-explode" type="range" min="0" max="100" value="0" oninput="setExplode(this.value)"/>
+      </div>
+      <div class="slider-row">
+        <label>Port Dry Shoe Swing <span id="v-swing">0 mm</span></label>
+        <input id="s-swing" type="range" min="0" max="35" value="0" oninput="setSwing(this.value)"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Camera Views</h2>
+      <div class="cam-grid">
+        <button onclick="setCam('iso')">Port Iso</button>
+        <button onclick="setCam('port')">Port Side</button>
+        <button onclick="setCam('bottom')">Underside</button>
+        <button onclick="setCam('rear')">Rear</button>
+        <button onclick="setCam('top')">Top Plan</button>
+        <button onclick="setCam('front')">Front</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="chip-dry">DRY</span> Parts <span id="cnt-dry">9</span></h2>
+      <div class="part-list" id="list-dry"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="chip-wet">WET</span> Parts <span id="cnt-wet">18</span></h2>
+      <div class="part-list" id="list-wet"></div>
+    </div>
+  </aside>
+
+  <div id="viewport-wrap">
+    <div id="loading">
+      <div class="spinner"></div>
+      <div>Loading real SH_WR1_V2_Hybrid.glb vacuum geometry…</div>
+    </div>
+    <div id="label-layer"></div>
+    <div id="hud-mode"></div>
+    <div id="hud-legend">
+      <div><span class="leg-dot" style="background:#38bdf8"></span>Dry Air / Cyclone / HEPA</div>
+      <div><span class="leg-dot" style="background:#f59e0b"></span>Dry Dust / Hair / Debris</div>
+      <div><span class="leg-dot" style="background:#2dd4bf"></span>Wet EO/HOCl Spray</div>
+      <div><span class="leg-dot" style="background:#60a5fa"></span>Dirty Slurry Recovery</div>
+      <div><span class="leg-dot" style="background:#e2e8f0"></span>Filtered Exhaust</div>
+    </div>
+    <div id="hud-tip">Drag: Orbit &nbsp;•&nbsp; Right-drag: Pan &nbsp;•&nbsp; Scroll: Zoom &nbsp;•&nbsp; Click any part to inspect exact mm bounds &amp; spec</div>
+  </div>
+
+  <aside class="right">
+    <div class="card">
+      <h2>Selected Component</h2>
+      <div id="sel-card" style="color:var(--muted)">Click any Dry or Wet vacuum part in the 3D view or left list to inspect exact coordinates, mass, and spec.</div>
+    </div>
+
+    <div class="card">
+      <h2>Two-Path Aero Comparison</h2>
+      <div class="stat-row">
+        <div class="stat" style="border-color:rgba(56,189,248,0.4)">
+          <small>DRY BLOWER (Domel 758)</small>
+          <b style="color:var(--dry)">24 L/s @ 6.4 kPa</b>
+        </div>
+        <div class="stat" style="border-color:rgba(45,212,191,0.4)">
+          <small>WET TURBINE (Domel 457)</small>
+          <b style="color:var(--wet)">18 L/s @ 8.4 kPa</b>
+        </div>
+        <div class="stat">
+          <small>DRY POWER / COOLING</small>
+          <b>48V • 320W Thru-Flow</b>
+        </div>
+        <div class="stat">
+          <small>WET POWER / COOLING</small>
+          <b>48V • 360W Bypass</b>
+        </div>
+        <div class="stat">
+          <small>DRY COLLECTION</small>
+          <b>3.0L Bin + Cyclone + H13</b>
+        </div>
+        <div class="stat">
+          <small>WET COLLECTION</small>
+          <b>0.8L Hopper + 14L Tank</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Design Check ("Is It OK?")</h2>
+      <div class="check-item">
+        <strong>100% Dry/Wet Separation <span class="tag tag-ok">OK</span></strong>
+        Separate intakes, ducts (38 mm vs 32 mm), bins, filters &amp; motors. Blowers sit 36 mm apart near Z=640–743 mm, safe from floor splash.
+      </div>
+      <div class="check-item">
+        <strong>Port Drop Shoe Envelope <span class="tag tag-ok">OK</span></strong>
+        Stowed flush inside 460 mm shell; swings +35 mm out to 495 mm (≤ 500 mm limit). 12 mm gap ahead of port drive tire; 20 mm Y-gap from roller.
+      </div>
+      <div class="check-item warn">
+        <strong>Rear Squeegee ↔ Rear Castors <span class="tag tag-warn">TIGHT 8.8 mm</span></strong>
+        Wing tips (<code>X=-271..-319</code>) sit only <b>8.8 mm</b> behind rear twin castors (<code>X=-262</code>). Check ±15° squeegee swing &amp; castor swivel clearance before machining.
+      </div>
+      <div class="check-item warn">
+        <strong>38 mm Dry Duct Routing <span class="tag tag-warn">VERIFY CAD</span></strong>
+        Rises straight ahead of port wheel (<code>X=+38..+45</code>), then angles diagonally over <code>Z=295 mm</code> toward cyclone bottom (<code>Z=420</code>). Verify bend radius &amp; dust-bin pull-out path in STEP.
+      </div>
+      <div class="check-item warn">
+        <strong>Cyclone ↔ 14L Dirty Tank <span class="tag tag-warn">11 mm</span></strong>
+        Compact packaging above the drive wheel — add a gasket/isolation pad so HEPA housing never picks up condensation from the wet tank wall.
+      </div>
+      <div class="check-item info">
+        <strong>Note: Dry Shoe is Side-Mounted</strong>
+        Not centered on the belly — recessed on port side (<code>+Y</code>, <code>X=32..272 mm</code>) so the center stays free for the Ø100×320 mm scrub roller while still sweeping baseboards.
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/GLTFLoader.js';
+
+// REP-103 (mm: +X fwd, +Y port/left, +Z up) -> Three.js Y-up (m: x=X, y=Z, z=-Y)
+const rep = (x, y, z) => new THREE.Vector3(x / 1000, z / 1000, -y / 1000);
+
+const DRY_PARTS = new Set([
+  'VAC_PortDropShoe_240mm',
+  'VAC_DropShoeBrushRoll_40W',
+  'VAC_SplashShutterGate',
+  'VAC_DropShoeLiftActuator',
+  'VAC_DryDustBin_3L',
+  'VAC_CycloneSeparator',
+  'VAC_H13_HEPA_Filter',
+  'VAC_Domel758_DryBlower',
+  'DUCT_PortDryVac_38mm',
+]);
+
+const WET_PARTS = new Set([
+  'FLR_CylindricalRoller_320mm',
+  'FLR_RollerSwingCradle',
+  'FLR_RollerDriveMotor_200W',
+  'FLR_DeckLiftActuator_25mm',
+  'FLR_SprayBar_3Nozzle',
+  'FLR_DebrisHopper_08L',
+  'FLR_SS316_CombLip',
+  'FLR_EdgeSweeper_Port',
+  'FLR_EdgeSweeper_Starboard',
+  'FLR_VSqueegeeWing_L',
+  'FLR_VSqueegeeWing_R',
+  'FLR_SqueegeeCarrierNeck',
+  'FLR_Domel457_WetTurbine',
+  'WAT_02_DirtyTank_14L',
+  'WAT_02_DirtyLiquidLevel',
+  'WAT_02_MeshHairBasket',
+  'PIPE_WetSqueegeeRiser_32mm',
+  'PIPE_CleanToSprayBar',
+]);
+
+const CLEAN_TANK_PARTS = new Set(['WAT_01_CleanTank_12L', 'WAT_01_CleanLiquidLevel']);
+
+const DRY_SHOE_GROUP = new Set(['VAC_PortDropShoe_240mm', 'VAC_DropShoeBrushRoll_40W']);
+const WET_ROLLER_LIFT = new Set(['FLR_CylindricalRoller_320mm', 'FLR_RollerSwingCradle', 'FLR_RollerDriveMotor_200W', 'FLR_SprayBar_3Nozzle', 'FLR_SS316_CombLip']);
+const WET_SQUEEGEE_LIFT = new Set(['FLR_VSqueegeeWing_L', 'FLR_VSqueegeeWing_R', 'FLR_SqueegeeCarrierNeck']);
+const TRANSPARENT_HOUSINGS = new Set(['VAC_DryDustBin_3L', 'VAC_CycloneSeparator', 'VAC_H13_HEPA_Filter', 'DUCT_PortDryVac_38mm', 'PIPE_WetSqueegeeRiser_32mm', 'WAT_02_DirtyTank_14L', 'VAC_PortDropShoe_240mm']);
+
+const state = {
+  mode: 'both',
+  explode: 0,
+  swingMm: 0,
+  opts: {
+    dry: true, wet: true, flow: true, xray: true,
+    wheels: true, shell: true, clean: false, wall: true,
+    labels: true, dim: false,
+  },
+  selected: null,
+};
+
+const wrap = document.getElementById('viewport-wrap');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.01, 20);
+camera.position.set(0.88, 0.78, -1.68); // Port-front-elevated iso framing full height
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(-0.04, 0.36, -0.04);
+controls.update();
+
+// Studio lighting
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(1.8, 2.8, -1.8);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x38bdf8, 0.85);
+rim.position.set(-1.8, 1.6, 1.6);
+scene.add(rim);
+const under = new THREE.DirectionalLight(0x2dd4bf, 0.55);
+under.position.set(0.2, -1.5, -0.6);
+scene.add(under);
+
+// Floor grid & doorway/corridor reference lines
+const grid = new THREE.GridHelper(2.0, 20, 0x26354d, 0x131d30);
+grid.position.y = 0.0;
+scene.add(grid);
+
+const refGroup = new THREE.Group();
+scene.add(refGroup);
+
+// 660 x 460 x 1050 mm translucent robot envelope wireframe
+const envGeo = new THREE.BoxGeometry(0.660, 1.050, 0.460);
+const envEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(envGeo),
+  new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 })
+);
+envEdges.position.set(0, 0.525, 0);
+const envFill = new THREE.Mesh(
+  envGeo,
+  new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.045, depthWrite: false, side: THREE.BackSide })
+);
+envFill.position.set(0, 0.525, 0);
+refGroup.add(envEdges, envFill);
+
+// Lower deck boundary line (Z=295 mm)
+const deckRing = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(0.662, 0.002, 0.462)),
+  new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 })
+);
+deckRing.position.set(0, 0.295, 0);
+refGroup.add(deckRing);
+
+// 500 mm corridor max-width line (port side Y=+270 => z=-0.270) & 460 mm body line
+function makeFloorLine(z, color, label) {
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.48, 0.003, z), new THREE.Vector3(0.48, 0.003, z)]);
+  const line = new THREE.Line(geo, new THREE.LineDashedMaterial({ color, dashSize: 0.03, gapSize: 0.015, transparent: true, opacity: 0.7 }));
+  line.computeLineDistances();
+  refGroup.add(line);
+}
+makeFloorLine(-0.230, 0x38bdf8); // 460 mm shell port wall
+makeFloorLine(-0.265, 0xfbbf24); // +35 mm swung shoe edge (495 mm)
+makeFloorLine(-0.300, 0x94a3b8); // 600 mm door edge
+makeFloorLine(0.300, 0x94a3b8);  // 600 mm door edge
+
+// Forward arrow (+X)
+const fwdArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0.36, 0.01, 0), 0.14, 0xfacc15, 0.035, 0.025);
+refGroup.add(fwdArrow);
+
+// Wet/Dry physical isolation divider plane at Y_rep = 120 mm (z = -0.120)
+const wallGroup = new THREE.Group();
+const wallGeo = new THREE.PlaneGeometry(0.56, 0.72);
+const wallMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false });
+const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+wallMesh.position.set(-0.04, 0.37, -0.120);
+const wallBorder = new THREE.LineSegments(
+  new THREE.EdgesGeometry(wallGeo),
+  new THREE.LineBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.65 })
+);
+wallBorder.position.copy(wallMesh.position);
+wallGroup.add(wallMesh, wallBorder);
+scene.add(wallGroup);
+
+// Clearance highlight markers group
+const dimGroup = new THREE.Group();
+dimGroup.visible = false;
+scene.add(dimGroup);
+function addDimSegment(a, b, color) {
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  dimGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color, depthTest: false })));
+  const dotG = new THREE.SphereGeometry(0.008, 10, 8);
+  const m = new THREE.MeshBasicMaterial({ color, depthTest: false });
+  const s1 = new THREE.Mesh(dotG, m); s1.position.copy(a);
+  const s2 = new THREE.Mesh(dotG, m); s2.position.copy(b);
+  dimGroup.add(s1, s2);
+}
+// Squeegee wing L <-> rear castor RL (8.8 mm!)
+addDimSegment(rep(-271, 160, 35), rep(-262, 160, 35), 0xfbbf24);
+// Squeegee wing R <-> rear castor RR (8.8 mm!)
+addDimSegment(rep(-271, -160, 35), rep(-262, -160, 35), 0xfbbf24);
+// Port shoe <-> port drive wheel (12 mm)
+addDimSegment(rep(32, 195, 35), rep(20, 195, 35), 0x34d399);
+// Port shoe <-> scrub roller (20 mm)
+addDimSegment(rep(120, 158, 35), rep(120, 138, 35), 0x34d399);
+// Cyclone <-> dirty tank (11 mm)
+addDimSegment(rep(-185, 125, 430), rep(-185, 114, 430), 0xfbbf24);
+// Dry blower <-> wet turbine (36 mm)
+addDimSegment(rep(-150, 123, 695), rep(-150, 87, 695), 0x34d399);
+
+// 3D floating labels
+const labelSpecs = [
+  { pos: rep(185, 225, 58), text: 'Port Dry Shoe (240 mm)', cls: 'dry', group: 'dry' },
+  { pos: rep(-190, 232, 235), text: '3.0L Dust Bin', cls: 'dry', group: 'dry' },
+  { pos: rep(-190, 232, 435), text: 'Cyclone Separator', cls: 'dry', group: 'dry' },
+  { pos: rep(-190, 232, 585), text: 'H13 HEPA Filter', cls: 'dry', group: 'dry' },
+  { pos: rep(-190, 225, 755), text: 'Domel 758 (320W Dry)', cls: 'dry', group: 'dry' },
+  { pos: rep(160, -145, 115), text: 'Ø100×320 Scrub Roller', cls: 'wet', group: 'wet' },
+  { pos: rep(20, -135, 65), text: '0.8L Hair Hopper', cls: 'wet', group: 'wet' },
+  { pos: rep(-305, -80, 50), text: '410 mm V-Squeegee', cls: 'wet', group: 'wet' },
+  { pos: rep(-85, -75, 455), text: '14L Dirty Recovery Tank', cls: 'wet', group: 'wet' },
+  { pos: rep(-85, -20, 775), text: 'Domel 457 (360W Wet)', cls: 'wet', group: 'wet' },
+  { pos: rep(-266, 160, 70), text: '⚠ 8.8 mm gap', cls: 'warn', group: 'dim' },
+  { pos: rep(-185, 120, 455), text: '⚠ 11 mm gap', cls: 'warn', group: 'dim' },
+  { pos: rep(26, 195, 65), text: '12 mm gap', cls: 'dry', group: 'dim' },
+  { pos: rep(-150, 105, 725), text: '36 mm air-path gap', cls: 'wet', group: 'dim' },
+  { pos: rep(145, 122, 565), text: 'Wet/Dry Isolation Wall', cls: 'warn', group: 'wall' },
+];
+const labelLayer = document.getElementById('label-layer');
+const labelEls = labelSpecs.map((s) => {
+  const el = document.createElement('div');
+  el.className = `lbl3d ${s.cls}`;
+  el.textContent = s.text;
+  labelLayer.appendChild(el);
+  return { ...s, el };
+});
+
+// Load GLB & manifest
+const manifest = await fetch('./sh_wr1_v2_parts_manifest.json').then((r) => r.json());
+const gltf = await new GLTFLoader().loadAsync('./SH_WR1_V2_Hybrid.glb');
+
+const parts = new Map();
+const allMeshes = [];
+
+gltf.scene.updateMatrixWorld(true);
+const found = [];
+gltf.scene.traverse((o) => { if (o.isMesh) found.push(o); });
+
+for (const m of found) {
+  const wp = new THREE.Vector3(), wq = new THREE.Quaternion(), ws = new THREE.Vector3();
+  m.matrixWorld.decompose(wp, wq, ws);
+  scene.attach(m);
+  m.position.copy(wp);
+  m.quaternion.copy(wq);
+  m.scale.copy(ws);
+
+  const name = m.name.replace(/_Mesh$/, '');
+  m.name = name;
+  const meta = manifest[name] || { layer: '', mass_kg: 0, spec: '', bounds_mm: { min: [0,0,0], max: [0,0,0] } };
+
+  let cat = 'hidden';
+  if (DRY_PARTS.has(name)) cat = 'dry';
+  else if (WET_PARTS.has(name)) cat = 'wet';
+  else if (CLEAN_TANK_PARTS.has(name)) cat = 'clean';
+  else if (meta.layer === 'V2_MOBILITY_ROCKER_DRIVE') cat = 'wheel';
+
+  const origMat = (Array.isArray(m.material) ? m.material[0] : m.material).clone();
+  if (cat === 'wheel') {
+    origMat.transparent = true;
+    origMat.opacity = 0.28;
+    origMat.roughness = 0.85;
+  } else if (cat === 'clean') {
+    origMat.transparent = true;
+    origMat.opacity = 0.22;
+  } else if (cat === 'dry') {
+    // Subtle crisp dry accent tint on housings
+    if (name === 'DUCT_PortDryVac_38mm') origMat.color.setHex(0x0ea5e9);
+    if (name === 'VAC_H13_HEPA_Filter') origMat.color.setHex(0xe0f2fe);
+    if (name === 'VAC_Domel758_DryBlower') origMat.color.setHex(0x0284c7);
+  } else if (cat === 'wet') {
+    if (name === 'PIPE_WetSqueegeeRiser_32mm') origMat.color.setHex(0x3b82f6);
+    if (name === 'FLR_Domel457_WetTurbine') origMat.color.setHex(0x0d9488);
+    if (name === 'WAT_02_DirtyLiquidLevel') origMat.color.setHex(0x2563eb);
+  }
+
+  m.material = origMat;
+  m.visible = (cat === 'dry' || cat === 'wet' || cat === 'wheel');
+
+  // Crisp subtle CAD edge lines for Dry/Wet parts
+  let edge = null;
+  if (cat === 'dry' || cat === 'wet') {
+    const ec = cat === 'dry' ? 0x7dd3fc : 0x5eead4;
+    edge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(m.geometry, 28),
+      new THREE.LineBasicMaterial({ color: ec, transparent: true, opacity: 0.34 })
+    );
+    m.add(edge);
+  }
+
+  const rec = {
+    name, mesh: m, cat, meta, origMat: origMat.clone(),
+    origPos: m.position.clone(),
+    origRot: m.rotation.clone(),
+    baseOpacity: origMat.opacity,
+    edge,
+  };
+  parts.set(name, rec);
+  if (cat !== 'hidden') allMeshes.push(m);
+}
+scene.remove(gltf.scene);
+
+// Populate sidebar lists
+function populateList(elId, set, swatchHex) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for (const name of set) {
+    const rec = parts.get(name);
+    if (!rec) continue;
+    const zMin = Math.round(rec.meta.bounds_mm.min[2]);
+    const zMax = Math.round(rec.meta.bounds_mm.max[2]);
+    const item = document.createElement('div');
+    item.className = 'part-item';
+    item.dataset.part = name;
+    item.innerHTML = `<span class="swatch" style="background:${swatchHex}"></span><span class="part-name" title="${name}">${name}</span><span class="part-z">Z ${zMin}-${zMax}</span>`;
+    item.onclick = () => selectPart(name, true);
+    el.appendChild(item);
+  }
+}
+populateList('list-dry', DRY_PARTS, '#38bdf8');
+populateList('list-wet', WET_PARTS, '#2dd4bf');
+document.getElementById('cnt-dry').textContent = [...DRY_PARTS].filter((n) => parts.has(n)).length;
+document.getElementById('cnt-wet').textContent = [...WET_PARTS].filter((n) => parts.has(n)).length;
+
+// =========================================================================
+// ANIMATED AIRFLOW & SLURRY PARTICLES
+// =========================================================================
+const flowDryGroup = new THREE.Group();
+const flowWetGroup = new THREE.Group();
+scene.add(flowDryGroup, flowWetGroup);
+
+function buildFlowParticles(curve, count, color, radius, group, speed = 0.42, size = 0.0085) {
+  const geo = new THREE.SphereGeometry(size, 8, 6);
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95 });
+  const items = [];
+  for (let i = 0; i < count; i++) {
+    const mesh = new THREE.Mesh(geo, mat);
+    group.add(mesh);
+    items.push({ mesh, t: i / count, speed, curve });
+  }
+  // Faint guide tube centerline
+  const pts = curve.getPoints(48);
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.28 })
+  );
+  group.add(line);
+  return items;
+}
+
+const animFlows = [];
+
+// 1) DRY: Floor intake along shoe -> duct -> cyclone helix -> HEPA -> blower exhaust
+const dryIntakeCurve = new THREE.CatmullRomCurve3([
+  rep(240, 215, 6), rep(160, 195, 16), rep(95, 190, 26), rep(45, 190, 62),
+  rep(38, 190, 240), rep(-120, 171, 295), rep(-145, 171, 420),
+]);
+animFlows.push(...buildFlowParticles(dryIntakeCurve, 18, 0x38bdf8, 0.006, flowDryGroup, 0.34, 0.008));
+
+const dryDustCurve = new THREE.CatmullRomCurve3([
+  rep(225, 222, 5), rep(140, 195, 12), rep(45, 190, 62), rep(38, 190, 240),
+  rep(-120, 171, 295), rep(-145, 171, 420),
+]);
+animFlows.push(...buildFlowParticles(dryDustCurve, 10, 0xf59e0b, 0.006, flowDryGroup, 0.28, 0.0075));
+
+// Cyclone vortex helix -> dust drop + clean air up
+const helixPts = [];
+for (let i = 0; i <= 40; i++) {
+  const u = i / 40;
+  const ang = u * Math.PI * 6;
+  const rad = 32 * (1 - 0.35 * u);
+  const x = -190 + Math.cos(ang) * rad;
+  const y = 171 + Math.sin(ang) * rad;
+  const z = 495 - u * 165;
+  helixPts.push(rep(x, y, z));
+}
+animFlows.push(...buildFlowParticles(new THREE.CatmullRomCurve3(helixPts), 16, 0xfbbf24, 0.006, flowDryGroup, 0.48, 0.0065));
+
+const dryExhaustCurve = new THREE.CatmullRomCurve3([
+  rep(-190, 171, 340), rep(-190, 171, 520), rep(-190, 171, 610),
+  rep(-190, 171, 710), rep(-190, 171, 795), rep(-235, 185, 845),
+]);
+animFlows.push(...buildFlowParticles(dryExhaustCurve, 12, 0xe2e8f0, 0.006, flowDryGroup, 0.45, 0.007));
+
+// 2) WET: Spray bar mist cones onto floor
+const sprayCones = new THREE.Group();
+[-120, -20, 80].forEach((yy) => {
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.042, 0.072, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
+  );
+  cone.position.copy(rep(168, yy, 36));
+  sprayCones.add(cone);
+});
+flowWetGroup.add(sprayCones);
+
+// Hair / debris thrown backward from roller into 0.8L hopper
+const hopperCurve = new THREE.CatmullRomCurve3([
+  rep(125, -20, 12), rep(90, -20, 48), rep(45, -20, 56), rep(28, -20, 32),
+]);
+animFlows.push(...buildFlowParticles(hopperCurve, 8, 0xf59e0b, 0.006, flowWetGroup, 0.55, 0.0065));
+
+// Dirty water slurry pulled along both V-squeegee wings -> 32mm riser -> 14L tank
+const wetWingL = new THREE.CatmullRomCurve3([
+  rep(-286, 192, 12), rep(-295, 110, 18), rep(-275, 50, 60),
+  rep(-275, 75, 285), rep(-230, 75, 635), rep(-155, 45, 650), rep(-140, 25, 470),
+]);
+const wetWingR = new THREE.CatmullRomCurve3([
+  rep(-286, -192, 12), rep(-295, -95, 18), rep(-275, 50, 60),
+  rep(-275, 75, 285), rep(-230, 75, 635), rep(-155, 45, 650), rep(-140, 25, 470),
+]);
+animFlows.push(...buildFlowParticles(wetWingL, 16, 0x60a5fa, 0.006, flowWetGroup, 0.30, 0.008));
+animFlows.push(...buildFlowParticles(wetWingR, 14, 0x38bdf8, 0.006, flowWetGroup, 0.30, 0.0075));
+
+// Air pull from dirty tank headspace up into Domel 457 wet bypass turbine -> exhaust
+const wetAirCurve = new THREE.CatmullRomCurve3([
+  rep(-135, 25, 540), rep(-115, 25, 625), rep(-95, 25, 705), rep(-95, 25, 795), rep(-130, 25, 835),
+]);
+animFlows.push(...buildFlowParticles(wetAirCurve, 9, 0x99f6e4, 0.006, flowWetGroup, 0.44, 0.0065));
+
+// =========================================================================
+// SELECTION & INSPECTOR
+// =========================================================================
+function selectPart(name, focusLabel = false) {
+  if (state.selected && parts.has(state.selected)) {
+    const prev = parts.get(state.selected);
+    prev.mesh.material.emissive?.setHex(0x000000);
+    if (prev.edge) prev.edge.material.opacity = 0.34;
+  }
+  state.selected = name;
+  document.querySelectorAll('.part-item').forEach((el) => el.classList.toggle('sel', el.dataset.part === name));
+  const rec = parts.get(name);
+  if (!rec) return;
+  rec.mesh.material.emissive?.setHex(0x1d4ed8);
+  rec.mesh.material.emissiveIntensity = 0.55;
+  if (rec.edge) rec.edge.material.opacity = 0.95;
+
+  const mn = rec.meta.bounds_mm.min, mx = rec.meta.bounds_mm.max;
+  const dx = (mx[0] - mn[0]).toFixed(1), dy = (mx[1] - mn[1]).toFixed(1), dz = (mx[2] - mn[2]).toFixed(1);
+  const badge = rec.cat === 'dry' ? '<span style="color:#38bdf8;font-weight:700">DRY SYSTEM</span>'
+    : rec.cat === 'wet' ? '<span style="color:#2dd4bf;font-weight:700">WET SYSTEM</span>'
+    : rec.cat.toUpperCase();
+  document.getElementById('sel-card').innerHTML = `
+    <div style="font-weight:700;color:#f8fafc;word-break:break-word">${name}</div>
+    <div style="font-size:10px;margin:2px 0 4px">${badge} • ${rec.meta.mass_kg} kg</div>
+    <div style="color:#cbd5e1;margin-bottom:4px">${rec.meta.spec || '—'}</div>
+    <div class="kv">
+      <span>Size (L×W×H)</span><b>${dx} × ${dy} × ${dz} mm</b>
+      <span>X (fwd)</span><b>${mn[0].toFixed(0)} .. ${mx[0].toFixed(0)} mm</b>
+      <span>Y (port +)</span><b>${mn[1].toFixed(0)} .. ${mx[1].toFixed(0)} mm</b>
+      <span>Z (height)</span><b>${mn[2].toFixed(0)} .. ${mx[2].toFixed(0)} mm</b>
+    </div>`;
+}
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downXY = [0, 0];
+renderer.domElement.addEventListener('pointerdown', (e) => { downXY = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const vis = allMeshes.filter((m) => m.visible);
+  const hits = raycaster.intersectObjects(vis, false);
+  if (hits.length > 0) selectPart(hits[0].object.name);
+});
+
+// =========================================================================
+// STATE & UI UPDATES
+// =========================================================================
+const MODE_INFO = {
+  both: {
+    btn: 'm-both', cls: 'active-both',
+    html: '<b style="color:#7dd3fc">BOTH SYSTEMS VISIBLE (Compare)</b><br/>Shows strict physical separation: <span style="color:#38bdf8">Port Dry Vacuum (+Y)</span> vs <span style="color:#2dd4bf">Center/Rear Wet Scrub + Recovery</span>. Zero shared air paths.',
+  },
+  dry: {
+    btn: 'm-dry', cls: 'active-dry',
+    html: '<b style="color:#38bdf8">DRY VAC MODE (Corridor / Low-Pile Carpet)</b><br/>Port shoe drops &amp; swings <b>+35 mm</b> (495 mm edge reach). Splash gate opens. Wet roller &amp; V-squeegee lift <b>+25 mm</b> to prevent carpet wetting.',
+  },
+  wet: {
+    btn: 'm-wet', cls: 'active-wet',
+    html: '<b style="color:#2dd4bf">WET SCRUB + RECOVERY (Washroom Floor)</b><br/>Cylindrical roller (1,350 RPM) + spray bar + V-squeegee lowered. Port dry shoe lifts <b>+25 mm</b> &amp; retracts; <b>splash gate seals</b> dry intake.',
+  },
+  purge: {
+    btn: 'm-purge', cls: 'active-purge',
+    html: '<b style="color:#fbbf24">TRANSITION PURGE (3 s Wet → Carpet Safety)</b><br/>Roller &amp; squeegee lifted +25 mm, dry shoe stowed &amp; sealed, while <b>Domel 457</b> runs 3 s purge to clear residual slurry inside the 32 mm riser.',
+  },
+};
+
+function applyTransforms() {
+  const ex = state.explode / 100;
+  const mode = state.mode;
+  const swingM = (mode === 'dry' ? Math.max(state.swingMm, 35) : state.swingMm) / 1000;
+  document.getElementById('v-swing').textContent = `${Math.round(swingM * 1000)} mm`;
+
+  const dryLiftM = (mode === 'wet' || mode === 'purge') ? 0.025 : 0.0;
+  const wetLiftM = (mode === 'dry' || mode === 'purge') ? 0.025 : 0.0;
+
+  for (const rec of parts.values()) {
+    const p = rec.origPos.clone();
+    if (rec.cat === 'dry') {
+      p.z -= ex * 0.24; // pull port tower outward (-Z in Three.js)
+      if (rec.name === 'VAC_Domel758_DryBlower') p.y += ex * 0.14;
+      if (rec.name === 'VAC_H13_HEPA_Filter') p.y += ex * 0.08;
+      if (rec.name === 'VAC_DryDustBin_3L') p.y -= ex * 0.04;
+      if (DRY_SHOE_GROUP.has(rec.name)) {
+        p.y += dryLiftM;
+        p.z -= swingM; // +Y_rep = -Z_three
+      }
+      if (rec.name === 'VAC_SplashShutterGate') {
+        p.y += (mode === 'dry' ? 0.022 : 0.0); // open up in dry mode
+      }
+    } else if (rec.cat === 'wet') {
+      if (rec.name === 'FLR_Domel457_WetTurbine') p.y += ex * 0.16;
+      if (rec.name === 'WAT_02_DirtyTank_14L' || rec.name === 'WAT_02_DirtyLiquidLevel' || rec.name === 'WAT_02_MeshHairBasket') p.y += ex * 0.07;
+      if (WET_ROLLER_LIFT.has(rec.name)) {
+        p.y += wetLiftM - ex * 0.09;
+      }
+      if (rec.name === 'FLR_DebrisHopper_08L') p.y -= ex * 0.09;
+      if (WET_SQUEEGEE_LIFT.has(rec.name)) {
+        p.y += wetLiftM - ex * 0.06;
+        p.x -= ex * 0.12;
+      }
+      if (rec.name === 'PIPE_WetSqueegeeRiser_32mm') p.x -= ex * 0.08;
+    }
+    rec.mesh.position.copy(p);
+  }
+  const showFlow = state.opts.flow && ex < 0.05;
+  flowDryGroup.visible = showFlow && state.opts.dry && (state.mode === 'both' || state.mode === 'dry');
+  flowWetGroup.visible = showFlow && state.opts.wet && (state.mode === 'both' || state.mode === 'wet' || state.mode === 'purge');
+  sprayCones.visible = flowWetGroup.visible && (state.mode === 'both' || state.mode === 'wet');
+}
+
+function applyVisibility() {
+  for (const rec of parts.values()) {
+    let v = false;
+    if (rec.cat === 'dry') v = state.opts.dry;
+    else if (rec.cat === 'wet') v = state.opts.wet;
+    else if (rec.cat === 'wheel') v = state.opts.wheels;
+    else if (rec.cat === 'clean') v = state.opts.clean;
+    rec.mesh.visible = v;
+
+    if (TRANSPARENT_HOUSINGS.has(rec.name)) {
+      rec.mesh.material.transparent = state.opts.xray;
+      rec.mesh.material.opacity = state.opts.xray ? (rec.name.includes('Tank') ? 0.30 : 0.42) : 1.0;
+      rec.mesh.material.depthWrite = !state.opts.xray;
+    }
+  }
+  refGroup.visible = state.opts.shell;
+  wallGroup.visible = state.opts.wall;
+  dimGroup.visible = state.opts.dim;
+
+  const dryActive = state.opts.flow && state.opts.dry && (state.mode === 'both' || state.mode === 'dry');
+  const wetActive = state.opts.flow && state.opts.wet && (state.mode === 'both' || state.mode === 'wet' || state.mode === 'purge');
+  flowDryGroup.visible = dryActive;
+  flowWetGroup.visible = wetActive;
+  sprayCones.visible = wetActive && (state.mode === 'both' || state.mode === 'wet');
+
+  // Gate color cue
+  const gate = parts.get('VAC_SplashShutterGate');
+  if (gate) {
+    gate.mesh.material.color.setHex(state.mode === 'dry' ? 0x34d399 : 0xf43f5e);
+  }
+
+  document.getElementById('hud-mode').innerHTML = MODE_INFO[state.mode].html;
+  applyTransforms();
+}
+
+window.setMode = (m) => {
+  state.mode = m;
+  ['m-both','m-dry','m-wet','m-purge'].forEach((id) => { document.getElementById(id).className = ''; });
+  const info = MODE_INFO[m];
+  document.getElementById(info.btn).classList.add(info.cls);
+  if (m === 'dry') state.swingMm = 35;
+  else if (m === 'wet' || m === 'purge') state.swingMm = 0;
+  document.getElementById('s-swing').value = state.swingMm;
+  applyVisibility();
+};
+
+window.toggleOpt = (k) => {
+  state.opts[k] = !state.opts[k];
+  const btn = document.getElementById(`t-${k}`);
+  if (btn) {
+    if (k === 'wet') btn.className = state.opts[k] ? 'toggle-wet-on' : '';
+    else btn.className = state.opts[k] ? 'toggle-on' : '';
+  }
+  applyVisibility();
+};
+
+window.setExplode = (v) => {
+  state.explode = Number(v);
+  document.getElementById('v-explode').textContent = `${state.explode}%`;
+  applyTransforms();
+};
+
+window.setSwing = (v) => {
+  state.swingMm = Number(v);
+  if (state.mode === 'dry' && state.swingMm < 35) state.mode = 'both';
+  applyTransforms();
+};
+
+window.setCam = (view) => {
+  const presets = {
+    iso:    { p: [0.88, 0.78, -1.68], t: [-0.04, 0.36, -0.04] },
+    port:   { p: [-0.04, 0.39, -1.65], t: [-0.04, 0.35, -0.08] },
+    bottom: { p: [0.02, -1.18, -0.01], t: [-0.02, 0.08, 0.0] },
+    rear:   { p: [-1.52, 0.56, -0.15], t: [-0.15, 0.35, -0.05] },
+    top:    { p: [-0.04, 1.65, -0.05], t: [-0.04, 0.25, -0.05] },
+    front:  { p: [1.45, 0.45, -0.22], t: [0.02, 0.28, -0.04] },
+  };
+  const v = presets[view];
+  if (!v) return;
+  camera.position.set(...v.p);
+  controls.target.set(...v.t);
+  controls.update();
+};
+
+document.getElementById('loading').style.display = 'none';
+applyVisibility();
+
+// Resize & render loop
+window.addEventListener('resize', () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+const axisX = new THREE.Vector3(1, 0, 0);
+const axisY = new THREE.Vector3(0, 1, 0);
+const axisZ = new THREE.Vector3(0, 0, 1);
+const tmpV = new THREE.Vector3();
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // Move airflow / slurry particles along curves
+  for (const f of animFlows) {
+    if (!f.mesh.parent.visible) continue;
+    f.t = (f.t + dt * f.speed) % 1;
+    f.curve.getPointAt(f.t, f.mesh.position);
+  }
+
+  // Subtle mechanical spin cues around true world axes
+  const drySpin = (state.mode === 'both' || state.mode === 'dry') && state.opts.dry;
+  const wetSpin = (state.mode === 'both' || state.mode === 'wet') && state.opts.wet;
+  if (drySpin && parts.has('VAC_DropShoeBrushRoll_40W')) {
+    parts.get('VAC_DropShoeBrushRoll_40W').mesh.rotateOnWorldAxis(axisX, dt * 10);
+  }
+  if (wetSpin) {
+    if (parts.has('FLR_CylindricalRoller_320mm')) parts.get('FLR_CylindricalRoller_320mm').mesh.rotateOnWorldAxis(axisZ, -dt * 12);
+    if (parts.has('FLR_EdgeSweeper_Port')) parts.get('FLR_EdgeSweeper_Port').mesh.rotateOnWorldAxis(axisY, dt * 7);
+    if (parts.has('FLR_EdgeSweeper_Starboard')) parts.get('FLR_EdgeSweeper_Starboard').mesh.rotateOnWorldAxis(axisY, -dt * 7);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  // Project 3D floating labels
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  for (const l of labelEls) {
+    let show = false;
+    if (l.group === 'dry') show = state.opts.labels && state.opts.dry;
+    else if (l.group === 'wet') show = state.opts.labels && state.opts.wet;
+    else if (l.group === 'dim') show = state.opts.dim;
+    else if (l.group === 'wall') show = state.opts.labels && state.opts.wall;
+    if (!show) { l.el.style.display = 'none'; continue; }
+    tmpV.copy(l.pos).project(camera);
+    if (tmpV.z > 1 || tmpV.z < -1) { l.el.style.display = 'none'; continue; }
+    l.el.style.display = 'block';
+    l.el.style.left = `${(tmpV.x * 0.5 + 0.5) * w}px`;
+    l.el.style.top = `${(-tmpV.y * 0.5 + 0.5) * h}px`;
+  }
+}
+animate();
+</script>
+</body>
+</html>

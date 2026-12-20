@@ -183,23 +183,39 @@ export function buildChemicalAndRouting(mats) {
   groups['CHM-PMP-R'] = pmpR;
 
   // ---------------------------------------------------------------------------
-  // 3. POD-TRAY & POD-1..4: 4 Rounded Water-Filled Brush Rinse Boxes + Stainless Holding Bar
-  //    Packed tightly in compact right-front deck (X=98..278, Y=-184..-16, Z=472..618)
+  // 3. POD-TRAY & POD-1..4: Visible Top-Bay Water-Filled Brush Rinse Boxes (Z=582..684 mm)
+  //    with Brushed Stainless Holding-Bar Rack at Z=696 mm & Steel Catch Rods to Z=711 mm
   // ---------------------------------------------------------------------------
   const podTray = new THREE.Group();
-  const trayShape = makeRoundedPlanShape(98, 278, -184, -14, 16);
-  podTray.add(makeEngExtrudeXY(trayShape, 470, 484, mats.podTray, 4, 2));
-  podTray.add(makeEngBox({ x: [98, 278], y: [-18, -12], z: [484, 608] }, mats.darkSteel));
-  // Rounded brushed-stainless overhead holding & locking rail bar spanning all 4 brush boxes
-  const railBar = makeEngCylZ(0, 0, 102, 274, 6.5, 6.5, mats.stainlessSteel, 16);
-  railBar.rotation.z = Math.PI / 2;
-  railBar.position.copy(engToVec3(188, -96, 610));
-  podTray.add(railBar);
-  podTray.add(makeEngCylZ(102, -96, 484, 612, 6, 6, mats.stainlessSteel, 12));
-  podTray.add(makeEngCylZ(274, -96, 484, 612, 6, 6, mats.darkSteel, 12));
-  // Clean-water rinse refill header branching from TNK-CW into each pod box
-  podTray.add(makeEngTube([[60, -52, 496], [138, -52, 496], [226, -50, 496]], 3.8, mats.tankClearWater, 10));
-  podTray.add(makeEngTube([[138, -52, 496], [140, -142, 496], [228, -142, 496]], 3.8, mats.tankClearWater, 10));
+  const trayShape = makeRoundedPlanShape(98, 264, -172, -14, 16);
+  podTray.add(makeEngExtrudeXY(trayShape, 570, 582, mats.podTray, 4, 2));
+  podTray.add(makeEngBox({ x: [98, 264], y: [-16, -10], z: [582, 696] }, mats.darkSteel));
+  // Visible Perimeter Stainless Brush-Holding Bar Frame at Z=696 mm (strictly outside plunge lanes!)
+  [99, 263].forEach((px) => {
+    podTray.add(makeEngCylZ(px, -15, 474, 700, 5.0, 5.0, mats.stainlessSteel, 12));
+    podTray.add(makeEngCylZ(px, -171, 474, 700, 5.0, 5.0, mats.darkSteel, 12));
+  });
+  const barInnerY = makeEngCylZ(0, 0, 99, 263, 4.2, 4.2, mats.stainlessSteel, 16);
+  barInnerY.rotation.z = Math.PI / 2;
+  barInnerY.position.copy(engToVec3(181, -15, 696));
+  const barOuterY = makeEngCylZ(0, 0, 99, 263, 4.2, 4.2, mats.stainlessSteel, 16);
+  barOuterY.rotation.z = Math.PI / 2;
+  barOuterY.position.copy(engToVec3(181, -171, 696));
+  const rearTieBar = makeEngCylZ(0, 0, -171, -15, 4.2, 4.2, mats.stainlessSteel, 14);
+  rearTieBar.rotation.x = Math.PI / 2;
+  rearTieBar.position.copy(engToVec3(99, -93, 696));
+  const frontTieBar = makeEngCylZ(0, 0, -171, -15, 4.2, 4.2, mats.stainlessSteel, 14);
+  frontTieBar.rotation.x = Math.PI / 2;
+  frontTieBar.position.copy(engToVec3(263, -93, 696));
+  // Central Stainless Brush-Holding Spine Bar with cradle forks to each pod rod neck (Y=-93 mm, Z=696 mm)
+  const midSpineBar = makeEngCylZ(0, 0, 99, 263, 4.5, 4.5, mats.stainlessSteel, 14);
+  midSpineBar.rotation.z = Math.PI / 2;
+  midSpineBar.position.copy(engToVec3(181, -93, 696));
+  podTray.add(barInnerY, barOuterY, rearTieBar, frontTieBar, midSpineBar);
+
+  // Clean-water rinse refill header branching from TNK-CW into each pod box (Z=592)
+  podTray.add(makeEngTube([[60, -52, 592], [136, -52, 592], [222, -52, 592]], 3.8, mats.tankClearWater, 10));
+  podTray.add(makeEngTube([[136, -52, 592], [138, -134, 592], [220, -134, 592]], 3.8, mats.tankClearWater, 10));
   registerComponent(podTray, 'POD-TRAY', { explodeVec_mm: [140, -50, 25] });
   groups['POD-TRAY'] = podTray;
 
@@ -207,12 +223,12 @@ export function buildChemicalAndRouting(mats) {
   const podTeal = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.45, metalness: 0.1 });
   const podWaterRefs = {};
 
-  // All 4 brush boxes molded with rounded corners & sized appropriately per brush!
+  // All 4 brush boxes nested cleanly inside visible top bay (X=99..263, Y=-170..-16, Z=582..684 mm)
   const podSpecs = [
-    { id: 'POD-1', cx: 138, cy: -52, sx: 64, sy: 64, rad: 18, z0: 486, z1: 586, mat: mats.podBlue, lbl: ['POD 1 · SINK', 'ROUND 0.35L'], accent: '#3b82f6', exp: [130, -20, 45], kind: 'blue' },
-    { id: 'POD-2', cx: 228, cy: -142, sx: 86, sy: 80, rad: 22, z0: 474, z1: 604, mat: podRed, lbl: ['POD 2 · WC', 'BIG BOX 0.75L'], accent: '#e5231b', exp: [195, -90, 45], kind: 'red' },
-    { id: 'POD-3', cx: 140, cy: -142, sx: 74, sy: 76, rad: 20, z0: 480, z1: 594, mat: mats.podGreen, lbl: ['POD 3 · URINAL', 'MED BOX 0.5L'], accent: '#10b981', exp: [130, -90, 45], kind: 'urinal' },
-    { id: 'POD-4', cx: 226, cy: -48, sx: 96, sy: 44, rad: 16, z0: 490, z1: 584, mat: podTeal, lbl: ['POD 4 · SQUEEGEE', 'OVAL 0.30L'], accent: '#14b8a6', exp: [195, -20, 45], kind: 'squeegee' },
+    { id: 'POD-1', cx: 136, cy: -52, sx: 68, sy: 66, rad: 16, z0: 582, z1: 684, mat: mats.podBlue, lbl: ['POD 1 · SINK', 'ROTATE 0.35L'], accent: '#3b82f6', exp: [130, -20, 45], kind: 'blue' },
+    { id: 'POD-2', cx: 220, cy: -134, sx: 74, sy: 62, rad: 18, z0: 582, z1: 684, mat: podRed, lbl: ['POD 2 · WC', 'BIG BOX 0.75L'], accent: '#e5231b', exp: [195, -90, 45], kind: 'red' },
+    { id: 'POD-3', cx: 138, cy: -134, sx: 68, sy: 62, rad: 18, z0: 582, z1: 684, mat: mats.podGreen, lbl: ['POD 3 · URINAL', 'MED BOX 0.5L'], accent: '#10b981', exp: [130, -90, 45], kind: 'urinal' },
+    { id: 'POD-4', cx: 222, cy: -52, sx: 78, sy: 54, rad: 16, z0: 582, z1: 684, mat: podTeal, lbl: ['POD 4 · MIRROR', 'UP/DN 0.30L'], accent: '#14b8a6', exp: [195, -20, 45], kind: 'squeegee' },
   ];
 
   podSpecs.forEach((p) => {
@@ -222,17 +238,34 @@ export function buildChemicalAndRouting(mats) {
     const outerPlan = makeRoundedPlanShape(p.cx - hx, p.cx + hx, p.cy - hy, p.cy + hy, p.rad);
     const innerPlan = makeRoundedPlanShape(p.cx - hx + 4, p.cx + hx - 4, p.cy - hy + 4, p.cy + hy - 4, Math.max(8, p.rad - 4));
     g.add(makeEngExtrudeXY(outerPlan, p.z0, p.z0 + 8, mats.darkSteel, 4, 2));
-    g.add(makeEngExtrudeXY(outerPlan, p.z1 - 8, p.z1, p.mat, 4, 2));
-    g.add(makeEngExtrudeXY(innerPlan, p.z0 + 8, p.z1 - 8, mats.polycarbWindow, 4, 1));
+    g.add(makeEngExtrudeXY(outerPlan, p.z1 - 7, p.z1, p.mat, 4, 2));
+    g.add(makeEngExtrudeXY(innerPlan, p.z0 + 8, p.z1 - 7, mats.polycarbWindow, 4, 1));
 
-    const waterH = p.z1 - p.z0 - 20;
+    const waterH = p.z1 - p.z0 - 14;
     const waterPlan = makeRoundedPlanShape(p.cx - hx + 6, p.cx + hx - 6, p.cy - hy + 6, p.cy + hy - 6, Math.max(6, p.rad - 6));
     const wGeo = new THREE.ExtrudeGeometry(waterPlan, { depth: waterH * MM, bevelEnabled: false, curveSegments: 6 });
     wGeo.rotateX(-Math.PI / 2);
     const waterMesh = new THREE.Mesh(wGeo, mats.tankClearWater);
-    waterMesh.position.y = (p.z0 + 10) * MM;
+    waterMesh.position.y = (p.z0 + 8) * MM;
     g.add(waterMesh);
     podWaterRefs[p.id] = waterMesh;
+
+    // Internal Textured Coarse Rinse Scrub Pads attached inside every water box (Z=592..674 mm)
+    g.add(makeEngBox({
+      x: [p.cx - hx + 6, p.cx - hx + 13],
+      y: [p.cy - hy + 10, p.cy + hy - 10],
+      z: [p.z0 + 12, p.z1 - 10],
+    }, mats.batteryAccent));
+    g.add(makeEngBox({
+      x: [p.cx + hx - 13, p.cx + hx - 6],
+      y: [p.cy - hy + 10, p.cy + hy - 10],
+      z: [p.z0 + 12, p.z1 - 10],
+    }, mats.batteryAccent));
+    g.add(makeEngBox({
+      x: [p.cx - hx + 10, p.cx + hx - 10],
+      y: [p.cy - hy + 10, p.cy + hy - 10],
+      z: [p.z0 + 8, p.z0 + 14],
+    }, mats.batteryAccent));
 
     const lbl = new THREE.Mesh(
       new THREE.PlaneGeometry(0.052, 0.028),
@@ -247,25 +280,28 @@ export function buildChemicalAndRouting(mats) {
     g.userData.podCenter = [p.cx, p.cy];
 
     const parked = new THREE.Group();
+    // Stainless Catch Rod extending cleanly to Holding Bar height (Z=648..710 mm)
+    parked.add(makeEngCylZ(p.cx, p.cy, p.z1 - 36, 710, 5.4, 5.4, mats.stainlessSteel, 14));
+    parked.add(makeEngCylZ(p.cx, p.cy, 702, 711, 8.6, 8.6, mats.stainlessSteel, 16));
+    parked.add(makeEngCylZ(p.cx, p.cy, 692, 700, 8.2, 8.2, mats.darkSteel, 16));
+
     if (p.kind === 'red') {
       const m = new THREE.MeshStandardMaterial({ color: 0xe5231b, roughness: 0.8 });
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 20, p.z1 + 24, 20, 15, m, 18));
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z1 + 20, p.z1 + 30, 9, 9, mats.stainlessSteel, 14));
+      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 18, p.z1 - 12, 18, 14, m, 18));
     } else if (p.kind === 'urinal') {
       const m = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.8 });
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.020, 16, 12), m);
-      cap.scale.set(1.2, 0.85, 0.9);
-      cap.position.copy(engToVec3(p.cx, p.cy, p.z1 + 12));
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.017, 16, 12), m);
+      cap.scale.set(1.15, 0.85, 0.9);
+      cap.position.copy(engToVec3(p.cx, p.cy, p.z1 - 16));
       parked.add(cap);
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 18, p.z1 + 12, 13, 13, m, 14));
+      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 18, p.z1 - 16, 12, 12, m, 14));
     } else if (p.kind === 'squeegee') {
-      parked.add(makeEngBox({ x: [p.cx - 42, p.cx + 42], y: [p.cy - 5, p.cy + 5], z: [p.z0 + 16, p.z1 + 10] }, mats.squeegeeRubber));
-      parked.add(makeEngBox({ x: [p.cx - 40, p.cx + 40], y: [p.cy - 6, p.cy + 6], z: [p.z1 + 6, p.z1 + 14] }, mats.stainlessSteel));
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z1 + 14, p.z1 + 26, 7.5, 7.5, mats.darkSteel, 12));
+      parked.add(makeEngBox({ x: [p.cx - 32, p.cx + 32], y: [p.cy - 5, p.cy + 5], z: [p.z0 + 18, p.z1 - 22] }, mats.squeegeeRubber));
+      parked.add(makeEngBox({ x: [p.cx - 30, p.cx + 30], y: [p.cy - 6, p.cy + 6], z: [p.z1 - 22, p.z1 - 14] }, mats.stainlessSteel));
     } else {
       const m = new THREE.MeshStandardMaterial({ color: 0x1c5fae, roughness: 0.8 });
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 18, p.z1 + 16, 20, 20, m, 18));
-      parked.add(makeEngCylZ(p.cx, p.cy, p.z1 + 14, p.z1 + 22, 17, 17, mats.batteryAccent, 18));
+      parked.add(makeEngCylZ(p.cx, p.cy, p.z0 + 18, p.z1 - 16, 18, 18, m, 18));
+      parked.add(makeEngCylZ(p.cx, p.cy, p.z1 - 16, p.z1 - 8, 15, 15, mats.batteryAccent, 18));
     }
     parked.userData.isPodTool = true;
     g.add(parked);

@@ -7,8 +7,8 @@ import { ROOM, FIXTURE_SOLIDS } from './washroomScene.js';
  * L1=310 mm, L2=300 mm, wrist+tool=145 mm.
  * Joint order: yaw-pitch-pitch-roll-pitch-roll.
  */
-export const ARM_GEOM = { sx: 62, sz: 790, d: 75, a1: 340, a2: 355, a3: 145 };
-export const HOME = [0, 156, -158, 0, -88, 0];
+export const ARM_GEOM = { sx: 18, sz: 790, d: 75, a1: 310, a2: 365, a3: 145 };
+export const HOME = [0, 148, -152, 0, -86, 0];
 export const READY = [0, 42, -62, 0, -25, 0];
 const DEPLOY = [
   [0, 122, -124, 0, -68, 0],
@@ -52,12 +52,81 @@ export function armChainPoints(j) {
 function robotLocalPenalty(p) {
   const [x, y, z] = p;
   if (z < 25) return 1; // floor
-  const insideBody = Math.abs(x) < 312 && Math.abs(y) < 212 && z < 835;
+  const insideBody = Math.abs(x) < 306 && Math.abs(y) < 208 && z < 756;
   if (!insideBody) return 0;
-  // Right-front recessed tool-pod pocket is open from Z=612 upward
-  const inToolPocket = x > 106 && x < 292 && y > -196 && y < -8 && z > 612 && z < 838;
+  // Right-front rounded top-opening brush pod well is open from Z=575 upward inside X=96..266, Y=-174..-12
+  const inToolPocket = x > 96 && x < 268 && y > -176 && y < -10 && z > 575 && z < 760;
   if (inToolPocket) return 0;
   return 1;
+}
+
+/**
+ * Manual-control body-contact guard: checks every link & tool segment against sealed outer body & top lid.
+ * Stops manual joint motion cleanly right at contact rather than penetrating inside the robot!
+ */
+export function wouldArmCollideWithBody(j, hasTool = false) {
+  const pts = armChainPoints(j);
+  // Check arm link centerline + protruding wrist camera housing (ARM-CAM offset ~56 mm perpendicular!)
+  const t235 = (j[1] + j[2] + j[4]) * D2R;
+  const c1 = Math.cos(j[0] * D2R);
+  const s1 = Math.sin(j[0] * D2R);
+  // Approximate ARM-CAM outer corner (48 mm radially outward from wrist J5/J6)
+  const camOffRho = -54 * Math.sin(t235);
+  const camOffZ = 54 * Math.cos(t235);
+  const camPts = [
+    [pts[2][0] + camOffRho * c1, pts[2][1] + camOffRho * s1, pts[2][2] + camOffZ],
+    [pts[2][0] + (pts[3][0] - pts[2][0]) * 0.25 + camOffRho * c1, pts[2][1] + (pts[3][1] - pts[2][1]) * 0.25 + camOffRho * s1, pts[2][2] + (pts[3][2] - pts[2][2]) * 0.25 + camOffZ],
+  ];
+  for (const [cx, cy, cz] of camPts) {
+    if (cz - 18 < 20) return true;
+    // Camera housing must stay safely above Z=736 top lid & clear of robot body
+    if (Math.abs(cx) < 316 && Math.abs(cy) < 218 && cz < 746) return true;
+  }
+
+  for (let seg = 0; seg < 3; seg += 1) {
+    const A = pts[seg];
+    const B = pts[seg + 1];
+    const n = seg === 2 ? (hasTool ? 10 : 6) : 12;
+    const rad = seg === 2 ? 30 : 42;
+    for (let i = 0; i <= n; i += 1) {
+      if (seg === 0 && i < 3) continue; // J2 shoulder joint exits pedestal
+      const u = i / n;
+      if (seg === 2 && !hasTool && u > 0.55) break;
+      const x = lerp(A[0], B[0], u);
+      const y = lerp(A[1], B[1], u);
+      const z = lerp(A[2], B[2], u);
+      if (z - rad < 15) return true;
+      const insideEnvelope = Math.abs(x) < 302 + rad && Math.abs(y) < 204 + rad && z - rad < 744;
+      if (insideEnvelope) {
+        const inWell = x > 92 && x < 270 && y > -178 && y < -10 && z > 640;
+        if (!inWell) return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Clamps a single-joint slider target val along the path from currentJoints[idx] so it stops
+ * immediately when touching any robot body surface instead of passing through the chassis.
+ */
+export function clampJointAgainstBody(currentJoints, idx, desiredVal, hasTool = false) {
+  const testFull = [...currentJoints];
+  testFull[idx] = desiredVal;
+  if (!wouldArmCollideWithBody(testFull, hasTool)) return { val: desiredVal, stopped: false };
+  const start = currentJoints[idx];
+  const steps = Math.max(1, Math.ceil(Math.abs(desiredVal - start) * 2));
+  let safe = start;
+  for (let s = 1; s <= steps; s += 1) {
+    const probe = [...currentJoints];
+    const cand = start + ((desiredVal - start) * s) / steps;
+    probe[idx] = cand;
+    if (wouldArmCollideWithBody(probe, hasTool)) {
+      return { val: Math.round(safe * 10) / 10, stopped: true };
+    }
+    safe = cand;
+  }
+  return { val: desiredVal, stopped: false };
 }
 
 function toWorld(p, pose) {
@@ -135,45 +204,165 @@ export function worldToRobotEng(p, pose) {
 // Pod Coordinates (PRESERVED exactly as specified) & 2.0-second Continuous Pickup
 // -----------------------------------------------------------------------------
 export const POD_COORDS = {
-  'POD-1': { cx: 138, cy: -52, zPick: 626, zClear: 755, tool: 'blue' },
-  'POD-2': { cx: 228, cy: -142, zPick: 636, zClear: 765, tool: 'red' },
-  'POD-3': { cx: 140, cy: -142, zPick: 630, zClear: 755, tool: 'urinal' },
-  'POD-4': { cx: 226, cy: -48, zPick: 624, zClear: 755, tool: 'squeegee' },
+  'POD-1': { cx: 136, cy: -52, zPick: 624, zClear: 805, tool: 'blue' },
+  'POD-2': { cx: 220, cy: -134, zPick: 626, zClear: 808, tool: 'red' },
+  'POD-3': { cx: 138, cy: -134, zPick: 626, zClear: 805, tool: 'urinal' },
+  'POD-4': { cx: 222, cy: -52, zPick: 624, zClear: 805, tool: 'squeegee' },
 };
 
 /**
- * Continuous 2.0-second smooth pickup or return sequence for interactive & mission use.
- * Evaluates a Catmull-Rom-like smooth trajectory with coordinated wrist lock twist (J6).
+ * Direct Continuous In-Bay Brush Pickup / Return / Swap Sequence.
+ * When exchanging brushes (fromPodId -> toPodId), deposits current brush in fromPodId,
+ * lifts to bay clearance, glides DIRECTLY over to toPodId and grips the new brush rod immediately
+ * WITHOUT returning back to the start/home/ready position in between!
  */
-export function evaluateToolPickupFrame(fromJoints, podId, action, tSec, durationSec = 2.0) {
-  const pod = POD_COORDS[podId] || POD_COORDS['POD-2'];
+export function evaluateDirectSwapFrame(fromJoints, fromPodId, toPodId, tSec, durationSec = 2.6) {
   const u = Math.max(0, Math.min(1, tSec / Math.max(0.1, durationSec)));
-  const jClear = solveArmIK(pod.cx, pod.cy, pod.zClear, -90, 0, null, { ignoreFixtures: true, forceElbow: -1 }).joints;
-  const jEngage = solveArmIK(pod.cx, pod.cy, pod.zPick, -90, action === 'pick' ? 45 : -45, null, { ignoreFixtures: true, forceElbow: -1 }).joints;
-  const jMidUp = [jClear[0] * 0.5, lerp(READY[1], jClear[1], 0.5), lerp(READY[2], jClear[2], 0.5), 0, lerp(READY[4], jClear[4], 0.5), 0];
+  const podA = fromPodId ? (POD_COORDS[fromPodId] || POD_COORDS['POD-2']) : null;
+  const podB = toPodId ? (POD_COORDS[toPodId] || POD_COORDS['POD-2']) : null;
+  const j6ForPod = (podId) => (podId === 'POD-4' ? 90 : 0);
+  const ikPod = (x, y, z, j6 = 0) => solveArmIK(x, y, z, -90, j6, null, { ignoreFixtures: true, forceElbow: -1 }).joints;
+
+  // Dual-pod immediate exchange inside the bay!
+  if (podA && podB) {
+    const j6A = j6ForPod(fromPodId);
+    const j6B = j6ForPod(toPodId);
+    const jAClear = ikPod(podA.cx, podA.cy, podA.zClear, j6A);
+    const jAEng = ikPod(podA.cx, podA.cy, podA.zPick, j6A);
+    const jBClear = ikPod(podB.cx, podB.cy, podB.zClear, j6B);
+    const jBEng = ikPod(podB.cx, podB.cy, podB.zPick, j6B);
+
+    let joints;
+    let latchClosed = true;
+    let swappedOld = false;
+    let pickedNew = false;
+
+    if (u < 0.18) {
+      const k = quintic(u / 0.18);
+      joints = fromJoints.map((v, i) => lerp(v, jAClear[i], k));
+    } else if (u < 0.32) {
+      const k = quintic((u - 0.18) / 0.14);
+      joints = jAClear.map((v, i) => lerp(v, jAEng[i], k));
+    } else if (u < 0.44) {
+      const k = quintic((u - 0.32) / 0.12);
+      joints = jAEng.map((v, i) => lerp(v, jAClear[i], k));
+      latchClosed = false; // Jaws open smoothly releasing old rod in POD_A
+      swappedOld = true;
+    } else if (u < 0.58) {
+      const k = quintic((u - 0.44) / 0.14);
+      joints = jAClear.map((v, i) => lerp(v, jBClear[i], k));
+      latchClosed = false;
+      swappedOld = true;
+    } else if (u < 0.72) {
+      const k = quintic((u - 0.58) / 0.14);
+      joints = jBClear.map((v, i) => lerp(v, jBEng[i], k));
+      latchClosed = u > 0.69; // Jaws clamp shut onto new brush rod in POD_B!
+      swappedOld = true;
+      pickedNew = u >= 0.70;
+    } else if (u < 0.86) {
+      const k = quintic((u - 0.72) / 0.14);
+      joints = jBEng.map((v, i) => lerp(v, jBClear[i], k));
+      latchClosed = true;
+      swappedOld = true;
+      pickedNew = true;
+    } else {
+      const k = quintic((u - 0.86) / 0.14);
+      joints = jBClear.map((v, i) => lerp(v, READY[i], k));
+      latchClosed = true;
+      swappedOld = true;
+      pickedNew = true;
+    }
+    return { joints, swappedOld, pickedNew, latchClosed, done: u >= 1 };
+  }
+
+  // Single pick or drop
+  const pod = podB || podA || POD_COORDS['POD-2'];
+  const j6Single = j6ForPod(toPodId || fromPodId);
+  const isDrop = Boolean(podA && !podB);
+  const jClear = ikPod(pod.cx, pod.cy, pod.zClear, j6Single);
+  const jEng = ikPod(pod.cx, pod.cy, pod.zPick, j6Single);
+  const jEnd = isDrop ? HOME : READY;
 
   let joints;
+  let latchClosed = isDrop ? u < 0.50 : u >= 0.48;
+  const engagedPoint = u >= 0.50;
+
   if (u < 0.28) {
     const k = quintic(u / 0.28);
     joints = fromJoints.map((v, i) => lerp(v, jClear[i], k));
   } else if (u < 0.48) {
     const k = quintic((u - 0.28) / 0.20);
-    joints = jClear.map((v, i) => lerp(v, jEngage[i], k));
-  } else if (u < 0.58) {
-    // Continuous mechanical twist lock / release without hard pause
-    const k = quintic((u - 0.48) / 0.10);
-    joints = [...jEngage];
-    joints[5] = action === 'pick' ? lerp(45, 0, k) : lerp(-45, 0, k);
-  } else if (u < 0.78) {
-    const k = quintic((u - 0.58) / 0.20);
-    joints = jEngage.map((v, i) => lerp(v, jClear[i], k));
+    joints = jClear.map((v, i) => lerp(v, jEng[i], k));
+  } else if (u < 0.74) {
+    const k = quintic((u - 0.48) / 0.26);
+    joints = jEng.map((v, i) => lerp(v, jClear[i], k));
   } else {
-    const k = quintic((u - 0.78) / 0.22);
-    joints = jClear.map((v, i) => lerp(v, READY[i], k));
+    const k = quintic((u - 0.74) / 0.26);
+    joints = jClear.map((v, i) => lerp(v, jEnd[i], k));
   }
-  const engaged = u >= 0.52;
-  const latchActive = u >= 0.45 && u <= 0.62;
-  return { joints, engaged, latchActive, done: u >= 1, jMidUp };
+  return {
+    joints,
+    swappedOld: isDrop && engagedPoint,
+    pickedNew: !isDrop && engagedPoint,
+    latchClosed,
+    done: u >= 1,
+  };
+}
+
+/**
+ * In-Pod Brush Rinse Cycle (4.8 s total; 3.2 s scrubbing INSIDE water box against internal scrub pad):
+ * - Mirror Squeegee ('squeegee' in POD-4): oscillates UP & DOWN vertically touching internal scrub pad (ARM-CAM stays above lid!).
+ * - Sink Brush ('blue' in POD-1), WC ('red'), Urinal ('urinal'): plunges inside box & rotates J6 continuously (4 turns = 1440 deg)!
+ */
+export function evaluateBrushRinseFrame(fromJoints, podId, toolKind, tSec, durationSec = 4.8) {
+  const u = Math.max(0, Math.min(1, tSec / Math.max(0.5, durationSec)));
+  const pod = POD_COORDS[podId] || POD_COORDS['POD-2'];
+  const baseJ6 = toolKind === 'squeegee' ? 90 : 0;
+  const ikPod = (z, j6 = baseJ6) => solveArmIK(pod.cx, pod.cy, z, -90, j6, null, { ignoreFixtures: true, forceElbow: -1 }).joints;
+
+  const jClear = ikPod(pod.zClear, baseJ6);
+  const jSubmerged = ikPod(pod.zPick - 2, baseJ6); // Brush head at Z=622 deep inside Z=582..684 box, ARM-CAM at Z>=745 > 736 lid!
+  const isVerticalMirror = toolKind === 'squeegee';
+
+  let joints;
+  let scrubbing = false;
+  if (u < 0.16) {
+    const k = quintic(u / 0.16);
+    joints = fromJoints.map((v, i) => lerp(v, jClear[i], k));
+  } else if (u < 0.26) {
+    const k = quintic((u - 0.16) / 0.10);
+    joints = jClear.map((v, i) => lerp(v, jSubmerged[i], k));
+  } else if (u < 0.84) {
+    scrubbing = true;
+    const w = (u - 0.26) / 0.58; // 0..1 across ~3 s active scrub deep inside water pod
+    if (isVerticalMirror) {
+      // Mirror Squeegee: continuous UP & DOWN vertical strokes deep inside POD-4 against submerged scrub pad (z=620..656)
+      const zOsc = pod.zPick + 14 + Math.sin(w * Math.PI * 8) * 18;
+      joints = ikPod(zOsc, baseJ6);
+    } else {
+      // Sink Brush (POD-1), WC Brush (POD-2), Urinal Brush (POD-3): continuous J6 rotation inside water box!
+      joints = [...jSubmerged];
+      joints[5] = w * 1440;
+    }
+  } else {
+    const k = quintic((u - 0.84) / 0.16);
+    joints = jSubmerged.map((v, i) => lerp(v, jClear[i], k));
+    if (!isVerticalMirror) joints[5] = 0;
+  }
+
+  return { joints, scrubbing, done: u >= 1, jClear };
+}
+
+/** Keep legacy signature for timeline segments while delegating cleanly */
+export function evaluateToolPickupFrame(fromJoints, podId, action, tSec, durationSec = 2.0) {
+  const res = evaluateDirectSwapFrame(
+    fromJoints,
+    action === 'drop' ? podId : null,
+    action === 'pick' ? podId : null,
+    tSec,
+    durationSec
+  );
+  return { joints: res.joints, engaged: action === 'drop' ? res.swappedOld : res.pickedNew, latchActive: res.latchClosed, done: res.done };
 }
 
 // -----------------------------------------------------------------------------
@@ -375,9 +564,9 @@ scanAndApproach(urPlan.pose, 'urinal');
     { t: 0.6, l: [p3.cx, p3.cy, p3.zClear], pitch: -90 },
     { t: 1.1, l: [p3.cx, p3.cy, p3.zPick], pitch: -90, podAction: 'drop' },
     { t: 1.7, l: [p3.cx, p3.cy, p3.zClear], pitch: -90 },
-    { t: 2.3, l: [p4.cx, p4.cy, p4.zClear], pitch: -90 },
-    { t: 2.9, l: [p4.cx, p4.cy, p4.zPick], pitch: -90, podAction: 'pick' },
-    { t: 3.5, l: [p4.cx, p4.cy, p4.zClear], pitch: -90 },
+    { t: 2.3, l: [p4.cx, p4.cy, p4.zClear], pitch: -90, j6: 90 },
+    { t: 2.9, l: [p4.cx, p4.cy, p4.zPick], pitch: -90, j6: 90, podAction: 'pick' },
+    { t: 3.5, l: [p4.cx, p4.cy, p4.zClear], pitch: -90, j6: 90 },
     { t: 4.1, j: HOME },
   ];
   armTask(4.2, kfs, { mode: 'MAINTENANCE', toolChange: 'urinal_to_sink' }, 'Smooth brush exchange (~2s/pick): Urinal brush -> POD-3, Squeegee <- POD-4');
@@ -460,9 +649,9 @@ function taskElbow(seg, pose, grp = 0) {
 
 function kfJoints(kf, pose, elbow) {
   if (kf.j) return { joints: kf.j, reachable: true, pen: 0 };
-  if (kf.l) return solveArmIK(kf.l[0], kf.l[1], kf.l[2], kf.pitch, 0, null, { ignoreFixtures: true, forceElbow: elbow });
+  if (kf.l) return solveArmIK(kf.l[0], kf.l[1], kf.l[2], kf.pitch, kf.j6 || 0, null, { ignoreFixtures: true, forceElbow: elbow });
   const e = worldToRobotEng(kf.w, pose);
-  return solveArmIK(e[0], e[1], e[2], kf.pitch, 0, pose, { forceElbow: elbow });
+  return solveArmIK(e[0], e[1], e[2], kf.pitch, kf.j6 || 0, pose, { forceElbow: elbow });
 }
 
 function evalArm(seg, tl, pose) {

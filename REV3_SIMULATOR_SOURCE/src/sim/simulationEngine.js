@@ -32,10 +32,10 @@ export const JOINT_LIMITS = [
   { id: 'J6', name: 'J6 (Tool Roll)', min: -180, max: 180 },
 ];
 
-// Compact Top-mounted 6-DOF Arm Presets (X=62, J2 Z=790 mm, L1=340/L2=355; stowed <= 975 mm)
+// Compact Top-mounted 6-DOF Arm Presets (X=18, J2 Z=790 mm, L1=310/L2=365; stowed <= 985 mm)
 export const EXTENDED_ARM_POSES = {
-  home: { label: 'Home / Stowed', joints_deg: [0, 156, -158, 0, -88, 0], shutterOpen: false, status: 'STOWED ON COMPACT LID (<=975 mm)' },
-  safe_folded: { label: 'Safe Folded Lock', joints_deg: [0, 158, -160, 0, -88, 0], shutterOpen: false, status: 'PROVISIONAL / SAFE ENVELOPE' },
+  home: { label: 'Home / Stowed', joints_deg: [0, 148, -152, 0, -86, 0], shutterOpen: false, status: 'STOWED BEHIND BAY (<=995 mm)' },
+  safe_folded: { label: 'Safe Folded Lock', joints_deg: [0, 153, -157, 0, -86, 0], shutterOpen: false, status: 'PROVISIONAL / SAFE ENVELOPE' },
   inspection: { label: 'Inspection Pose', joints_deg: [0, 32, -52, 0, 12, 0], shutterOpen: true, status: 'PROVISIONAL / UNVERIFIED KINEMATICS' },
   fixture_clean: { label: 'Cleaning Position', joints_deg: [0, 18, -42, 0, -12, 0], shutterOpen: true, status: 'DEMONSTRATION / UNVERIFIED KINEMATICS' },
   high_mirror: { label: 'High Mirror Wipe', joints_deg: [0, 62, -32, 0, -30, 0], shutterOpen: true, status: 'DEMONSTRATION / UNVERIFIED KINEMATICS' },

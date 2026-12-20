@@ -12,61 +12,77 @@ import {
   registerComponent,
 } from './helpers.js';
 
+function indicatorColorForPct(pct) {
+  if (pct >= 60) return '#22c55e'; // 100% - 60%: Green
+  if (pct >= 25) return '#facc15'; // 60%  - 25%: Yellow
+  return '#ef4444';                // < 25%: Red
+}
+
 function drawTankDisplay(canvas, levels, activeChemKey) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const W = canvas.width;
+  const H = canvas.height;
   ctx.fillStyle = '#070b14';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, W, H);
 
   ctx.strokeStyle = '#1e293b';
   ctx.lineWidth = 6;
-  ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
-
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(10, 10, canvas.width - 20, 44);
-  ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 20px system-ui, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('FLUID MONITOR · 31.0 L', 20, 38);
+  ctx.strokeRect(4, 4, W - 8, H - 8);
 
   const tanks = [
-    { key: 'TNK-CW', name: 'Fresh Water', max: 15, col: '#38bdf8' },
-    { key: 'TNK-T1', name: 'Neutral Cleaner', max: 7, col: '#3b82f6' },
-    { key: 'TNK-T2', name: 'HOCl Sanitizer', max: 6, col: '#10b981' },
-    { key: 'TNK-T3', name: 'Acid Descaler', max: 2, col: '#f97316' },
-    { key: 'TNK-T4', name: 'Fragrance', max: 1, col: '#a855f7' },
+    { key: 'TNK-CW', name: 'WATER' },
+    { key: 'TNK-T1', name: 'NEUTRAL' },
+    { key: 'TNK-T2', name: 'HOCl' },
+    { key: 'TNK-T3', name: 'ACID' },
   ];
 
-  let y = 78;
-  tanks.forEach((t) => {
+  const colW = (W - 36) / 4;
+  tanks.forEach((t, idx) => {
     const frac = Math.max(0, Math.min(1, levels[t.key] ?? 1));
-    const remL = frac * t.max;
     const pct = Math.round(frac * 100);
-    const low = pct < 20;
+    const barColor = indicatorColorForPct(pct);
     const active = activeChemKey === t.key;
+    const x0 = 18 + idx * colW;
+    const cx = x0 + colW * 0.5;
 
-    if (active) {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-      ctx.fillRect(12, y - 20, canvas.width - 24, 52);
+    ctx.fillStyle = active ? 'rgba(56, 189, 248, 0.16)' : '#0d1424';
+    ctx.fillRect(x0 + 4, 14, colW - 8, H - 28);
+    ctx.strokeStyle = active ? '#38bdf8' : '#1e293b';
+    ctx.lineWidth = active ? 3 : 2;
+    ctx.strokeRect(x0 + 4, 14, colW - 8, H - 28);
+
+    // Name & live mL remaining cleanly at the TOP of each column
+    const capL = { 'TNK-CW': 15, 'TNK-T1': 7, 'TNK-T2': 6, 'TNK-T3': 2 }[t.key] || 5;
+    const remMl = Math.round(frac * capL * 1000);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 21px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(t.name, cx, 44);
+
+    ctx.fillStyle = barColor;
+    ctx.font = 'bold 19px monospace';
+    ctx.fillText(`${remMl} mL`, cx, 78);
+
+    // Vertical segmented bar trough filling from bottom
+    const barX = x0 + 18;
+    const barW = colW - 36;
+    const barTop = 98;
+    const barBot = H - 30;
+    const barH = barBot - barTop;
+
+    ctx.fillStyle = '#141d2e';
+    ctx.fillRect(barX, barTop, barW, barH);
+
+    const fillH = Math.max(frac > 0.005 ? 6 : 0, barH * frac);
+    if (fillH > 0) {
+      ctx.fillStyle = barColor;
+      ctx.fillRect(barX + 2, barBot - fillH, barW - 4, fillH);
     }
-
-    ctx.fillStyle = active ? '#ffffff' : '#e2e8f0';
-    ctx.font = 'bold 17px system-ui, sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(t.name, 20, y);
-
-    ctx.fillStyle = low ? '#ef4444' : t.col;
-    ctx.font = 'bold 17px monospace';
-    ctx.textAlign = 'right';
-    ctx.fillText(`${remL.toFixed(1)}/${t.max}L (${pct}%)${low ? ' LOW' : ''}`, canvas.width - 20, y);
-
-    ctx.fillStyle = '#1e293b';
-    ctx.fillRect(20, y + 9, canvas.width - 40, 12);
-    ctx.fillStyle = low ? '#ef4444' : t.col;
-    ctx.fillRect(20, y + 9, Math.max(3, (canvas.width - 40) * frac), 12);
-
-    y += 58;
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, barTop, barW, barH);
   });
 }
 
@@ -145,86 +161,139 @@ export function buildElectronicsAndBattery(mats) {
   groups['ELC-DCDC'] = dcdc;
 
   // ---------------------------------------------------------------------------
-  // 3. CAM-V1: Rounded Mid-Front Navigation Camera Pod (X=266..294, Z=496..554)
+  // 3. CAM-V1: Orbbec Gemini 335Le (124 x 29 x 50 mm IP67) Fitted Flush INSIDE
+  //    Front Chest Cavity, Tilted 35° DOWNWARD + Front Inspection Shutter
   // ---------------------------------------------------------------------------
   const camV1 = new THREE.Group();
-  const camPlan = makeRoundedPlanShape(264, 290, -64, 64, 16);
-  camV1.add(makeEngExtrudeXY(camPlan, 496, 554, mats.darkSteel, 4, 2));
-  camV1.add(makeEngBox({ x: [282, 293], y: [-54, 54], z: [506, 544] }, mats.glossVisor));
-  [-32, 0, 32].forEach((ly, idx) => {
-    const r = idx === 1 ? 0.0055 : 0.009;
-    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.003, r + 0.003, 0.005, 18), mats.darkSteel);
+  // Recessed matte-black alcove walls flush inside front shell (X=238..286, Z=484..562)
+  camV1.add(makeEngBox({ x: [238, 286], y: [-94, 94], z: [484, 492] }, mats.darkSteel));
+  camV1.add(makeEngBox({ x: [238, 286], y: [-94, 94], z: [554, 562] }, mats.darkSteel));
+  camV1.add(makeEngBox({ x: [238, 286], y: [-94, -84], z: [490, 556] }, mats.darkSteel));
+  camV1.add(makeEngBox({ x: [238, 286], y: [84, 94], z: [490, 556] }, mats.darkSteel));
+
+  // Orbbec Gemini 335Le (29 mm deep x 50 mm tall x 124 mm wide) tilted 35° DOWNWARD (-35°) — 100% inside pocket
+  const camSlope = new THREE.Group();
+  camSlope.position.copy(engToVec3(250, 0, 522));
+  camSlope.rotation.z = -(35 * Math.PI) / 180;
+  // IP67 aluminum chassis (29 x 50 x 124 mm)
+  const gBody = new THREE.Mesh(new THREE.BoxGeometry(0.029, 0.050, 0.124), mats.cameraBody);
+  const gFacePlate = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.042, 0.116), mats.glossVisor);
+  gFacePlate.position.x = 0.015;
+  // Industrial M12 X-coded PoE & M8 sync ports on rear
+  const m12Port = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.010, 14), mats.stainlessSteel);
+  m12Port.rotation.z = Math.PI / 2;
+  m12Port.position.set(-0.018, 0, 0.024);
+  const m8Port = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.010, 14), mats.stainlessSteel);
+  m8Port.rotation.z = Math.PI / 2;
+  m8Port.position.set(-0.018, 0, -0.024);
+  camSlope.add(gBody, gFacePlate, m12Port, m8Port);
+
+  // Authentic Gemini 335Le 4-aperture optics: Left IR (-40), IR Projector (-15), Center RGB (+15), Right IR (+40)
+  [
+    { z: 0.040, r: 0.0075, isProj: false },
+    { z: 0.015, r: 0.0060, isProj: true },
+    { z: -0.015, r: 0.0055, isProj: false },
+    { z: -0.040, r: 0.0075, isProj: false },
+  ].forEach((op) => {
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(op.r + 0.0022, op.r + 0.0022, 0.003, 18), mats.darkSteel);
     bezel.rotation.z = Math.PI / 2;
-    bezel.position.copy(engToVec3(293, ly, 526));
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.006, 18), mats.cameraLens);
+    bezel.position.set(0.017, 0, op.z);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(op.r, op.r, 0.004, 18), op.isProj ? mats.visorBlueLed : mats.cameraLens);
     lens.rotation.z = Math.PI / 2;
-    lens.position.copy(engToVec3(294.5, ly, 526));
-    camV1.add(bezel, lens);
+    lens.position.set(0.018, 0, op.z);
+    camSlope.add(bezel, lens);
   });
-  camV1.add(makeEngBox({ x: [284, 293], y: [-34, 34], z: [498, 504] }, mats.cameraBody));
+
+  camV1.add(camSlope);
+
+  // Full-width Flush Protective Shutter running ALONG the robot front chest plane (X=284 mm, Y=-92..92, Z=486..558)
+  const chestShutter = new THREE.Group();
+  const shtBackRailL = makeEngBox({ x: [281, 286], y: [88, 94], z: [486, 560] }, mats.darkSteel);
+  const shtBackRailR = makeEngBox({ x: [281, 286], y: [-94, -88], z: [486, 560] }, mats.darkSteel);
+  const chestShtLeaf = new THREE.Group();
+  for (let sz = 490; sz <= 552; sz += 12) {
+    chestShtLeaf.add(makeEngBox({ x: [282.5, 286.2], y: [-88, 88], z: [sz, sz + 10] }, sz === 490 ? mats.shutterOrange : mats.darkSteel));
+  }
+  chestShtLeaf.position.y = 0.072; // Default UP (tucked cleanly inside Z=562..634 upper pocket along front wall); 0 = CLOSED flush along chest face
+  chestShutter.add(shtBackRailL, shtBackRailR, chestShtLeaf);
+  camV1.add(chestShutter);
 
   const baseCamAnchor = new THREE.Group();
-  baseCamAnchor.position.copy(engToVec3(296, 0, 526));
+  baseCamAnchor.position.copy(engToVec3(268, 0, 522));
   camV1.add(baseCamAnchor);
   elecRefs.baseCamOptical = baseCamAnchor;
+  elecRefs.setBaseShutterOpen = (open) => {
+    chestShtLeaf.position.y = open ? 0.072 : 0;
+  };
   registerComponent(camV1, 'CAM-V1', { explodeVec_mm: [140, 0, 40] });
   groups['CAM-V1'] = camV1;
 
   // ---------------------------------------------------------------------------
-  // 4. DSP-TANKS: Embedded Front Tank Monitor & 5 Translucent Sight Tubes directly below CAM-V1
+  // 4. DSP-TANKS: Flush Embedded 4-Indicator Chest Display (Name + % on top,
+  //    100-60% Green / 60-25% Yellow / <25% Red live bars filling from bottom)
   // ---------------------------------------------------------------------------
   const dsp = new THREE.Group();
-  const dspPlan = makeRoundedPlanShape(268, 288, -106, 106, 16);
-  dsp.add(makeEngExtrudeXY(dspPlan, 284, 484, mats.darkSteel, 4, 2));
-  dsp.add(makeEngBox({ x: [284, 293], y: [-106, 106], z: [474, 484] }, mats.shellAccent));
-  dsp.add(makeEngBox({ x: [284, 293], y: [-106, 106], z: [284, 294] }, mats.shellAccent));
-  dsp.add(makeEngBox({ x: [284, 293], y: [-106, -96], z: [294, 474] }, mats.shellAccent));
-  dsp.add(makeEngBox({ x: [284, 293], y: [96, 106], z: [294, 474] }, mats.shellAccent));
-  dsp.add(makeEngBox({ x: [289, 291.5], y: [-98, 98], z: [292, 476] }, mats.glossVisor));
-
-  const sightConfigs = [
-    { key: 'TNK-CW', cy: 86, mat: mats.tankClearWater },
-    { key: 'TNK-T1', cy: 73, mat: mats.tankBlueDet },
-    { key: 'TNK-T2', cy: 60, mat: mats.tankGreenHocl },
-    { key: 'TNK-T3', cy: 47, mat: mats.tankOrangeAcid },
-    { key: 'TNK-T4', cy: 34, mat: mats.tankPurpleGlass },
-  ];
-  const sightColumns = {};
-  sightConfigs.forEach((sc) => {
-    dsp.add(makeEngCylZ(293, sc.cy, 302, 310, 4.4, 4.4, mats.stainlessSteel, 12));
-    dsp.add(makeEngCylZ(293, sc.cy, 456, 464, 4.4, 4.4, mats.stainlessSteel, 12));
-    dsp.add(makeEngCylZ(293, sc.cy, 310, 456, 4.1, 4.1, mats.polycarbWindow, 14));
-    const fullH = 142 * MM;
-    const colGeo = new THREE.CylinderGeometry(3.3 * MM, 3.3 * MM, fullH, 12);
-    colGeo.translate(0, fullH * 0.5, 0);
-    const colMesh = new THREE.Mesh(colGeo, sc.mat);
-    colMesh.position.copy(engToVec3(293.2, sc.cy, 312));
-    dsp.add(colMesh);
-    sightColumns[sc.key] = colMesh;
-  });
+  // Recessed flush chest housing (X=266..286, Y=-94..94, Z=288..476 — flush inside front skin)
+  dsp.add(makeEngBox({ x: [266, 286], y: [-94, 94], z: [288, 296] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [266, 286], y: [-94, 94], z: [468, 476] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [266, 286], y: [-94, -86], z: [296, 468] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [266, 286], y: [86, 94], z: [296, 468] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [266, 282], y: [-88, 88], z: [294, 470] }, mats.darkSteel));
 
   const lcdCanvas = document.createElement('canvas');
-  lcdCanvas.width = 384;
+  lcdCanvas.width = 512;
   lcdCanvas.height = 384;
-  drawTankDisplay(lcdCanvas, { 'TNK-CW': 1, 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1, 'TNK-T4': 1 }, null);
+  drawTankDisplay(lcdCanvas, { 'TNK-CW': 1, 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1 }, null);
   const lcdTex = new THREE.CanvasTexture(lcdCanvas);
   lcdTex.colorSpace = THREE.SRGBColorSpace;
   const lcdPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.118, 0.162),
+    new THREE.PlaneGeometry(0.172, 0.172),
     new THREE.MeshBasicMaterial({ map: lcdTex })
   );
   lcdPlane.rotation.y = Math.PI / 2;
-  lcdPlane.position.copy(engToVec3(293.6, -34, 384));
+  lcdPlane.position.copy(engToVec3(284.0, 0, 382));
   dsp.add(lcdPlane);
 
-  elecRefs.updateTankDisplay = (levels, activeChemKey = null) => {
-    Object.entries(sightColumns).forEach(([k, mesh]) => {
-      const f = Math.max(0.015, Math.min(1, levels[k] ?? 1));
-      mesh.scale.y = f;
-      mesh.visible = (levels[k] ?? 1) > 0.004;
+  // 4 Physical 3D Illuminated Vertical Percentage Bars aligned cleanly inside each gauge slot
+  const barKeys = ['TNK-CW', 'TNK-T1', 'TNK-T2', 'TNK-T3'];
+  const barColY = [61, 20.5, -20.5, -61];
+  const barMeshes = {};
+  const fullBarH = 114 * MM;
+  barKeys.forEach((k, idx) => {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      emissive: 0x22c55e,
+      emissiveIntensity: 0.7,
+      roughness: 0.25,
     });
-    drawTankDisplay(lcdCanvas, levels, activeChemKey);
-    lcdTex.needsUpdate = true;
+    const bGeo = new THREE.BoxGeometry(2.6 * MM, fullBarH, 16 * MM);
+    bGeo.translate(0, fullBarH * 0.5, 0);
+    const barMesh = new THREE.Mesh(bGeo, mat);
+    barMesh.position.copy(engToVec3(284.4, barColY[idx], 309));
+    dsp.add(barMesh);
+    barMeshes[k] = barMesh;
+  });
+
+  let lastSig = '';
+  elecRefs.updateTankDisplay = (levels, activeChemKey = null) => {
+    const sig = barKeys.map((k) => Math.round((levels[k] ?? 1) * 100)).join(',') + '|' + (activeChemKey || '');
+    barKeys.forEach((k) => {
+      const f = Math.max(0.01, Math.min(1, levels[k] ?? 1));
+      const pct = Math.round(f * 100);
+      const colHex = indicatorColorForPct(pct);
+      const m = barMeshes[k];
+      if (m) {
+        m.scale.y = f;
+        m.visible = (levels[k] ?? 1) > 0.004;
+        m.material.color.set(colHex);
+        m.material.emissive.set(colHex);
+      }
+    });
+    if (sig !== lastSig) {
+      lastSig = sig;
+      drawTankDisplay(lcdCanvas, levels, activeChemKey);
+      lcdTex.needsUpdate = true;
+    }
   };
   registerComponent(dsp, 'DSP-TANKS', { explodeVec_mm: [145, 0, -20] });
   groups['DSP-TANKS'] = dsp;

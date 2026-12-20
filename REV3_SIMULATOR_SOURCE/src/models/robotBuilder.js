@@ -18,7 +18,7 @@ export function buildCompleteRobot() {
   const { groups: elecGroups, elecRefs } = buildElectronicsAndBattery(mats);
   const { groups: chemGroups, fluidCurves, podWaterRefs } = buildChemicalAndRouting(mats);
   const { groups: scrubGroups, animRefs: scrubAnim } = buildScrubberAndSqueegee(mats);
-  const { groups: mobGroups, swerveSteerJoints, swerveWheelSpins, castors } = buildMobilitySubsystem(mats);
+  const { groups: mobGroups, swerveSteerJoints, swerveWheelSpins, brakeCalipers, castors } = buildMobilitySubsystem(mats);
 
   const componentMap = {};
   const addTop = (map) => {
@@ -151,6 +151,14 @@ export function buildCompleteRobot() {
     if (armPivots.latchRing) {
       armPivots.latchRing.material.color.setHex(engaged ? 0x10b981 : 0x3b82f6);
     }
+    if (armPivots.jawL && armPivots.jawR) {
+      armPivots.jawL.position.z = engaged ? 0.0085 : 0.0175;
+      armPivots.jawR.position.z = engaged ? -0.0085 : -0.0175;
+    }
+  }
+
+  function setBaseShutterOpen(open) {
+    elecRefs.setBaseShutterOpen?.(open);
   }
 
   function setPodTools(map) {
@@ -323,29 +331,22 @@ export function buildCompleteRobot() {
     };
   }
 
-  // Active Center-of-Gravity Balancing Suspension Trim (tilts base smoothly to keep ZMP centered!)
-  function applyActiveBalanceTrim(cg_mm, enabled = true) {
-    if (!enabled) {
-      root.rotation.z = 0;
-      root.rotation.x = 0;
-      return { pitchDeg: 0, rollDeg: 0 };
-    }
-    // Gentle active swerve spring preload pitch/roll to pull CG projection toward axle center
-    const pitchRad = THREE.MathUtils.clamp(-(cg_mm[0] / 3500), -0.025, 0.025);
-    const rollRad = THREE.MathUtils.clamp(-(cg_mm[1] / 3500), -0.022, 0.022);
-    root.rotation.z = pitchRad;
-    root.rotation.x = rollRad;
-    return {
-      pitchDeg: (pitchRad * 180) / Math.PI,
-      rollDeg: (rollRad * 180) / Math.PI,
-    };
+  // Keep all 6 tyres & castors locked firmly on floor (0.00° base rock) while cleaning & swapping!
+  function applyActiveBalanceTrim(cg_mm, enabled = true, stationaryLocked = true) {
+    // Ground-locked wheel stance: tyres NEVER lift off y=0 or wobble during arm cleaning!
+    root.rotation.z = 0;
+    root.rotation.x = 0;
+    brakeCalipers?.forEach((cal) => {
+      cal.material.color.setHex(stationaryLocked ? 0x10b981 : 0x3b82f6);
+    });
+    return { pitchDeg: 0, rollDeg: 0, tyresLocked: stationaryLocked || enabled };
   }
 
   // Default: arm wrist starts empty and all 4 brushes start parked inside their sized water rinse boxes
   setTool(null);
   setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
   setPodWaterLevels({ 'POD-1': 1, 'POD-2': 1, 'POD-3': 1, 'POD-4': 1 });
-  setArmJoints([0, 156, -158, 0, -88, 0], false);
+  setArmJoints([0, 148, -152, 0, -86, 0], false);
 
   return {
     root,
@@ -358,6 +359,7 @@ export function buildCompleteRobot() {
     scrubAnim,
     setArmJoints,
     setArmLatchEngaged,
+    setBaseShutterOpen,
     setSwerveAngle,
     spinDriveWheels,
     updatePassiveCastors,

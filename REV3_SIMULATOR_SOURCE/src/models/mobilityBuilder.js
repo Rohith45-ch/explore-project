@@ -44,6 +44,16 @@ function buildSwervePod(id, cy_mm, explodeVec_mm, mats) {
   steerJoint.add(yokeTop, forkL, forkR, axlePin, wheelSpin);
   root.add(steerJoint);
 
+  // Dual Balancing Suspension Springs + Active Wheel-Lock Brake Calipers (keep tyres planted & 0-movement during cleaning)
+  [[-0.036, 0.125, -0.024], [0.036, 0.125, -0.024], [-0.036, 0.125, 0.024], [0.036, 0.125, 0.024]].forEach(([sx, sy, sz]) => {
+    const springCol = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.044, 12), mats.chassisAlum);
+    springCol.position.set(sx, sy, sz);
+    root.add(springCol);
+  });
+  const brakeCaliper = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.026, 0.052), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35, metalness: 0.4 }));
+  brakeCaliper.position.set(0, 0.036, 0);
+  steerJoint.add(brakeCaliper);
+
   // Thin Ø120 mm dynamic sweep boundary ring on floor (Z=2 mm)
   const sweepRing = new THREE.Mesh(
     new THREE.RingGeometry(0.058, 0.060, 36),
@@ -54,7 +64,7 @@ function buildSwervePod(id, cy_mm, explodeVec_mm, mats) {
   root.add(sweepRing);
 
   registerComponent(root, id, { explodeVec_mm });
-  return { group: root, steerJoint, wheelSpin };
+  return { group: root, steerJoint, wheelSpin, brakeCaliper };
 }
 
 function buildPassiveCastor(id, cx_mm, cy_mm, explodeVec_mm, mats) {
@@ -93,6 +103,7 @@ export function buildMobilitySubsystem(mats) {
   const groups = {};
   const swerveSteerJoints = [];
   const swerveWheelSpins = [];
+  const brakeCalipers = [];
   const castors = [];
 
   const swL = buildSwervePod('MOB-SWL', 126, [0, 115, -85], mats);
@@ -101,6 +112,7 @@ export function buildMobilitySubsystem(mats) {
   groups['MOB-SWR'] = swR.group;
   swerveSteerJoints.push(swL.steerJoint, swR.steerJoint);
   swerveWheelSpins.push(swL.wheelSpin, swR.wheelSpin);
+  brakeCalipers.push(swL.brakeCaliper, swR.brakeCaliper);
 
   const cSpecs = [
     ['MOB-CST-FL', 246, 142, [75, 75, -105]],
@@ -114,5 +126,5 @@ export function buildMobilitySubsystem(mats) {
     castors.push(c);
   });
 
-  return { groups, swerveSteerJoints, swerveWheelSpins, castors };
+  return { groups, swerveSteerJoints, swerveWheelSpins, brakeCalipers, castors };
 }

@@ -15,11 +15,15 @@ import {
   FIXTURE_PROFILES,
   validateChemicalDispense,
 } from '../sim/simulationEngine.js';
-import { evaluateToolPickupFrame, POD_COORDS } from '../sim/missionCycle.js';
+import {
+  evaluateDirectSwapFrame,
+  evaluateBrushRinseFrame,
+  clampJointAgainstBody,
+} from '../sim/missionCycle.js';
 
 const byId = Object.fromEntries(DB.components.map((c) => [c.id, c]));
 const POSES = {
-  home: [0, 156, -158, 0, -88, 0],
+  home: [0, 148, -152, 0, -86, 0],
   unfold: [0, 62, -78, 0, -35, 0],
   ready: [0, 34, -56, 0, -24, 0],
   mirror: [0, 56, -24, 0, -32, 0],
@@ -196,8 +200,11 @@ let podWaterLevels = { 'POD-1': 1, 'POD-2': 1, 'POD-3': 1, 'POD-4': 1 };
 let dryVacOn = false;
 let scrubOn = false;
 let wiperDown = true;
+let camShutterOpen = true;
+let rinseCycleIdx = 0;
 
-let pickupJob = null; // { podId, toolKind, action ('drop'|'pick'), t, dur, fromJoints, swapped, followPickTool, nextFixture }
+let pickupJob = null; // { fromPodId, toPodId, oldTool, newTool, t, dur, fromJoints, swappedOld, pickedNew, nextFixture }
+let rinseJob = null;  // { podId, toolKind, wasEmpty, latched, t, dur, fromJoints }
 let fixtureJob = null; // { fixtureId, chemId, targetL, dispensedL, rateLps, stage, stageT, fromJoints }
 
 function setStatus(txt) {
@@ -390,12 +397,19 @@ const sliders = joints.map((v, i) => {
   row.innerHTML = `<label><b>J${i + 1}</b>${JNAMES[i]}</label><button>−</button><input type="range" min="${LIM[i][0]}" max="${LIM[i][1]}" step="1" value="${v}"/><button>+</button><span class="mono">${v}°</span>`;
   const inp = row.querySelector('input');
   const set = (val) => {
-    const c = Math.max(LIM[i][0], Math.min(LIM[i][1], val));
+    const rawC = Math.max(LIM[i][0], Math.min(LIM[i][1], val));
     pickupJob = null;
+    rinseJob = null;
     fixtureJob = null;
-    target[i] = c; joints[i] = c; inp.value = c;
-    row.querySelector('span').textContent = `${Math.round(c)}°`;
+    const { val: safeVal, stopped } = clampJointAgainstBody(joints, i, rawC, Boolean(activeTool));
+    target[i] = safeVal;
+    joints[i] = safeVal;
+    inp.value = safeVal;
+    row.querySelector('span').textContent = `${Math.round(safeVal)}°`;
     document.getElementById('sel-pose').value = '';
+    if (stopped) {
+      setStatus(`Body contact stop: J${i + 1} halted cleanly at ${Math.round(safeVal)}° to prevent penetrating inside the robot!`);
+    }
   };
   inp.oninput = () => set(Number(inp.value));
   const [minus, plus] = row.querySelectorAll('button');
@@ -404,7 +418,13 @@ const sliders = joints.map((v, i) => {
   jEl.appendChild(row);
   return row;
 });
-function syncSliders() { sliders.forEach((r, i) => { r.querySelector('input').value = Math.round(joints[i]); r.querySelector('span').textContent = `${Math.round(joints[i])}°`; }); }
+function syncSliders() {
+  sliders.forEach((r, i) => {
+    const disp = i === 5 ? ((((Math.round(joints[i]) + 180) % 360) + 360) % 360) - 180 : Math.round(joints[i]);
+    r.querySelector('input').value = disp;
+    r.querySelector('span').textContent = i === 5 && Math.abs(joints[i]) > 180 ? `${Math.round(joints[i])}°` : `${disp}°`;
+  });
+}
 
 function syncTopButtons() {
   document.querySelectorAll('[data-fix]').forEach((b) => b.classList.toggle('active', b.dataset.fix === activeFixture));
@@ -427,48 +447,74 @@ function syncTopButtons() {
   document.getElementById('btn-sleeve').classList.toggle('active', sleeveOn);
   document.getElementById('btn-balance')?.classList.toggle('active', autoBalance);
   document.getElementById('btn-cg')?.classList.toggle('active', showCG);
+  document.getElementById('btn-cam-shutter')?.classList.toggle('active', camShutterOpen);
+  document.getElementById('btn-rinse-brush')?.classList.toggle('active', Boolean(rinseJob));
 }
 
-// Realistic 2-phase brush exchange: if holding another brush, return & rinse it in its pod first, then pick the new one!
+// Immediate Direct Brush Exchange inside bay: deposits old brush in its bottle & grips new rod directly!
 function beginBrushPickup(toolKind, nextFixture = null) {
   fixtureJob = null;
-  if (activeTool && activeTool !== toolKind) {
-    const curPod = TOOL_TO_POD[activeTool] || 'POD-2';
-    pickupJob = {
-      podId: curPod,
-      toolKind: activeTool,
-      action: 'drop',
-      t: 0,
-      dur: 1.5,
-      fromJoints: [...joints],
-      swapped: false,
-      followPickTool: toolKind,
-      nextFixture,
-    };
-    setStatus(`Returning & rinsing ${activeTool} inside ${curPod}, then picking ${toolKind}...`);
-    syncTopButtons();
-    return;
-  }
-  if (!toolKind) {
+  rinseJob = null;
+  if (!toolKind && !activeTool) {
     pickupJob = null;
     target = [...POSES.home];
-    setStatus('Stowing empty arm cleanly on top cover.');
+    setStatus('Empty arm wrist stowed cleanly behind bay.');
     syncTopButtons();
     return;
   }
-  const podId = TOOL_TO_POD[toolKind] || 'POD-2';
+  const fromPodId = activeTool ? (TOOL_TO_POD[activeTool] || 'POD-2') : null;
+  const toPodId = toolKind ? (TOOL_TO_POD[toolKind] || 'POD-2') : null;
+  if (activeTool === toolKind) {
+    if (nextFixture) { nextFixture.fromJoints = [...joints]; fixtureJob = nextFixture; }
+    syncTopButtons();
+    return;
+  }
   pickupJob = {
-    podId,
-    toolKind,
-    action: 'pick',
+    fromPodId,
+    toPodId,
+    oldTool: activeTool,
+    newTool: toolKind,
     t: 0,
-    dur: 1.8,
+    dur: fromPodId && toPodId ? 2.6 : 1.8,
     fromJoints: [...joints],
-    swapped: false,
-    followPickTool: null,
+    swappedOld: false,
+    pickedNew: false,
     nextFixture,
   };
-  setStatus(`Smoothly picking ${toolKind} brush out of ${podId} (~1.8 s)...`);
+  setStatus(
+    fromPodId && toPodId
+      ? `Direct swap: dropping ${activeTool} in ${fromPodId} -> immediately gripping ${toolKind} rod in ${toPodId}...`
+      : toPodId
+      ? `Extending parallel jaw gripper to catch ${toolKind} brush rod in ${toPodId}...`
+      : `Returning ${activeTool} brush cleanly to ${fromPodId} and opening jaw gripper...`
+  );
+  syncTopButtons();
+}
+
+function beginBrushRinse() {
+  if (rinseJob && rinseJob.wasEmpty) {
+    activeTool = null;
+    robot.setTool(null);
+    robot.setArmLatchEngaged(false);
+    robot.setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
+  }
+  fixtureJob = null;
+  pickupJob = null;
+  activeChem = null;
+  const order = ['squeegee', 'blue', 'red', 'urinal'];
+  const kind = activeTool || order[rinseCycleIdx++ % order.length];
+  const podId = TOOL_TO_POD[kind] || 'POD-1';
+  rinseJob = {
+    podId,
+    toolKind: kind,
+    wasEmpty: !activeTool,
+    latched: Boolean(activeTool),
+    t: 0,
+    dur: 4.8,
+    fromJoints: [...joints],
+  };
+  const motionTxt = kind === 'squeegee' ? 'moving UP & DOWN inside pod along holding-bar scrub pad' : 'plunging inside pod & spinning J6 continuously (4 turns) on scrub pad';
+  setStatus(`Rinsing ${kind} brush inside ${podId}: ${motionTxt} (~3.5 s)...`);
   syncTopButtons();
 }
 
@@ -613,6 +659,13 @@ document.getElementById('btn-empty-dust').onclick = () => {
   syncTopButtons();
   setStatus('Bottom Dust Collector Box (VAC-BOX) emptied cleanly.');
 };
+document.getElementById('btn-rinse-brush').onclick = () => beginBrushRinse();
+document.getElementById('btn-cam-shutter').onclick = () => {
+  camShutterOpen = !camShutterOpen;
+  robot.setBaseShutterOpen?.(camShutterOpen);
+  syncTopButtons();
+  setStatus(camShutterOpen ? '35° Down-tilted Orbbec Gemini 335Le Shutter OPEN.' : 'Front Gemini 335Le Inspection Shutter CLOSED.');
+};
 document.getElementById('btn-rinse-refill').onclick = () => refillBrushWaterBoxes('Manual rinse refill: ');
 document.getElementById('btn-scrub').onclick = () => { scrubOn = !scrubOn; syncTopButtons(); };
 document.getElementById('btn-wiper').onclick = () => { wiperDown = !wiperDown; robot.setSqueegeeDown(wiperDown); syncTopButtons(); };
@@ -622,8 +675,10 @@ document.getElementById('sel-pose').onchange = (e) => { pickupJob = null; fixtur
 document.getElementById('btn-arm-home').onclick = () => { pickupJob = null; fixtureJob = null; activeChem = null; target = [...POSES.home]; document.getElementById('sel-pose').value = 'home'; syncTopButtons(); };
 document.getElementById('btn-bar').onclick = (e) => { document.body.classList.toggle('bar-hidden'); e.target.textContent = document.body.classList.contains('bar-hidden') ? 'Show bars ▴' : 'Hide bars ▾'; resize(); };
 document.getElementById('btn-reset').onclick = () => {
-  pickupJob = null; fixtureJob = null; activeChem = null; activeFixture = null; activeTool = null;
+  pickupJob = null; rinseJob = null; fixtureJob = null; activeChem = null; activeFixture = null; activeTool = null;
   robot.setTool(null);
+  robot.setArmLatchEngaged(false);
+  camShutterOpen = true; robot.setBaseShutterOpen?.(true);
   robot.setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
   dryVacOn = false; scrubOn = false; wiperDown = true; robot.setSqueegeeDown(true);
   robot.scrubAnim.emptyDustBox?.();
@@ -703,23 +758,31 @@ function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, clock.getDelta());
 
-  // 1. Realistic 2-Phase Tool Pickup / Drop-Then-Pick Job
+  // 1. Direct In-Bay Tool Exchange / Rod Gripper Job
   if (pickupJob) {
     pickupJob.t += dt;
-    const f = evaluateToolPickupFrame(pickupJob.fromJoints, pickupJob.podId, pickupJob.action, pickupJob.t, pickupJob.dur);
+    const f = evaluateDirectSwapFrame(pickupJob.fromJoints, pickupJob.fromPodId, pickupJob.toPodId, pickupJob.t, pickupJob.dur);
     joints = f.joints;
     target = [...f.joints];
-    robot.setArmLatchEngaged(f.latchActive);
-    if (f.engaged && !pickupJob.swapped) {
-      pickupJob.swapped = true;
-      if (pickupJob.action === 'drop') {
-        activeTool = null;
-        robot.setTool(null);
-        podWaterLevels[pickupJob.podId] = Math.max(0.35, (podWaterLevels[pickupJob.podId] ?? 1) - 0.25);
-      } else {
-        activeTool = pickupJob.toolKind;
-        robot.setTool(activeTool);
+    robot.setArmLatchEngaged(f.latchClosed);
+    if (f.swappedOld && !pickupJob.swappedOld) {
+      pickupJob.swappedOld = true;
+      activeTool = null;
+      robot.setTool(null);
+      if (pickupJob.fromPodId) {
+        podWaterLevels[pickupJob.fromPodId] = Math.max(0.35, (podWaterLevels[pickupJob.fromPodId] ?? 1) - 0.25);
       }
+      robot.setPodTools({
+        'POD-1': true,
+        'POD-2': true,
+        'POD-3': true,
+        'POD-4': true,
+      });
+    }
+    if (f.pickedNew && !pickupJob.pickedNew) {
+      pickupJob.pickedNew = true;
+      activeTool = pickupJob.newTool;
+      robot.setTool(activeTool);
       robot.setPodTools({
         'POD-1': activeTool !== 'blue',
         'POD-2': activeTool !== 'red',
@@ -729,35 +792,59 @@ function loop() {
     }
     syncSliders();
     if (f.done) {
-      robot.setArmLatchEngaged(false);
-      const followTool = pickupJob.followPickTool;
       const nextFix = pickupJob.nextFixture;
+      const hadTool = Boolean(activeTool);
       pickupJob = null;
-      if (followTool) {
-        const nextPod = TOOL_TO_POD[followTool] || 'POD-2';
-        pickupJob = {
-          podId: nextPod,
-          toolKind: followTool,
-          action: 'pick',
-          t: 0,
-          dur: 1.8,
-          fromJoints: [...joints],
-          swapped: false,
-          followPickTool: null,
-          nextFixture: nextFix,
-        };
-        setStatus(`Returned & rinsed old brush. Picking ${followTool} from ${nextPod}...`);
-      } else if (nextFix) {
+      robot.setArmLatchEngaged(hadTool);
+      if (nextFix) {
         nextFix.fromJoints = [...joints];
         fixtureJob = nextFix;
-        setStatus(`Tool latched! Aiming at ${FIXTURE_PROFILES[nextFix.fixtureId].label} & dispensing ${TANK_SPECS[nextFix.chemId].short}...`);
+        setStatus(`Gripper locked onto ${activeTool} rod! Aiming at ${FIXTURE_PROFILES[nextFix.fixtureId].label} & dispensing ${TANK_SPECS[nextFix.chemId].short}...`);
       } else if (!activeTool) {
         target = [...POSES.home];
         refillBrushWaterBoxes('Post-use rinse complete: ');
       } else {
         target = [...POSES.ready];
-        setStatus(`Attached ${activeTool} cleanly out of ${TOOL_TO_POD[activeTool]}.`);
+        setStatus(`Gripped ${activeTool} rod solidly from ${TOOL_TO_POD[activeTool]}.`);
       }
+      syncTopButtons();
+    }
+  } else if (rinseJob) {
+    // 1b. In-Pod Scrub-Pad Rinse Cycle (J6 continuous turn or vertical pad plunge!)
+    rinseJob.t += dt;
+    const f = evaluateBrushRinseFrame(rinseJob.fromJoints, rinseJob.podId, rinseJob.toolKind, rinseJob.t, rinseJob.dur);
+    joints = f.joints;
+    target = [...f.joints];
+    if (rinseJob.wasEmpty && rinseJob.t / rinseJob.dur >= 0.20 && !rinseJob.latched) {
+      rinseJob.latched = true;
+      activeTool = rinseJob.toolKind;
+      robot.setTool(activeTool);
+      robot.setArmLatchEngaged(true);
+      robot.setPodTools({
+        'POD-1': activeTool !== 'blue',
+        'POD-2': activeTool !== 'red',
+        'POD-3': activeTool !== 'urinal',
+        'POD-4': activeTool !== 'squeegee',
+      });
+    }
+    if (f.scrubbing) {
+      podWaterLevels[rinseJob.podId] = Math.max(0.32, (podWaterLevels[rinseJob.podId] ?? 1) - dt * 0.14);
+    }
+    if (rinseJob.wasEmpty && rinseJob.t / rinseJob.dur >= 0.88 && rinseJob.latched) {
+      rinseJob.latched = false;
+      activeTool = null;
+      robot.setTool(null);
+      robot.setArmLatchEngaged(false);
+      robot.setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
+    }
+    syncSliders();
+    if (f.done) {
+      const doneKind = rinseJob.toolKind;
+      const donePod = rinseJob.podId;
+      const wasEmpty = rinseJob.wasEmpty;
+      rinseJob = null;
+      target = wasEmpty ? [...POSES.home] : [...POSES.ready];
+      refillBrushWaterBoxes(`Finished ${doneKind} scrub-pad rinse in ${donePod}: `);
       syncTopButtons();
     }
   } else if (fixtureJob) {
@@ -822,7 +909,7 @@ function loop() {
   if (scrubOn) robot.scrubAnim.brushes.forEach((b) => { b.rotation.y += dt * 9.0; });
 
   const estCG = robot.computeEstimatedDynamicCG(DB, tankLevels);
-  const trim = robot.applyActiveBalanceTrim?.(estCG.cg_mm, autoBalance && explode < 0.05 && curExp < 0.05) || { pitchDeg: 0, rollDeg: 0 };
+  const trim = robot.applyActiveBalanceTrim?.(estCG.cg_mm, autoBalance && explode < 0.05 && curExp < 0.05, true) || { pitchDeg: 0, rollDeg: 0 };
   if (cgViz.visible) {
     const cx = estCG.cg_mm[0] / 1000;
     const cy = estCG.cg_mm[2] / 1000;
@@ -836,10 +923,9 @@ function loop() {
   }
   const cgEl = document.getElementById('cg-balance-txt');
   if (cgEl) {
-    const balState = estCG.minMargin_mm >= 40 ? 'BALANCED' : 'CAUTION';
-    const trimStr = autoBalance && curExp < 0.05 ? `Trim ${trim.pitchDeg.toFixed(2)}°/${trim.rollDeg.toFixed(2)}°` : 'Trim Off';
+    const balState = estCG.minMargin_mm >= 40 ? 'BALANCED · TYRES LOCKED' : 'CAUTION';
     cgEl.style.color = estCG.minMargin_mm >= 40 ? '#34d399' : '#f59e0b';
-    cgEl.textContent = `${balState} (${estCG.totalMass_kg.toFixed(1)}kg) · CG(${estCG.cg_mm.map((v) => v.toFixed(0)).join(',')})mm · L/R ${estCG.lrPct[0].toFixed(0)}/${estCG.lrPct[1].toFixed(0)}% · Margin ${estCG.minMargin_mm.toFixed(0)}mm · ${trimStr}`;
+    cgEl.textContent = `${balState} (${estCG.totalMass_kg.toFixed(1)}kg) · CG(${estCG.cg_mm.map((v) => v.toFixed(0)).join(',')})mm · L/R ${estCG.lrPct[0].toFixed(0)}/${estCG.lrPct[1].toFixed(0)}% · Margin ${estCG.minMargin_mm.toFixed(0)}mm · Rock 0.00°`;
   }
 
   if (activeChem) {

@@ -45,10 +45,17 @@ function makeIndustrialJointDrum(radiusMm, lenMm, axis, bodyMat, ringMat, boltMa
 
 function buildUniqueToolHead(kind, mats) {
   const g = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.011, 0.048, 16), mats.stainlessSteel);
-  shaft.rotation.z = Math.PI / 2;
-  shaft.position.x = 0.024;
-  g.add(shaft);
+  // Heavy-duty Stainless Catch Rod + Grooved Collar Button for Parallel-Jaw Rod Gripper
+  const rodShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.044, 16), mats.stainlessSteel);
+  rodShaft.rotation.z = Math.PI / 2;
+  rodShaft.position.x = 0.022;
+  const rodCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.007, 18), mats.darkSteel);
+  rodCollar.rotation.z = Math.PI / 2;
+  rodCollar.position.x = 0.012;
+  const rodKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.0078, 0.0078, 0.006, 18), mats.stainlessSteel);
+  rodKnob.rotation.z = Math.PI / 2;
+  rodKnob.position.x = 0.002;
+  g.add(rodShaft, rodCollar, rodKnob);
 
   if (kind === 'red') {
     // Elongated WC / Toilet Bowl Brush with domed radial bristles + under-rim tuft
@@ -96,27 +103,27 @@ function buildUniqueToolHead(kind, mats) {
     const armR = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.007, 0.007), mats.stainlessSteel);
     armR.position.set(0.062, 0, -0.022);
     armR.rotation.y = 0.55;
-    const channel = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.116), mats.stainlessSteel);
-    channel.position.x = 0.074;
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.005, 0.122), mats.squeegeeRubber);
-    blade.position.x = 0.084;
+    const channel = new THREE.Mesh(new THREE.BoxGeometry(0.010, 0.010, 0.064), mats.stainlessSteel);
+    channel.position.x = 0.072;
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.005, 0.068), mats.squeegeeRubber);
+    blade.position.x = 0.082;
     g.add(hub, armL, armR, channel, blade);
   } else {
-    // 'blue': Contoured oval dual-layer sink & counter scrubber pad
+    // 'blue': Contoured oval dual-layer sink & counter scrubber pad (Ø <= 59 mm to spin freely inside POD-1)
     const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.024, 12), mats.darkSteel);
     knuckle.rotation.x = Math.PI / 2;
     knuckle.position.x = 0.048;
-    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.008, 22), mats.stainlessSteel);
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.008, 22), mats.stainlessSteel);
     plate.rotation.z = Math.PI / 2;
-    plate.scale.set(1, 1, 1.35);
+    plate.scale.set(1, 1, 1.22);
     plate.position.x = 0.056;
-    const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.016, 22), mats.podBlue);
+    const foam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.016, 22), mats.podBlue);
     foam.rotation.z = Math.PI / 2;
-    foam.scale.set(1, 1, 1.35);
+    foam.scale.set(1, 1, 1.22);
     foam.position.x = 0.068;
-    const scour = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.028, 0.007, 22), mats.batteryAccent);
+    const scour = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.007, 22), mats.batteryAccent);
     scour.rotation.z = Math.PI / 2;
-    scour.scale.set(1, 1, 1.32);
+    scour.scale.set(1, 1, 1.20);
     scour.position.x = 0.079;
     g.add(knuckle, plate, foam, scour);
   }
@@ -128,28 +135,28 @@ export function buildArmSubsystem(mats) {
   const pivots = {};
 
   // ---------------------------------------------------------------------------
-  // 1. ARM-MNT: Cylindrical Rounded Top-Deck Mounting Pedestal (X=62, Y=0, Z=732..754)
+  // 1. ARM-MNT: Cylindrical Rounded Top-Deck Mounting Pedestal (Moved Back to X=18, Y=0, Z=732..754)
   // ---------------------------------------------------------------------------
   const armMnt = new THREE.Group();
   const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.016, 32), mats.armHousing);
-  baseDisc.position.copy(engToVec3(62, 0, 738));
+  baseDisc.position.copy(engToVec3(18, 0, 738));
   const collarRing = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.014, 32), mats.stainlessSteel);
-  collarRing.position.copy(engToVec3(62, 0, 750));
+  collarRing.position.copy(engToVec3(18, 0, 750));
   armMnt.add(baseDisc, collarRing);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.018, 6), mats.fastenerBolt);
-    b.position.copy(engToVec3(62 + Math.cos(a) * 44, Math.sin(a) * 44, 748));
+    b.position.copy(engToVec3(18 + Math.cos(a) * 44, Math.sin(a) * 44, 748));
     armMnt.add(b);
   }
   registerComponent(armMnt, 'ARM-MNT', { explodeVec_mm: [0, 0, 140] });
   groups['ARM-MNT'] = armMnt;
 
   // ---------------------------------------------------------------------------
-  // 2. ARM-J1: Base Yaw Turret (pivot at X=62, Y=0, Z=764)
+  // 2. ARM-J1: Base Yaw Turret (pivot at X=18, Y=0, Z=764)
   // ---------------------------------------------------------------------------
   const j1Pivot = new THREE.Group();
-  j1Pivot.position.copy(engToVec3(62, 0, 764));
+  j1Pivot.position.copy(engToVec3(18, 0, 764));
   const j1Visual = new THREE.Group();
   j1Visual.add(makeIndustrialJointDrum(48, 44, 'Y', mats.actuatorRS04, mats.armHousing, mats.fastenerBolt, 'J1 YAW'));
   j1Pivot.add(j1Visual);
@@ -186,15 +193,15 @@ export function buildArmSubsystem(mats) {
   l0.add(j2Pivot);
 
   // ---------------------------------------------------------------------------
-  // 5. ARM-L1: Black Sculpted Industrial Upper Arm Link (L1 = 340 mm along +X)
+  // 5. ARM-L1: Black Sculpted Industrial Upper Arm Link (L1 = 310 mm along +X)
   // ---------------------------------------------------------------------------
   const l1 = new THREE.Group();
-  const l1Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.320, 24), mats.armCarbon);
+  const l1Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.290, 24), mats.armCarbon);
   l1Tube.rotation.z = Math.PI / 2;
-  l1Tube.position.set(0.170, 0, 0);
-  const l1Spine = new THREE.Mesh(new THREE.BoxGeometry(0.310, 0.050, 0.040), mats.armLink);
-  l1Spine.position.set(0.170, 0, 0);
-  [0.06, 0.17, 0.28].forEach((cx) => {
+  l1Tube.position.set(0.155, 0, 0);
+  const l1Spine = new THREE.Mesh(new THREE.BoxGeometry(0.280, 0.050, 0.040), mats.armLink);
+  l1Spine.position.set(0.155, 0, 0);
+  [0.055, 0.155, 0.255].forEach((cx) => {
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.012, 20), mats.darkSteel);
     ring.rotation.z = Math.PI / 2;
     ring.position.set(cx, 0, 0);
@@ -206,10 +213,10 @@ export function buildArmSubsystem(mats) {
   j2Pivot.add(l1);
 
   // ---------------------------------------------------------------------------
-  // 6. ARM-J3: Elbow Pitch Actuator (at +0.340 m along L1)
+  // 6. ARM-J3: Elbow Pitch Actuator (at +0.310 m along L1)
   // ---------------------------------------------------------------------------
   const j3Pivot = new THREE.Group();
-  j3Pivot.position.set(0.340, 0, 0);
+  j3Pivot.position.set(0.310, 0, 0);
   const j3Visual = new THREE.Group();
   j3Visual.add(makeIndustrialJointDrum(44, 48, 'Z', mats.actuatorRS03, mats.armHousing, mats.fastenerBolt, 'J3 ELBOW'));
   j3Pivot.add(j3Visual);
@@ -244,26 +251,26 @@ export function buildArmSubsystem(mats) {
   l2a.add(j4Pivot);
 
   // ---------------------------------------------------------------------------
-  // 9. ARM-L2B: Tapered Distal Forearm Link (235 mm -> total L2 = 355 mm)
+  // 9. ARM-L2B: Tapered Distal Forearm Link (245 mm -> total L2 = 365 mm)
   // ---------------------------------------------------------------------------
   const l2b = new THREE.Group();
-  const distTube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.031, 0.225, 24), mats.armLink);
+  const distTube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.031, 0.235, 24), mats.armLink);
   distTube.rotation.z = Math.PI / 2;
-  distTube.position.set(0.118, 0, 0);
+  distTube.position.set(0.123, 0, 0);
   const wFork1 = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.032, 0.009), mats.armHousing);
-  wFork1.position.set(0.224, 0, 0.022);
+  wFork1.position.set(0.234, 0, 0.022);
   const wFork2 = new THREE.Mesh(new THREE.BoxGeometry(0.048, 0.032, 0.009), mats.armHousing);
-  wFork2.position.set(0.224, 0, -0.022);
+  wFork2.position.set(0.234, 0, -0.022);
   l2b.add(distTube, wFork1, wFork2);
   registerComponent(l2b, 'ARM-L2B', { explodeVec_mm: [35, 0, 15] });
   groups['ARM-L2B'] = l2b;
   j4Pivot.add(l2b);
 
   // ---------------------------------------------------------------------------
-  // 10. ARM-J5: Wrist Pitch (at 0.235 m -> total L2=355 mm)
+  // 10. ARM-J5: Wrist Pitch (at 0.245 m -> total L2=365 mm)
   // ---------------------------------------------------------------------------
   const j5Pivot = new THREE.Group();
-  j5Pivot.position.set(0.235, 0, 0);
+  j5Pivot.position.set(0.245, 0, 0);
   const j5Visual = new THREE.Group();
   j5Visual.add(makeIndustrialJointDrum(34, 38, 'Z', mats.actuatorRS02, mats.armHousing, mats.fastenerBolt, 'J5 WRIST'));
   j5Pivot.add(j5Visual);
@@ -288,49 +295,59 @@ export function buildArmSubsystem(mats) {
   // ---------------------------------------------------------------------------
   // 12. Quick-Change Tool Coupler, Wrist Camera, Shutter, Light & Unique Tools
   // ---------------------------------------------------------------------------
+  // Parallel Two-Finger V-Groove Industrial Rod Gripper + Quick-Change Lock Ring
   const cpl = new THREE.Group();
   cpl.position.set(0.024, 0, 0);
-  const cplFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.026, 0.022, 24), mats.stainlessSteel);
+  const cplFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.026, 0.018, 24), mats.stainlessSteel);
   cplFlange.rotation.z = Math.PI / 2;
-  const latchRing = new THREE.Mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.008, 24), mats.podBlue);
+  const gripperRail = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.024, 0.062), mats.darkSteel);
+  gripperRail.position.x = 0.006;
+  const latchRing = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.006, 24), mats.podBlue);
   latchRing.rotation.z = Math.PI / 2;
-  latchRing.position.x = 0.009;
+  latchRing.position.x = 0.004;
+  // Two articulated clamping fingers catching brush rod collar cleanly!
+  const jawL = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.015, 0.008), mats.stainlessSteel);
+  jawL.position.set(0.020, 0, 0.016);
+  const jawR = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.015, 0.008), mats.stainlessSteel);
+  jawR.position.set(0.020, 0, -0.016);
   const camBracket = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.040, 0.042), mats.darkSteel);
   camBracket.position.set(0.004, 0.028, 0);
-  cpl.add(cplFlange, latchRing, camBracket);
+  cpl.add(cplFlange, gripperRail, latchRing, jawL, jawR, camBracket);
   pivots.latchRing = latchRing;
+  pivots.jawL = jawL;
+  pivots.jawR = jawR;
   registerComponent(cpl, 'ARM-CPL', { explodeVec_mm: [30, 0, 15] });
   groups['ARM-CPL'] = cpl;
   j6Pivot.add(cpl);
 
-  // 12b. ARM-CAM
+  // 12b. ARM-CAM (Mounted symmetrically atop J5 pivot so bottom face stays >= 24 mm above Z=736 lid during pod plunges!)
   const armCam = new THREE.Group();
-  armCam.position.set(0.008, 0.050, 0);
-  const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.026, 0.114), mats.cameraBody);
-  const camBezel = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.022, 0.108), mats.stainlessSteel);
-  camBezel.position.set(0.021, 0, 0);
-  [-0.038, 0, 0.038].forEach((lz, idx) => {
+  armCam.position.set(0.002, 0.044, 0);
+  const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.024, 0.110), mats.cameraBody);
+  const camBezel = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.020, 0.104), mats.stainlessSteel);
+  camBezel.position.set(0.019, 0, 0);
+  [-0.036, 0, 0.036].forEach((lz, idx) => {
     const r = idx === 1 ? 0.005 : 0.0075;
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.006, 16), mats.cameraLens);
     lens.rotation.z = Math.PI / 2;
-    lens.position.set(0.023, 0, lz);
+    lens.position.set(0.021, 0, lz);
     armCam.add(lens);
   });
   const camOpticalAnchor = new THREE.Group();
-  camOpticalAnchor.position.set(0.024, 0, 0);
+  camOpticalAnchor.position.set(0.022, 0, 0);
   armCam.add(camBody, camBezel, camOpticalAnchor);
   pivots.armCamOptical = camOpticalAnchor;
   registerComponent(armCam, 'ARM-CAM', { explodeVec_mm: [20, 0, 50] });
   groups['ARM-CAM'] = armCam;
-  cpl.add(armCam);
+  j5Pivot.add(armCam);
 
   // 12c. ARM-SHT
   const shutterPivot = new THREE.Group();
-  shutterPivot.position.set(0.025, 0.015, 0);
-  const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.120, 12), mats.stainlessSteel);
+  shutterPivot.position.set(0.023, 0.014, 0);
+  const hingePin = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.116, 12), mats.stainlessSteel);
   hingePin.rotation.x = Math.PI / 2;
-  const shutterPlate = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.028, 0.114), mats.shutterOrange);
-  shutterPlate.position.set(0.002, -0.014, 0);
+  const shutterPlate = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.026, 0.110), mats.shutterOrange);
+  shutterPlate.position.set(0.002, -0.013, 0);
   shutterPivot.add(hingePin, shutterPlate);
   registerComponent(shutterPivot, 'ARM-SHT', { explodeVec_mm: [25, 0, 0] });
   groups['ARM-SHT'] = shutterPivot;
@@ -371,19 +388,19 @@ export function buildArmSubsystem(mats) {
   groups['ARM-TOOL'] = tool;
   cpl.add(tool);
 
-  // 12e. LGT-ARM
+  // 12e. LGT-ARM (also mounted cleanly on J5 wrist pitch beside ARM-CAM)
   const lgt = new THREE.Group();
-  lgt.position.set(0.008, 0.050, 0);
+  lgt.position.set(0.002, 0.044, 0);
   const ledMat = mats.ledRing;
-  [0.017, -0.017].forEach((ly) => {
+  [0.016, -0.016].forEach((ly) => {
     const barBody = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.005, 0.092), mats.armHousing);
-    barBody.position.set(0.020, ly, 0);
+    barBody.position.set(0.018, ly, 0);
     const barLens = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.0035, 0.086), ledMat);
-    barLens.position.set(0.025, ly, 0);
+    barLens.position.set(0.023, ly, 0);
     lgt.add(barBody, barLens);
   });
   const spot = new THREE.SpotLight(0xfff7d6, 0, 1.2, Math.PI / 5, 0.5, 1.5);
-  spot.position.set(0.028, 0, 0);
+  spot.position.set(0.026, 0, 0);
   const spotTarget = new THREE.Object3D();
   spotTarget.position.set(0.5, 0, 0);
   lgt.add(spot, spotTarget);
@@ -393,7 +410,7 @@ export function buildArmSubsystem(mats) {
   pivots.ledMats = [];
   lgt.traverse((o) => { if (o.isMesh && o.geometry.parameters.width === 0.002) pivots.ledMats.push(o.material); });
   groups['LGT-ARM'] = lgt;
-  cpl.add(lgt);
+  j5Pivot.add(lgt);
 
   // ---------------------------------------------------------------------------
   // 13. ARM-HOSE-6 & ARM-SLEEVE: 6 Fluid Hoses Flexing Along Joints + Lightweight Protective Sleeve
@@ -423,9 +440,9 @@ export function buildArmSubsystem(mats) {
     const dz = (idx - 2.5) * 0.0042;
     const c1 = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.01, 0.036, dz),
-      new THREE.Vector3(0.075, 0.044, dz),
-      new THREE.Vector3(0.255, 0.044, dz),
-      new THREE.Vector3(0.350, 0.036, dz),
+      new THREE.Vector3(0.068, 0.044, dz),
+      new THREE.Vector3(0.230, 0.044, dz),
+      new THREE.Vector3(0.320, 0.036, dz),
     ]);
     hoseL1.add(new THREE.Mesh(new THREE.TubeGeometry(c1, 16, 0.0020, 8, false), hm));
 
@@ -453,16 +470,16 @@ export function buildArmSubsystem(mats) {
 
   // ARM-SLEEVE: Slim rounded conduit cover hiding the 6 hoses without adding arm bulk
   const armSleeve = new THREE.Group();
-  armSleeve.add(makeEngBox({ x: [26, 54], y: [-16, 16], z: [730, 768] }, mats.armSleeve));
+  armSleeve.add(makeEngBox({ x: [-12, 16], y: [-16, 16], z: [730, 768] }, mats.armSleeve));
   registerComponent(armSleeve, 'ARM-SLEEVE', { explodeVec_mm: [0, 0, 140] });
   groups['ARM-SLEEVE'] = armSleeve;
 
   const sleeveL1 = new THREE.Group();
-  const sl1Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.330, 16), mats.armSleeve);
+  const sl1Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.300, 16), mats.armSleeve);
   sl1Tube.rotation.z = Math.PI / 2;
-  sl1Tube.position.set(0.170, 0.041, 0);
+  sl1Tube.position.set(0.155, 0.041, 0);
   sleeveL1.add(sl1Tube);
-  for (let cx = 0.035; cx <= 0.305; cx += 0.045) {
+  for (let cx = 0.035; cx <= 0.275; cx += 0.042) {
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.010, 16), mats.darkSteel);
     rib.rotation.z = Math.PI / 2;
     rib.position.set(cx, 0.041, 0);
@@ -470,11 +487,11 @@ export function buildArmSubsystem(mats) {
   }
 
   const sleeveL2 = new THREE.Group();
-  const sl2Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.325, 16), mats.armSleeve);
+  const sl2Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.335, 16), mats.armSleeve);
   sl2Tube.rotation.z = Math.PI / 2;
-  sl2Tube.position.set(0.060, 0.034, 0);
+  sl2Tube.position.set(0.065, 0.034, 0);
   sleeveL2.add(sl2Tube);
-  for (let cx = -0.07; cx <= 0.19; cx += 0.042) {
+  for (let cx = -0.07; cx <= 0.20; cx += 0.042) {
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.009, 16), mats.darkSteel);
     rib.rotation.z = Math.PI / 2;
     rib.position.set(cx, 0.034, 0);
@@ -497,9 +514,9 @@ export function buildArmSubsystem(mats) {
   // ---------------------------------------------------------------------------
   const rest = new THREE.Group();
   const restBase = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.016, 0.008, 20), mats.darkSteel);
-  restBase.position.copy(engToVec3(134, 75, 738));
+  restBase.position.copy(engToVec3(158, 75, 738));
   const restPad = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.005, 20), mats.rubberPad);
-  restPad.position.copy(engToVec3(134, 75, 744.5));
+  restPad.position.copy(engToVec3(158, 75, 744.5));
   rest.add(restBase, restPad);
   registerComponent(rest, 'ARM-REST', { explodeVec_mm: [30, 70, 90] });
   groups['ARM-REST'] = rest;

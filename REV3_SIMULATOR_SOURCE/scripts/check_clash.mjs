@@ -22,4 +22,4 @@ export function clash(joints, label, quiet = false) {
 }
 const arg = process.argv[2];
 if (process.argv[1].endsWith('check_clash.mjs') && arg) clash(arg.split(',').map(Number), 'custom');
-else if (process.argv[1].endsWith('check_clash.mjs')) clash([0, 156, -158, 0, -88, 0], 'HOME');
+else if (process.argv[1].endsWith('check_clash.mjs')) clash([0, 148, -152, 0, -86, 0], 'HOME');

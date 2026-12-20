@@ -142,10 +142,10 @@ export function createEngineeringOverlays(scene, robot) {
   lblH.position.copy(engToVec3(-345, -250, 488));
   dimGroup.add(lblH);
 
-  dimGroup.add(makeDimLine([62, 225, 0], [62, 225, 790], 0x14b8a6));
-  dimGroup.add(makeDimLine([62, 75, 790], [62, 225, 790], 0x14b8a6));
+  dimGroup.add(makeDimLine([18, 225, 0], [18, 225, 790], 0x14b8a6));
+  dimGroup.add(makeDimLine([18, 75, 790], [18, 225, 790], 0x14b8a6));
   const lblSh = makeSpriteLabel('Top Shoulder J2: 790 mm', undefined, '#14b8a6');
-  lblSh.position.copy(engToVec3(62, 270, 790));
+  lblSh.position.copy(engToVec3(18, 270, 790));
   dimGroup.add(lblSh);
 
   dimGroup.add(makeDimLine([25, 126, 18], [40, 126, 18], 0xf59e0b));
@@ -361,12 +361,12 @@ export function createEngineeringOverlays(scene, robot) {
     collisionGroup.add(cyl);
   });
 
-  // Arm conceptual max reach sphere (R = 840 mm centered at top shoulder (62, 75, 790))
+  // Arm conceptual max reach sphere (R = 820 mm centered at top shoulder (18, 75, 790))
   const reachSphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.840, 24, 16),
+    new THREE.SphereGeometry(0.820, 24, 16),
     new THREE.MeshBasicMaterial({ color: 0x0ea5e9, wireframe: true, transparent: true, opacity: 0.14 })
   );
-  reachSphere.position.copy(engToVec3(62, 75, 790));
+  reachSphere.position.copy(engToVec3(18, 75, 790));
   collisionGroup.add(reachSphere);
   robot.root.add(collisionGroup);
 

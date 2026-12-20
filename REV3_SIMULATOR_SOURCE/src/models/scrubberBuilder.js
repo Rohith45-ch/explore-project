@@ -34,30 +34,68 @@ export function buildScrubberAndSqueegee(mats) {
   const scrubHead = new THREE.Group();
   scrubHead.position.copy(engToVec3(scX, scY, 0));
   scrubHead.userData.spinDir = 1;
-  const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(115 * MM, 115 * MM, 28 * MM, 36), mats.podBlue);
-  discMesh.position.y = 14 * MM;
-  const padRing = new THREE.Mesh(new THREE.CylinderGeometry(102 * MM, 102 * MM, 30 * MM, 32), mats.batteryAccent);
-  padRing.position.y = 15 * MM;
+  // Circular Floor Scrubber (Ø230 mm rotary shroud & outer scrub pad ring)
+  const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(115 * MM, 115 * MM, 14 * MM, 36), mats.podBlue);
+  discMesh.position.y = 22 * MM;
+  const padRing = new THREE.Mesh(new THREE.CylinderGeometry(108 * MM, 112 * MM, 10 * MM, 32), mats.batteryAccent);
+  padRing.position.y = 11 * MM;
   scrubHead.add(discMesh, padRing);
-  for (let i = 0; i < 12; i += 1) {
-    const a = (i / 12) * Math.PI * 2;
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(106 * MM, 4 * MM, 6 * MM), mats.darkSteel);
-    rib.position.set(Math.cos(a) * 56 * MM, 3 * MM, Math.sin(a) * 56 * MM);
-    rib.rotation.y = -a;
-    scrubHead.add(rib);
-  }
+  // Four Floor Brushes mounted inside the circular floor scrubber cluster
+  [
+    [38, 38],
+    [38, -38],
+    [-38, 38],
+    [-38, -38],
+  ].forEach(([bx, by], idx) => {
+    const subBrush = new THREE.Group();
+    subBrush.position.set(bx * MM, 0, -by * MM);
+    subBrush.userData.spinDir = idx % 2 === 0 ? 1 : -1;
+    const bCore = new THREE.Mesh(new THREE.CylinderGeometry(31 * MM, 34 * MM, 18 * MM, 20), idx < 2 ? mats.podBlue : mats.podGreen);
+    bCore.position.y = 9 * MM;
+    const bHub = new THREE.Mesh(new THREE.CylinderGeometry(15 * MM, 15 * MM, 21 * MM, 16), mats.stainlessSteel);
+    bHub.position.y = 10.5 * MM;
+    subBrush.add(bCore, bHub);
+    for (let r = 0; r < 6; r += 1) {
+      const a = (r / 6) * Math.PI * 2;
+      const tuft = new THREE.Mesh(new THREE.BoxGeometry(28 * MM, 4 * MM, 4 * MM), mats.darkSteel);
+      tuft.position.set(Math.cos(a) * 18 * MM, 2 * MM, Math.sin(a) * 18 * MM);
+      tuft.rotation.y = -a;
+      subBrush.add(tuft);
+    }
+    scrubHead.add(subBrush);
+    animRefs.brushes.push(subBrush);
+  });
   registerComponent(scrubHead, 'SCR-BRUSH-1', { explodeVec_mm: [20, 20, -185] });
   groups['SCR-BRUSH-1'] = scrubHead;
   animRefs.brushes.push(scrubHead);
 
+  // Four Brush Motors + Planetary Gearbox Hub (drives circular scrubber + 4 floor brushes)
   const mtr = new THREE.Group();
-  mtr.add(makeEngCylZ(scX, scY, 64, 84, 34, 34, mats.actuatorRS04, 24));
-  mtr.add(makeEngCylZ(scX, scY, 54, 64, 15, 15, mats.stainlessSteel, 18));
+  mtr.add(makeEngCylZ(scX, scY, 64, 84, 24, 26, mats.darkSteel, 24));
+  [
+    [38, 38],
+    [38, -38],
+    [-38, 38],
+    [-38, -38],
+  ].forEach(([bx, by]) => {
+    mtr.add(makeEngCylZ(scX + bx, scY + by, 54, 84, 18, 18, mats.actuatorRS04, 20));
+    mtr.add(makeEngCylZ(scX + bx, scY + by, 84, 89, 13, 13, mats.copperBus, 16));
+    mtr.add(makeEngCylZ(scX + bx, scY + by, 44, 54, 7.5, 7.5, mats.stainlessSteel, 14));
+  });
   registerComponent(mtr, 'SCR-MTR-1', { explodeVec_mm: [0, 35, -140] });
   groups['SCR-MTR-1'] = mtr;
 
+  // Four Stainless Drive Plates + Main Scrubber Spider Plate
   const plt = new THREE.Group();
-  plt.add(makeEngCylZ(scX, scY, 32, 42, 72, 72, mats.stainlessSteel, 24));
+  plt.add(makeEngCylZ(scX, scY, 34, 42, 74, 74, mats.darkSteel, 24));
+  [
+    [38, 38],
+    [38, -38],
+    [-38, 38],
+    [-38, -38],
+  ].forEach(([bx, by]) => {
+    plt.add(makeEngCylZ(scX + bx, scY + by, 28, 36, 25, 25, mats.stainlessSteel, 18));
+  });
   registerComponent(plt, 'SCR-PLT-1', { explodeVec_mm: [0, -35, -160] });
   groups['SCR-PLT-1'] = plt;
 
@@ -87,18 +125,29 @@ export function buildScrubberAndSqueegee(mats) {
   vacMtr.add(makeEngCylZ(-128, 114, 88, 98, 42, 42, mats.darkSteel, 24));
   vacMtr.add(makeEngCylZ(-128, 114, 98, 160, 38, 38, mats.actuatorRS04, 26));
   vacMtr.add(makeEngCylZ(-128, 114, 160, 168, 28, 28, mats.stainlessSteel, 20));
+  for (let b = 0; b < 6; b += 1) {
+    const a = (b / 6) * Math.PI * 2;
+    const vane = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.008, 0.004), mats.chassisAlum);
+    vane.position.copy(engToVec3(-128, 114, 165));
+    vane.rotation.y = a;
+    vacMtr.add(vane);
+  }
   registerComponent(vacMtr, 'VAC-MTR', { explodeVec_mm: [-120, 120, -90] });
   groups['VAC-MTR'] = vacMtr;
 
-  // VAC-BOX: Rounded polycarbonate dirt collector box above scrubber (X=-26..114, Y=-115..115, Z=86..162)
+  // VAC-BOX: Rounded polycarbonate dirt collector box + internal Pleated HEPA Dust Filter
   const vacBox = new THREE.Group();
   const vbShape = makeRoundedPlanShape(-26, 114, -115, 115, 28);
   vacBox.add(makeEngExtrudeXY(vbShape, 86, 95, mats.darkSteel, 4, 3));
   vacBox.add(makeEngExtrudeXY(vbShape, 154, 162, mats.darkSteel, 4, 3));
   const vbWinShape = makeRoundedPlanShape(-22, 110, -111, 111, 26);
   vacBox.add(makeEngExtrudeXY(vbWinShape, 95, 154, mats.polycarbWindow, 4, 2));
-  // Internal HEPA filter baffle & wide front suction port
-  vacBox.add(makeEngBox({ x: [-12, 14], y: [-92, 92], z: [96, 152] }, mats.heatsinkAlu));
+  // Pleated HEPA Dust Filter Cartridge + EPDM Gasket Frame inside VAC-BOX
+  vacBox.add(makeEngBox({ x: [-16, 14], y: [-94, 94], z: [96, 102] }, mats.epdmRubber));
+  vacBox.add(makeEngBox({ x: [-16, 14], y: [-94, 94], z: [148, 154] }, mats.epdmRubber));
+  for (let py = -84; py <= 84; py += 12) {
+    vacBox.add(makeEngBox({ x: [-13, 11], y: [py - 2.2, py + 2.2], z: [101, 149] }, mats.shellPanel));
+  }
   vacBox.add(makeEngCylX(104, 132, 0, 124, 23, mats.stainlessSteel, 20));
 
   // Visible rising collected dirt bed inside rounded VAC-BOX (stays visible even after vacuum stops!)
@@ -129,10 +178,15 @@ export function buildScrubberAndSqueegee(mats) {
   registerComponent(vacBox, 'VAC-BOX', { explodeVec_mm: [0, -160, -80] });
   groups['VAC-BOX'] = vacBox;
 
-  // VAC-DUCT: Wide Ø44 mm clear suction chute guiding all floor dust straight into VAC-BOX
+  // VAC-DUCT: Wide Ø44 mm clear suction chute + corrugated flexible hose ribs guiding all floor dust into VAC-BOX
   const vacDuct = new THREE.Group();
   const flexDuctMesh = makeEngCylX(126, 224, 0, 92, 22, mats.polycarbWindow, 18);
   vacDuct.add(flexDuctMesh);
+  for (let rx = 134; rx <= 214; rx += 9) {
+    vacDuct.add(makeEngCylX(rx - 1.5, rx + 1.5, 0, 92, 25, mats.darkSteel, 18));
+  }
+  vacDuct.add(makeEngCylX(120, 128, 0, 92, 26, mats.stainlessSteel, 18));
+  vacDuct.add(makeEngCylX(218, 226, 0, 92, 26, mats.stainlessSteel, 18));
   vacDuct.add(makeEngCylX(-96, -24, 108, 128, 18, mats.darkSteel, 16));
   registerComponent(vacDuct, 'VAC-DUCT', { explodeVec_mm: [70, 0, -100] });
   groups['VAC-DUCT'] = vacDuct;

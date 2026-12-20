@@ -462,24 +462,24 @@ export function buildArmSubsystem(mats) {
   sl1Tube.rotation.z = Math.PI / 2;
   sl1Tube.position.set(0.170, 0.041, 0);
   sleeveL1.add(sl1Tube);
-  [0.05, 0.170, 0.29].forEach((cx) => {
+  for (let cx = 0.035; cx <= 0.305; cx += 0.045) {
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.010, 16), mats.darkSteel);
     rib.rotation.z = Math.PI / 2;
     rib.position.set(cx, 0.041, 0);
     sleeveL1.add(rib);
-  });
+  }
 
   const sleeveL2 = new THREE.Group();
   const sl2Tube = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.325, 16), mats.armSleeve);
   sl2Tube.rotation.z = Math.PI / 2;
   sl2Tube.position.set(0.060, 0.034, 0);
   sleeveL2.add(sl2Tube);
-  [-0.05, 0.060, 0.175].forEach((cx) => {
+  for (let cx = -0.07; cx <= 0.19; cx += 0.042) {
     const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.009, 16), mats.darkSteel);
     rib.rotation.z = Math.PI / 2;
     rib.position.set(cx, 0.034, 0);
     sleeveL2.add(rib);
-  });
+  }
 
   [sleeveL1, sleeveL2].forEach((grp) => {
     grp.traverse((o) => {

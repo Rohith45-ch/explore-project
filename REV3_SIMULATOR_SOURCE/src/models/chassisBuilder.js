@@ -137,57 +137,60 @@ export function buildChassisSubsystems(mats) {
   // ---------------------------------------------------------------------------
   const str03 = new THREE.Group();
 
-  // Seamless full-wrap rounded aprons below (Z=170..274) and above (Z=560..644) center bay — exact 600 x 406 mm outer bounds!
+  // Seamless full-wrap rounded & subtly tapered shell: base Z=170..276 -> mid Z=274..562 -> upper Z=560..646
   const lowerApron = makeRoundedPlanShape(-290, 290, -193, 193, 82);
   str03.add(makeEngExtrudeXY(lowerApron, 170, 276, mats.shellPanel, 10, 5));
 
-  const rearBody = makeRoundedPlanShape(-290, 102, -193, 193, 82);
+  const rearBody = makeRoundedPlanShape(-288, 102, -191, 191, 80);
   str03.add(makeEngExtrudeXY(rearBody, 274, 562, mats.shellPanel, 10, 5));
 
   // Smooth rounded left & right front quarters cleanly framing center DSP-TANKS/CAM-V1 bay (Y=-108..+108)
-  const frontLeftCol = makeRoundedPlanShape(86, 290, 108, 193, 74);
+  const frontLeftCol = makeRoundedPlanShape(86, 288, 108, 191, 72);
   str03.add(makeEngExtrudeXY(frontLeftCol, 274, 562, mats.shellPanel, 10, 5));
 
-  const frontRightCol = makeRoundedPlanShape(86, 290, -193, -108, 74);
+  const frontRightCol = makeRoundedPlanShape(86, 288, -191, -108, 72);
   str03.add(makeEngExtrudeXY(frontRightCol, 274, 476, mats.shellPanel, 10, 5));
-  str03.add(makeEngBox({ x: [86, 270], y: [-198, -184], z: [476, 562] }, mats.shellPanel));
-  const frontRightPillar = makeRoundedPlanShape(258, 290, -193, -108, 32);
+  str03.add(makeEngBox({ x: [86, 268], y: [-196, -184], z: [476, 562] }, mats.shellPanel));
+  const frontRightPillar = makeRoundedPlanShape(258, 288, -191, -108, 30);
   str03.add(makeEngExtrudeXY(frontRightPillar, 476, 562, mats.shellPanel, 8, 4));
 
   // Upper wrap apron above camera pocket (leaving right-front POD bay Z=476..644 recessed open)
-  const upperWrapL = makeRoundedPlanShape(-290, 290, -110, 193, 82);
+  const upperWrapL = makeRoundedPlanShape(-285, 285, -110, 189, 78);
   str03.add(makeEngExtrudeXY(upperWrapL, 560, 646, mats.shellPanel, 10, 5));
-  const upperWrapR = makeRoundedPlanShape(-290, 102, -193, -106, 82);
+  const upperWrapR = makeRoundedPlanShape(-285, 102, -189, -106, 78);
   str03.add(makeEngExtrudeXY(upperWrapR, 560, 646, mats.shellPanel, 10, 5));
-  const upperCornerR = makeRoundedPlanShape(264, 290, -193, -106, 26);
+  const upperCornerR = makeRoundedPlanShape(262, 285, -189, -106, 24);
   str03.add(makeEngExtrudeXY(upperCornerR, 560, 646, mats.shellPanel, 8, 4));
 
   // Center recessed fascia plate behind DSP-TANKS & CAM-V1 (Y=-112..112, Z=274..562)
   str03.add(makeEngBox({ x: [250, 276], y: [-112, 112], z: [274, 562] }, mats.shellPanel));
 
   // Tapered shoulder collar transitioning cleanly to glossy black visor (Z=640..656)
-  const shoulderCollar = makeRoundedPlanShape(-288, 288, -191, 191, 80);
+  const shoulderCollar = makeRoundedPlanShape(-284, 284, -187, 187, 76);
   str03.add(makeEngExtrudeXY(shoulderCollar, 640, 656, mats.shellPanel, 6, 4));
 
-  // Glossy black front visor fascia + rear white wrap (Z=652..694)
-  const visorPlan = makeRoundedPlanShape(110, 290, -191, 191, 80);
-  str03.add(makeEngExtrudeXY(visorPlan, 652, 694, mats.glossVisor, 6, 4));
-  const rearUpper = makeRoundedPlanShape(-288, 122, -191, 191, 80);
+  // Glossy black front visor fascia (split L/R around center Y=-32..+32 recessed LiDAR bay) + rear white wrap (Z=652..694)
+  const visorL = makeRoundedPlanShape(110, 286, 32, 187, 56);
+  str03.add(makeEngExtrudeXY(visorL, 652, 694, mats.glossVisor, 6, 4));
+  const visorR = makeRoundedPlanShape(110, 286, -187, -32, 56);
+  str03.add(makeEngExtrudeXY(visorR, 652, 694, mats.glossVisor, 6, 4));
+  str03.add(makeEngBox({ x: [110, 258], y: [-38, 38], z: [652, 694] }, mats.glossVisor));
+  const rearUpper = makeRoundedPlanShape(-284, 122, -187, 187, 76);
   str03.add(makeEngExtrudeXY(rearUpper, 652, 694, mats.shellPanel, 6, 4));
 
   // Signature Blue LED perimeter strip around upper front visor
-  const ledStrip = makeRoundedPlanShape(125, 293, -194, 194, 80);
+  const ledStrip = makeRoundedPlanShape(125, 290, -190, 190, 76);
   const statusBar = makeEngExtrudeXY(ledStrip, 685, 692, mats.visorBlueLed, 2, 2);
   statusBar.name = 'STATUS_LED_BAR';
   str03.add(statusBar);
   str03.userData.statusBarMat = statusBar.material;
 
-  // Domed/beveled black rounded top cover (Z=692..736, open pocket over POD-1..4)
-  const topMain = makeRoundedPlanShape(-286, 286, -12, 190, 78);
+  // Domed/beveled black rounded top cover (Z=692..736, tapered slightly + open pocket over POD-1..4)
+  const topMain = makeRoundedPlanShape(-281, 281, -12, 184, 74);
   str03.add(makeEngExtrudeXY(topMain, 692, 736, mats.shellAccent, 12, 8));
-  const topRearRight = makeRoundedPlanShape(-286, 98, -190, 0, 78);
+  const topRearRight = makeRoundedPlanShape(-281, 98, -184, 0, 74);
   str03.add(makeEngExtrudeXY(topRearRight, 692, 736, mats.shellAccent, 12, 8));
-  const topFrontRightTrim = makeRoundedPlanShape(264, 288, -186, -8, 28);
+  const topFrontRightTrim = makeRoundedPlanShape(260, 283, -182, -8, 24);
   str03.add(makeEngExtrudeXY(topFrontRightTrim, 692, 736, mats.shellAccent, 8, 5));
   // Machined bezel collar around the 4 brush water box bay
   str03.add(makeEngBox({ x: [96, 272], y: [-188, -178], z: [692, 728] }, mats.darkSteel));

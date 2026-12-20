@@ -3,6 +3,7 @@ import {
   MM,
   engToVec3,
   makeEngBox,
+  makeEngCylX,
   makeEngCylZ,
   makeEngExtrudeXY,
   makeRoundedPlanShape,
@@ -85,6 +86,7 @@ export function buildElectronicsAndBattery(mats) {
     b2Enc.add(makeEngCylZ(-52, gy, 542, 558, 6.5, 6.5, mats.stainlessSteel, 12));
     b2Enc.add(makeSocketBolt(-220, gy, 650, 2.8, 3, 'Z', mats.fastenerBolt));
     b2Enc.add(makeSocketBolt(-44, gy, 650, 2.8, 3, 'Z', mats.fastenerBolt));
+    b2Enc.add(makeEngBox({ x: [-140, -124], y: [gy > 0 ? 132 : -137, gy > 0 ? 137 : -132], z: [590, 616] }, mats.stainlessSteel));
   });
   registerComponent(b2Enc, 'ELC-B2-ENC', { explodeVec_mm: [-120, 0, 80] });
   groups['ELC-B2-ENC'] = b2Enc;
@@ -96,6 +98,9 @@ export function buildElectronicsAndBattery(mats) {
   orin.add(makeEngBox({ x: [-185, -85], y: [6, 106], z: [586, 594] }, mats.pcbGreen));
   orin.add(makeEngBox({ x: [-168, -98], y: [20, 90], z: [594, 608] }, mats.pcbBlue));
   orin.add(makeEngBox({ x: [-168, -98], y: [20, 90], z: [608, 628] }, mats.heatsink));
+  // 40-Pin GPIO Header & Dual MIPI-CSI Camera Ribbon Connectors
+  orin.add(makeEngBox({ x: [-180, -90], y: [96, 104], z: [594, 603] }, mats.darkSteel));
+  orin.add(makeEngBox({ x: [-150, -120], y: [8, 16], z: [594, 600] }, mats.shellPanel));
   for (let fx = -160; fx <= -104; fx += 11) {
     orin.add(makeEngBox({ x: [fx - 2, fx + 2], y: [22, 88], z: [628, 638] }, mats.heatsink));
   }
@@ -225,14 +230,26 @@ export function buildElectronicsAndBattery(mats) {
   groups['DSP-TANKS'] = dsp;
 
   // ---------------------------------------------------------------------------
-  // 5. SEN-TOP: Top E-Stop & Acoustic Sensors on Compact Top Lid (Z=736..770)
+  // 5. SEN-TOP: 270° Visor LiDAR Scanner, Top Occupancy Sensor Assembly & E-Stop Button
   // ---------------------------------------------------------------------------
   const senTop = new THREE.Group();
-  senTop.add(makeEngCylZ(-175, 0, 734, 740, 20, 22, mats.batteryAccent, 24));
+  // Emergency-Stop Button with Protective Yellow Guard Shroud on Top Lid (Z=734..768)
+  senTop.add(makeEngCylZ(-175, 0, 734, 742, 22, 24, mats.batteryAccent, 24));
   senTop.add(makeEngCylZ(-175, 0, 740, 750, 10, 10, mats.cameraBody, 18));
   senTop.add(makeEngCylZ(-175, 0, 750, 766, 17, 14, mats.estopRed, 24));
-  senTop.add(makeEngCylZ(-175, 64, 734, 752, 11, 13, mats.cameraBody, 16));
-  senTop.add(makeEngCylZ(-175, -64, 734, 752, 11, 13, mats.cameraBody, 16));
+  // Occupancy Sensor Assembly: PIR Fresnel Motion Dome + Twin mmWave/Ultrasonic Sensors
+  const pirDome = new THREE.Mesh(new THREE.SphereGeometry(0.015, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), mats.shellPanel);
+  pirDome.position.copy(engToVec3(-175, 64, 744));
+  senTop.add(pirDome);
+  senTop.add(makeEngCylZ(-175, 64, 734, 744, 15, 16, mats.darkSteel, 18));
+  senTop.add(makeEngCylZ(-175, -64, 734, 752, 12, 14, mats.cameraBody, 16));
+  // 270° Spinning Laser LiDAR Scanner Puck recessed inside glossy front visor (X=268..296, Y=-28..28, Z=654..686)
+  senTop.add(makeEngCylZ(274, 0, 654, 661, 25, 25, mats.darkSteel, 28));
+  senTop.add(makeEngCylZ(274, 0, 661, 681, 23, 23, mats.cameraBody, 28));
+  senTop.add(makeEngCylZ(274, 0, 663, 679, 24, 24, mats.glossVisor, 28));
+  senTop.add(makeEngCylZ(274, 0, 681, 688, 25, 25, mats.darkSteel, 28));
+  senTop.add(makeEngCylX(276, 297, 8, 671, 5.5, mats.cameraLens, 14));
+  senTop.add(makeEngCylX(276, 297, -8, 671, 5.5, mats.cameraLens, 14));
   registerComponent(senTop, 'SEN-TOP', { explodeVec_mm: [-90, 0, 140] });
   groups['SEN-TOP'] = senTop;
 
@@ -249,8 +266,12 @@ export function buildElectronicsAndBattery(mats) {
 
   const batBrk = new THREE.Group();
   [-138, 113].forEach((cy) => {
-    batBrk.add(makeEngBox({ x: [-224, -18], y: [cy - 4, cy + 4], z: [170, 190] }, mats.stainlessSteel));
+    batBrk.add(makeEngBox({ x: [-226, -18], y: [cy - 5, cy + 5], z: [170, 192] }, mats.stainlessSteel));
   });
+  // Slide-out tray pull handle & rear detent lock plate
+  batBrk.add(makeEngBox({ x: [-234, -222], y: [-64, 42], z: [174, 186] }, mats.darkSteel));
+  batBrk.add(makeEngCylZ(-234, -44, 176, 186, 4.5, 4.5, mats.stainlessSteel, 12));
+  batBrk.add(makeEngCylZ(-234, 22, 176, 186, 4.5, 4.5, mats.stainlessSteel, 12));
   registerComponent(batBrk, 'PWR-BAT-BRK', { explodeVec_mm: [-130, 0, -45] });
   groups['PWR-BAT-BRK'] = batBrk;
 

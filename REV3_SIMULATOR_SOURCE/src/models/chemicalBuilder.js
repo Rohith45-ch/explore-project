@@ -144,8 +144,15 @@ export function buildChemicalAndRouting(mats) {
   // ---------------------------------------------------------------------------
   const pmpL = new THREE.Group();
   pmpL.add(makeEngBox({ x: [-155, 18], y: [32, 162], z: [496, 504] }, mats.darkSteel));
-  pmpL.add(makeEngCylZ(-105, 98, 504, 550, 22, 22, mats.podBlue, 20));
-  pmpL.add(makeEngCylZ(-105, 98, 550, 558, 12, 12, mats.stainlessSteel, 16));
+  // Machined Valve Manifold Block + Solenoid Coils + Brass Barb Fittings (Left T1/T3)
+  pmpL.add(makeEngBox({ x: [-140, -108], y: [44, 148], z: [504, 526] }, mats.chassisAlum));
+  pmpL.add(makeEngCylZ(-124, 72, 526, 548, 11, 11, mats.podBlue, 16));
+  pmpL.add(makeEngCylZ(-124, 122, 526, 548, 11, 11, mats.podOrange, 16));
+  [72, 122].forEach((vy) => {
+    pmpL.add(makeEngCylZ(-124, vy, 548, 556, 4.5, 4.5, mats.copperBus, 8));
+  });
+  pmpL.add(makeEngCylZ(-78, 98, 504, 550, 22, 22, mats.podBlue, 20));
+  pmpL.add(makeEngCylZ(-78, 98, 550, 558, 12, 12, mats.stainlessSteel, 16));
   pmpL.add(makeEngCylZ(-18, 98, 504, 546, 18, 18, mats.podOrange, 20));
   pmpL.add(makeEngCylZ(-18, 98, 546, 554, 11, 11, mats.stainlessSteel, 16));
   [-145, 8].forEach((bx) => {
@@ -157,8 +164,15 @@ export function buildChemicalAndRouting(mats) {
 
   const pmpR = new THREE.Group();
   pmpR.add(makeEngBox({ x: [-155, 18], y: [-162, -32], z: [496, 504] }, mats.darkSteel));
-  pmpR.add(makeEngCylZ(-105, -98, 504, 550, 22, 22, mats.podGreen, 20));
-  pmpR.add(makeEngCylZ(-105, -98, 550, 558, 12, 12, mats.stainlessSteel, 16));
+  // Machined Valve Manifold Block + Solenoid Coils + Brass Barb Fittings (Right T2/T4)
+  pmpR.add(makeEngBox({ x: [-140, -108], y: [-148, -44], z: [504, 526] }, mats.chassisAlum));
+  pmpR.add(makeEngCylZ(-124, -72, 526, 548, 11, 11, mats.podGreen, 16));
+  pmpR.add(makeEngCylZ(-124, -122, 526, 548, 11, 11, mats.tankPurpleGlass, 16));
+  [-72, -122].forEach((vy) => {
+    pmpR.add(makeEngCylZ(-124, vy, 548, 556, 4.5, 4.5, mats.copperBus, 8));
+  });
+  pmpR.add(makeEngCylZ(-78, -98, 504, 550, 22, 22, mats.podGreen, 20));
+  pmpR.add(makeEngCylZ(-78, -98, 550, 558, 12, 12, mats.stainlessSteel, 16));
   pmpR.add(makeEngCylZ(-18, -98, 504, 546, 18, 18, mats.tankPurpleGlass, 20));
   pmpR.add(makeEngCylZ(-18, -98, 546, 554, 11, 11, mats.stainlessSteel, 16));
   [-145, 8].forEach((bx) => {
@@ -268,12 +282,22 @@ export function buildChemicalAndRouting(mats) {
   rtePower.add(makeEngTube([[-130, 32, 510], [-10, 56, 560], [10, 50, 660], [32, 25, 730]], 4.5, mats.cablePower));
   rtePower.add(makeEngTube([[-145, -42, 500], [-90, -104, 290], [-42, -126, 160]], 4.0, mats.cablePower));
   rtePower.add(makeEngTube([[-145, 42, 500], [-90, 104, 290], [-42, 126, 160]], 4.0, mats.cablePower));
+  // Segmented Articulated Drag-Chain Cable Carrier & Inline XT60 / Clamp Connectors
+  for (let lz = 260; lz <= 480; lz += 22) {
+    rtePower.add(makeEngBox({ x: [-158, -138], y: [30, 54], z: [lz - 6, lz + 6] }, mats.darkSteel));
+  }
+  rtePower.add(makeEngBox({ x: [-48, -32], y: [4, 20], z: [224, 240] }, mats.batteryAccent));
+  rtePower.add(makeEngBox({ x: [22, 42], y: [18, 34], z: [718, 734] }, mats.batteryAccent));
   registerComponent(rtePower, 'RTE-POWER', { explodeVec_mm: [-40, 35, 30] });
   groups['RTE-POWER'] = rtePower;
 
   const rteData = new THREE.Group();
   rteData.add(makeEngTube([[-95, 42, 580], [-12, 50, 650], [38, 36, 730], [250, 20, 525]], 3.3, mats.cableData));
   rteData.add(makeEngTube([[-95, -52, 580], [-12, -58, 400], [-35, -118, 160]], 3.3, mats.cableData));
+  // Braided harness retention P-clips & GX16/Deutsch inline connectors
+  [[-12, 50, 650], [38, 36, 730], [-12, -58, 400]].forEach(([cx, cy, cz]) => {
+    rteData.add(makeEngBox({ x: [cx - 6, cx + 6], y: [cy - 6, cy + 6], z: [cz - 5, cz + 5] }, mats.stainlessSteel));
+  });
   registerComponent(rteData, 'RTE-DATA', { explodeVec_mm: [20, -35, 50] });
   groups['RTE-DATA'] = rteData;
 

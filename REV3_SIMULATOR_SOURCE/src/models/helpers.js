@@ -43,6 +43,7 @@ export function registerComponent(group, id, options = {}) {
   group.userData.isShell = Boolean(options.isShell);
   group.userData.isLiquid = Boolean(options.isLiquid);
   group.userData.baseLocalPos = group.position.clone();
+  group.userData.userOffset = new THREE.Vector3();
   if (options.explodeVec_mm) {
     group.userData.explodeVec = engToVec3(
       options.explodeVec_mm[0],
@@ -141,6 +142,74 @@ export function makeEngTube(points_mm, radius_mm, material, tubularSegments = 28
   const curve = new THREE.CatmullRomCurve3(pts);
   const geo = new THREE.TubeGeometry(curve, tubularSegments, radius_mm * MM, 10, false);
   return new THREE.Mesh(geo, material);
+}
+
+/**
+ * 2D rounded rectangle Shape in Engineering (X, Y) in metres.
+ * Note: extrudeXY maps Shape +X -> +X_eng, Shape +Y -> -Z_three (+Y_eng).
+ */
+export function makeRoundedPlanShape(x0_mm, x1_mm, y0_mm, y1_mm, r_mm = 60) {
+  const x0 = x0_mm * MM;
+  const x1 = x1_mm * MM;
+  const y0 = y0_mm * MM;
+  const y1 = y1_mm * MM;
+  const r = Math.min(r_mm * MM, (x1 - x0) * 0.48, (y1 - y0) * 0.48);
+  const s = new THREE.Shape();
+  s.moveTo(x0 + r, y0);
+  s.lineTo(x1 - r, y0);
+  s.quadraticCurveTo(x1, y0, x1, y0 + r);
+  s.lineTo(x1, y1 - r);
+  s.quadraticCurveTo(x1, y1, x1 - r, y1);
+  s.lineTo(x0 + r, y1);
+  s.quadraticCurveTo(x0, y1, x0, y1 - r);
+  s.lineTo(x0, y0 + r);
+  s.quadraticCurveTo(x0, y0, x0 + r, y0);
+  return s;
+}
+
+/**
+ * Extrude an (X, Y) Engineering Shape vertically from z0_mm to z1_mm with optional bevel.
+ */
+export function makeEngExtrudeXY(shape, z0_mm, z1_mm, material, bevel_mm = 0, bevelSegs = 4) {
+  const depth = Math.max(0.0005, (z1_mm - z0_mm) * MM);
+  const bevel = bevel_mm * MM;
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.0005, depth - bevel * 2),
+    bevelEnabled: bevel > 0,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: bevelSegs,
+    curveSegments: 28,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevel, 0);
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.position.y = z0_mm * MM;
+  return mesh;
+}
+
+/**
+ * Hollow rounded-rectangle perimeter ring extruded vertically from z0_mm to z1_mm.
+ */
+export function makeEngPerimeterRing(x0_mm, x1_mm, y0_mm, y1_mm, r_mm, wall_mm, z0_mm, z1_mm, material, bevel_mm = 3) {
+  const outer = makeRoundedPlanShape(x0_mm, x1_mm, y0_mm, y1_mm, r_mm);
+  const ix0 = (x0_mm + wall_mm) * MM;
+  const ix1 = (x1_mm - wall_mm) * MM;
+  const iy0 = (y0_mm + wall_mm) * MM;
+  const iy1 = (y1_mm - wall_mm) * MM;
+  const ir = Math.max(0.004, (r_mm - wall_mm) * MM);
+  const hole = new THREE.Path();
+  hole.moveTo(ix0 + ir, iy0);
+  hole.lineTo(ix1 - ir, iy0);
+  hole.quadraticCurveTo(ix1, iy0, ix1, iy0 + ir);
+  hole.lineTo(ix1, iy1 - ir);
+  hole.quadraticCurveTo(ix1, iy1, ix1 - ir, iy1);
+  hole.lineTo(ix0 + ir, iy1);
+  hole.quadraticCurveTo(ix0, iy1, ix0, iy1 - ir);
+  hole.lineTo(ix0, iy0 + ir);
+  hole.quadraticCurveTo(ix0, iy0, ix0 + ir, iy0);
+  outer.holes.push(hole);
+  return makeEngExtrudeXY(outer, z0_mm, z1_mm, material, bevel_mm, 3);
 }
 
 /**

@@ -1,20 +1,34 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import DB from '../../../REV3_COMPONENT_DATABASE.json';
 import { buildCompleteRobot } from '../models/robotBuilder.js';
 import { MM } from '../models/helpers.js';
 import { createEngineeringOverlays } from '../sim/overlays.js';
+import { createWashroomScene, ROOM } from '../sim/washroomScene.js';
+import {
+  getMissionFrame,
+  MISSION_DURATION,
+  HOME as MISSION_HOME,
+  READY as MISSION_READY,
+  evaluateToolPickupFrame,
+  getFixtureOperationPlan,
+  solveArmIK,
+  POD_COORDS,
+} from '../sim/missionCycle.js';
 import {
   OPERATION_MODES,
   TANK_SPECS,
+  allTanks,
   JOINT_LIMITS,
   EXTENDED_ARM_POSES,
+  FIXTURE_PROFILES,
+  validateChemicalDispense,
   createSimulationState,
   enforceSafetyInterlocks,
   applyOperationMode,
-  stepTimelinePhase,
 } from '../sim/simulationEngine.js';
 
 // -----------------------------------------------------------------------------
@@ -27,23 +41,23 @@ DB.components.forEach((c) => {
 
 const ENGINEERING_GROUPS = [
   {
-    key: '1. Robotic Arm Assembly',
+    key: '1. Robotic Arm & 6-Hose System',
     match: (c) => c.subsystem === 'Robotic Arm (V2)' && c.id !== 'ARM-CAM' && c.id !== 'ARM-SHT',
   },
   {
-    key: '2. Camera & Perception System',
-    match: (c) => ['CAM-V1', 'ARM-CAM', 'ARM-SHT', 'SEN-TOP'].includes(c.id),
+    key: '2. Camera, Sensors & Tank Display',
+    match: (c) => ['CAM-V1', 'ARM-CAM', 'ARM-SHT', 'SEN-TOP', 'LGT-ARM', 'DSP-TANKS'].includes(c.id),
   },
   {
-    key: '3. Main Structural Frame',
+    key: '3. Rounded Shell, Base & Bumper',
     match: (c) => c.subsystem === 'Structure & Chassis',
   },
   {
     key: '4. Electronics & Computing',
-    match: (c) => ['ELC-B2-ENC', 'ELC-ORIN', 'ELC-STM32', 'ELC-4G', 'RTE-DATA'].includes(c.id),
+    match: (c) => ['ELC-B2-ENC', 'ELC-ORIN', 'ELC-STM32', 'ELC-4G', 'RTE-DATA', 'ELC-MDRV'].includes(c.id),
   },
   {
-    key: '5. Chemical Storage & Fluidics',
+    key: '5. Chemical Storage (31 L) & Pods',
     match: (c) =>
       c.subsystem === 'Chemical System' ||
       c.subsystem === 'Cleaning Pods' ||
@@ -54,20 +68,27 @@ const ENGINEERING_GROUPS = [
     match: (c) => c.subsystem === 'Lower Power & Battery' || ['ELC-PWR', 'ELC-DCDC', 'RTE-POWER'].includes(c.id),
   },
   {
-    key: '7. Floor-Cleaning Assembly',
-    match: (c) => c.subsystem === 'Floor Scrubber (V1)',
+    key: '7. Floor Scrubber & Dry Vacuum',
+    match: (c) => c.subsystem === 'Floor Scrubber (V1)' || c.subsystem === 'Dry Vacuum System' || c.id.startsWith('VAC-'),
   },
   {
     key: '8. Drive & Steering System',
     match: (c) => c.subsystem === 'Mobility System',
   },
   {
-    key: '9. Wastewater Recovery System',
-    match: (c) => c.subsystem === 'Wastewater Recovery',
+    key: '9. Clean Water & Rear Wiper',
+    match: (c) => c.subsystem === 'Clean Water & Squeegee',
   },
 ];
 
 const state = createSimulationState(DB);
+// Rev 3.1b defaults: clean view, robot fully covered
+state.showDimensions = false;
+state.showCG = false;
+state.showFK = false;
+state.shellOpacity = 1.0;
+state.doorOpen = 0;
+state.tool = null;
 
 // -----------------------------------------------------------------------------
 // Three.js Scene, Studio IBL Lighting, Cameras & Floor Stage
@@ -111,6 +132,42 @@ controls.touches = {
   ONE: THREE.TOUCH.ROTATE,
   TWO: THREE.TOUCH.DOLLY_PAN,
 };
+
+const transformControls = new TransformControls(activeCamera, renderer.domElement);
+transformControls.setSize(0.62);
+const tcHelper = transformControls.getHelper();
+tcHelper.visible = false;
+scene.add(tcHelper);
+let repositionJustDragged = false;
+transformControls.addEventListener('dragging-changed', (ev) => {
+  controls.enabled = !ev.value;
+  if (!ev.value) repositionJustDragged = true;
+});
+transformControls.addEventListener('objectChange', () => {
+  const grp = transformControls.object;
+  if (!grp || !grp.userData.baseLocalPos) return;
+  if (transformControls.mode === 'translate') {
+    const base = grp.userData.baseLocalPos;
+    const exp = grp.userData.explodeVec || new THREE.Vector3();
+    const liftY = grp.userData.liftOffsetY || 0;
+    if (!grp.userData.userOffset) grp.userData.userOffset = new THREE.Vector3();
+    grp.userData.userOffset.set(
+      grp.position.x - (base.x + exp.x * state.explodeFactor),
+      grp.position.y - (base.y + exp.y * state.explodeFactor + liftY),
+      grp.position.z - (base.z + exp.z * state.explodeFactor)
+    );
+  } else if (transformControls.mode === 'rotate') {
+    grp.userData.hasUserRot = true;
+    if (!grp.userData.userRot) grp.userData.userRot = new THREE.Euler();
+    grp.userData.userRot.copy(grp.rotation);
+  }
+  const el = document.getElementById('insp-user-offset');
+  if (el && grp.userData.userOffset) {
+    const o = grp.userData.userOffset;
+    el.textContent = `(${(o.x * 1000).toFixed(0)}, ${(-o.z * 1000).toFixed(0)}, ${(o.y * 1000).toFixed(0)}) mm`;
+  }
+  updateWeightAndCGUI();
+});
 
 // Industrial Laboratory Floor Stage (8 m x 8 m with 100 mm & 500 mm engineering scale grid)
 const floorStage = new THREE.Mesh(
@@ -166,6 +223,15 @@ scene.add(underLight);
 const robot = buildCompleteRobot();
 scene.add(robot.root);
 const overlays = createEngineeringOverlays(scene, robot);
+const washroom = createWashroomScene(scene);
+state.showWashroom = true;
+state.timelineDuration = MISSION_DURATION;
+state.pressDepth = 0;
+state.missionHold = false;
+state.lastMissionSeg = -1;
+state.reachWarn = false;
+const missionStatus = { phase: '', target: '—' };
+const keysDown = new Set();
 
 // Section Cut Plane
 const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.6);
@@ -248,9 +314,17 @@ function setCameraView(viewName, immediate = false) {
       target.set(0.05, 0.06, 0).add(offset);
       pos = new THREE.Vector3(0.05, -1.35, 0.001).add(offset);
       break;
+    case 'mission':
+      // Wide chase view from behind-left of the robot, looking toward the fixtures
+      // Chase view from the robot's LEFT (the arm side, because of the shoulder offset)
+      target.copy(new THREE.Vector3(0.65, 0.6, 0.1).add(offset));
+      pos = new THREE.Vector3(-0.75, 1.75, -2.05).add(offset);
+      break;
     case 'iso':
     default:
-      pos = new THREE.Vector3(1.28, 1.15, 1.15).add(offset);
+      // Close robot view from the left-front (arm side), clear of the fixtures
+      target.copy(new THREE.Vector3(0.15, 0.6, 0).add(offset));
+      pos = new THREE.Vector3(0.55, 1.25, -1.75).add(offset);
       break;
   }
 
@@ -288,6 +362,7 @@ function toggleProjectionMode() {
   activeCamera.position.copy(prev.position);
   activeCamera.up.copy(prev.up);
   controls.object = activeCamera;
+  transformControls.camera = activeCamera;
   updateOrthoFrustum();
   controls.update();
   const btn = document.getElementById('btn-ortho');
@@ -348,7 +423,8 @@ function applyAllVisualStates() {
     const cid = getMeshComponentId(mesh);
     const comp = compById[cid];
     const isHidden = isComponentHidden(cid);
-    const isShell = Boolean(mesh.userData.isShell || comp?.id === 'STR-03');
+    const isShell = Boolean(mesh.userData.isShell || comp?.id === 'STR-03' || comp?.id === 'STR-BASE');
+    const isSleeve = Boolean(mesh.userData.isSleeve || comp?.id === 'ARM-SLEEVE');
     const isSelected = state.selectedId && isDescendantOfComponent(cid, state.selectedId);
     const isHovered = state.hoveredId && isDescendantOfComponent(cid, state.hoveredId);
 
@@ -359,7 +435,7 @@ function applyAllVisualStates() {
       isIsolatedMatch = comp?.subsystem === state.isolatedSubsystem;
     }
 
-    mesh.visible = !isHidden;
+    mesh.visible = !isHidden && !mesh.userData.forceHidden && !(isSleeve && state.armSleeveVisible === false);
     if (!mesh.visible) return;
 
     const matsArr = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -374,10 +450,15 @@ function applyAllVisualStates() {
         m.transparent = true;
         m.opacity = 0.06;
         m.depthWrite = false;
-      } else if (state.transparencyMode && isShell) {
+      } else if (isSleeve && state.transparencyMode) {
         m.transparent = true;
-        m.opacity = 0.14;
+        m.opacity = 0.16;
         m.depthWrite = false;
+      } else if (isShell) {
+        const op = state.transparencyMode ? 0.14 : state.shellOpacity;
+        m.transparent = op < 0.999;
+        m.opacity = op;
+        m.depthWrite = op >= 0.999;
       } else {
         m.transparent = orig.transparent;
         m.opacity = orig.opacity;
@@ -469,7 +550,7 @@ function pickComponentAt(clientX, clientY) {
     if (!h.object.visible || h.object.userData.isSimOverlay) continue;
     const cid = getMeshComponentId(h.object);
     if (!cid) continue;
-    if ((state.transparencyMode || h.object.userData.isShell) && cid === 'STR-03') continue;
+    if ((state.transparencyMode || state.shellOpacity < 0.85) && (h.object.userData.isShell || cid === 'STR-03' || cid === 'STR-BASE')) continue;
     if (state.isolatedId && !isDescendantOfComponent(cid, state.isolatedId)) continue;
     return cid;
   }
@@ -481,6 +562,16 @@ function pickComponentAt(clientX, clientY) {
   return null;
 }
 
+function pickFixtureAt(clientX, clientY) {
+  if (!state.showWashroom || !washroom.fixtureMeshes?.length) return null;
+  setPointerFromEvent(clientX, clientY);
+  const hits = raycaster.intersectObjects(washroom.fixtureMeshes, false).filter((h) => h.object.visible);
+  if (!hits.length) return null;
+  const rHits = raycaster.intersectObjects(robot.allMeshes.filter((m) => m.visible && !m.userData.isSimOverlay), false);
+  if (rHits.length && rHits[0].distance < hits[0].distance - 0.02) return null;
+  return hits[0].object.userData.fixtureId || null;
+}
+
 function pickPointForMeasure(clientX, clientY) {
   setPointerFromEvent(clientX, clientY);
   const targets = [...robot.allMeshes.filter((m) => m.visible && !m.userData.isSimOverlay), floorStage];
@@ -489,17 +580,26 @@ function pickPointForMeasure(clientX, clientY) {
 }
 
 renderer.domElement.addEventListener('pointermove', (e) => {
-  if (e.buttons !== 0 || state.measureMode) {
+  if (e.buttons !== 0 || state.measureMode || transformControls.dragging) {
     tooltipEl.style.display = 'none';
     if (state.measureMode) renderer.domElement.style.cursor = 'crosshair';
     return;
   }
-  const cid = pickComponentAt(e.clientX, e.clientY);
+  const fId = pickFixtureAt(e.clientX, e.clientY);
+  const cid = fId ? null : pickComponentAt(e.clientX, e.clientY);
   if (cid !== state.hoveredId) {
     state.hoveredId = cid;
     applyAllVisualStates();
   }
-  if (cid && compById[cid]) {
+  if (fId && FIXTURE_PROFILES[fId]) {
+    const prof = FIXTURE_PROFILES[fId];
+    const rect = viewportEl.getBoundingClientRect();
+    tooltipEl.innerHTML = `<div class="tt-title">Click to Clean: ${prof.label}</div><div class="tt-sub">${prof.toolName} · ${TANK_SPECS[state.dosingConfig[fId]?.chemId || prof.defaultChem].short}</div>`;
+    tooltipEl.style.display = 'block';
+    tooltipEl.style.left = `${Math.min(rect.width - 275, Math.max(12, e.clientX - rect.left + 14))}px`;
+    tooltipEl.style.top = `${Math.min(rect.height - 68, Math.max(12, e.clientY - rect.top + 14))}px`;
+    renderer.domElement.style.cursor = 'pointer';
+  } else if (cid && compById[cid]) {
     const comp = compById[cid];
     const rect = viewportEl.getBoundingClientRect();
     tooltipEl.innerHTML = `<div class="tt-title">${comp.tooltip}</div><div class="tt-sub">${comp.id} · ${comp.subsystem} · <span class="badge badge-${comp.status}">${comp.status}</span></div>`;
@@ -524,6 +624,10 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 
 renderer.domElement.addEventListener('pointerup', (e) => {
+  if (repositionJustDragged) {
+    repositionJustDragged = false;
+    return;
+  }
   const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
   if (dist > 6) return;
 
@@ -540,6 +644,12 @@ renderer.domElement.addEventListener('pointerup', (e) => {
         rdEl.textContent = 'Point A set — click Point B to measure';
       }
     }
+    return;
+  }
+
+  const fixtureId = pickFixtureAt(e.clientX, e.clientY);
+  if (fixtureId) {
+    selectFixtureAndRun(fixtureId, true);
     return;
   }
 
@@ -570,10 +680,22 @@ renderer.domElement.addEventListener('dblclick', (e) => {
 // -----------------------------------------------------------------------------
 function selectComponent(id, focusCam = false) {
   state.selectedId = id;
+  if (state.repositionMode) {
+    if (id && robot.componentMap[id]) {
+      transformControls.attach(robot.componentMap[id]);
+      tcHelper.visible = true;
+    } else {
+      transformControls.detach();
+      tcHelper.visible = false;
+      state.repositionMode = false;
+    }
+  }
   applyAllVisualStates();
   renderInspector(id);
   highlightTreeItem(id);
+  document.body.classList.add('right-open');
   switchRightTab('inspector');
+  handleResize();
   if (focusCam) focusCameraOnComponent(id);
 }
 
@@ -627,7 +749,7 @@ function renderTree() {
 
   const rootHdr = document.createElement('div');
   rootHdr.className = 'tree-root-hdr';
-  rootHdr.innerHTML = `<span>HYBRID ROBOT REV 3.0 (67)</span><span class="pill-mini">640×430×1120</span>`;
+  rootHdr.innerHTML = `<span>HYBRID ROBOT REV 3.0 (${DB.components.length})</span><span class="pill-mini">640×430×1120</span>`;
   treeEl.appendChild(rootHdr);
 
   ENGINEERING_GROUPS.forEach((grpDef) => {
@@ -726,7 +848,7 @@ function highlightTreeItem(id) {
 // -----------------------------------------------------------------------------
 function getSimulatedLiveStatus(comp) {
   if (state.eStopActive) return 'E-STOP HALTED (Simulated Safety Interlock)';
-  if (comp.id.startsWith('TNK-T')) {
+  if (comp.id.startsWith('TNK-')) {
     const spec = TANK_SPECS[comp.id];
     const pct = Math.round((state.tankLevels[comp.id] ?? 1) * 100);
     const rem = ((state.tankLevels[comp.id] ?? 1) * spec.capL).toFixed(2);
@@ -741,6 +863,16 @@ function getSimulatedLiveStatus(comp) {
   }
   if (comp.id === 'CAM-V1') {
     return `${state.showBaseCamFrustum ? 'ACTIVE (Simulated FOV)' : 'STANDBY'} · 90°×65°`;
+  }
+  if (comp.id === 'DSP-TANKS') {
+    const tot = Object.entries(TANK_SPECS).reduce((a, [tid, sp]) => a + (state.tankLevels[tid] ?? 1) * sp.capL, 0);
+    return `LIVE TANK MONITOR · ${tot.toFixed(1)} / 31.0 L Total Remaining`;
+  }
+  if (comp.id === 'VAC-NOZ' || comp.id === 'VAC-MTR' || comp.id === 'VAC-BOX' || comp.id === 'VAC-DUCT') {
+    return state.dryVacuumActive ? 'DRY VACUUM ACTIVE · Nozzle Extended (+88 mm)' : 'STOWED INSIDE LOWER BUMPER';
+  }
+  if (comp.id === 'ARM-SLEEVE' || comp.id === 'ARM-HOSE-6') {
+    return `6 Segregated Lines Inside ${state.armSleeveVisible ? 'Protective Sleeve (ACTIVE)' : 'Exposed Inspection Mode'}`;
   }
   if (comp.id.startsWith('ARM-J')) {
     const jIdx = Number(comp.id.replace('ARM-J', '')) - 1;
@@ -795,6 +927,11 @@ function renderInspector(id) {
     ? 'ROOT (Integrated Chassis)'
     : `<button class="conn-chip" data-jump="${comp.parentId}">${comp.parentId}${parentComp ? ` · ${parentComp.name.split('—')[0].trim()}` : ''}</button>`;
 
+  const grp = robot.componentMap[comp.id];
+  const off = grp?.userData?.userOffset || new THREE.Vector3();
+  const isT = state.repositionMode === 'translate' && transformControls.object === grp;
+  const isR = state.repositionMode === 'rotate' && transformControls.object === grp;
+
   panel.innerHTML = `
     <div class="insp-card">
       <div class="insp-hdr">
@@ -809,6 +946,15 @@ function renderInspector(id) {
         <button id="btn-insp-hide" class="btn-sm">${hidden ? 'Show' : 'Hide'}</button>
         <button id="btn-insp-focus" class="btn-sm">Focus Camera</button>
         <button id="btn-insp-bbox" class="btn-sm ${state.showBBox ? 'active' : ''}">BBox</button>
+      </div>
+      <div class="reposition-box">
+        <div style="font-size:10px;font-weight:700;color:#7dd3fc;margin-bottom:4px;">REPOSITION COMPONENT (DRAG 3D GIZMO)</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button id="btn-repose-move" class="btn-sm ${isT ? 'active' : ''}" style="flex:1;">Move XYZ</button>
+          <button id="btn-repose-rot" class="btn-sm ${isR ? 'active' : ''}" style="flex:1;">Rotate</button>
+          <button id="btn-repose-reset" class="btn-sm btn-warn">Reset Pos</button>
+        </div>
+        <div class="spec-row" style="margin-top:4px;"><span class="sk">User Offset (X,Y,Z)</span><span id="insp-user-offset" class="sv">(${(off.x * 1000).toFixed(0)}, ${(-off.z * 1000).toFixed(0)}, ${(off.y * 1000).toFixed(0)}) mm</span></div>
       </div>
     </div>
 
@@ -848,6 +994,18 @@ function renderInspector(id) {
     state.showBBox = !state.showBBox;
     document.getElementById('btn-bbox').classList.toggle('active', state.showBBox);
     applyAllVisualStates();
+    renderInspector(comp.id);
+  };
+  panel.querySelector('#btn-repose-move').onclick = () => {
+    setComponentRepositionMode(isT ? 'off' : 'translate', comp.id);
+    renderInspector(comp.id);
+  };
+  panel.querySelector('#btn-repose-rot').onclick = () => {
+    setComponentRepositionMode(isR ? 'off' : 'rotate', comp.id);
+    renderInspector(comp.id);
+  };
+  panel.querySelector('#btn-repose-reset').onclick = () => {
+    resetComponentReposition(comp.id);
     renderInspector(comp.id);
   };
   panel.querySelectorAll('[data-jump]').forEach((btn) => {
@@ -948,25 +1106,44 @@ function buildTankCardsUI() {
       </div>
       <div class="tank-meta">
         <div><b>Function:</b> ${comp?.specs?.['Intended Surfaces'] || '—'}</div>
-        <div><b>Path:</b> ${spec.outlet}</div>
+        <div><b>Path:</b> ${spec.outlet} · <b>Force:</b> ${spec.sprayForce || 'Calibrated'}</div>
       </div>
       <div class="tank-ctrl">
         <input id="sl-tank-${tid}" type="range" min="0" max="100" value="100" style="flex:1;accent-color:${spec.color};"/>
         <span id="val-tank-${tid}" class="sv" style="min-width:95px;font-family:monospace;">100% · ${spec.capL.toFixed(2)} L</span>
       </div>
+      <label class="chk-item" style="margin-top:4px;"><input type="checkbox" id="chk-hose-${tid}" checked/> Fluid Hose / Valve Connected</label>
     `;
     wrap.appendChild(card);
 
     card.querySelector(`#sl-tank-${tid}`).oninput = (e) => {
       state.tankLevels[tid] = Number(e.target.value) / 100;
       enforceSafetyInterlocks(state);
-      robot.setTankFillLevels(state.tankLevels);
+      const actChem = Object.keys(state.pumpsActive).find((k) => state.pumpsActive[k]) || null;
+      robot.setTankFillLevels(state.tankLevels, actChem);
       syncTankCardsUI();
       updateWeightAndCGUI();
+      syncFixtureTaskUI();
+    };
+
+    card.querySelector(`#chk-hose-${tid}`).onchange = (e) => {
+      state.hoseConnected[tid] = e.target.checked;
+      enforceSafetyInterlocks(state);
+      syncTankCardsUI();
+      syncFixtureTaskUI();
+      syncAllUI();
     };
 
     card.querySelector(`#btn-pump-${tid}`).onclick = () => {
       if (state.eStopActive) return;
+      const v = !state.pumpsActive[tid]
+        ? validateChemicalDispense(state, tid)
+        : { ok: true };
+      if (!v.ok) {
+        state.statusLog = v.reason;
+        syncAllUI();
+        return;
+      }
       state.pumpsActive[tid] = !state.pumpsActive[tid];
       enforceSafetyInterlocks(state);
       syncTankCardsUI();
@@ -981,58 +1158,40 @@ function syncTankCardsUI() {
     const sl = document.getElementById(`sl-tank-${tid}`);
     const vl = document.getElementById(`val-tank-${tid}`);
     const btn = document.getElementById(`btn-pump-${tid}`);
+    const chk = document.getElementById(`chk-hose-${tid}`);
     if (sl) sl.value = Math.round(fill * 100);
     if (vl) vl.textContent = `${Math.round(fill * 100)}% · ${(fill * spec.capL).toFixed(2)} L`;
+    if (chk) chk.checked = state.hoseConnected ? state.hoseConnected[tid] !== false : true;
     if (btn) {
       const on = Boolean(state.pumpsActive[tid]);
+      const hoseOk = !state.hoseConnected || state.hoseConnected[tid] !== false;
       btn.textContent = on ? 'Dispense: ON' : 'Dispense: OFF';
       btn.classList.toggle('active', on);
-      btn.disabled = state.eStopActive || fill <= 0.005;
+      btn.disabled = state.eStopActive || fill <= 0.005 || !hoseOk;
     }
   });
 }
 
 function updateWeightAndCGUI() {
-  const cgDoc = DB.cgCases.find((c) => c.id === state.activeCGCaseId) || DB.cgCases[0];
-  const liqMass =
-    state.tankLevels['TNK-T1'] * 6 +
-    state.tankLevels['TNK-T2'] * 7 +
-    state.tankLevels['TNK-T3'] * 2 +
-    state.tankLevels['TNK-T4'] * 1;
-  const fillAvg = liqMass / 16;
+  // Liquid mass at 1 kg/L proxy across all five tanks (T1-T4 + clean water)
+  const liqMass = Object.entries(TANK_SPECS).reduce((acc, [tid, sp]) => acc + (state.tankLevels[tid] ?? 0) * sp.capL, 0);
+  const liqCap = Object.values(TANK_SPECS).reduce((acc, sp) => acc + sp.capL, 0);
+  const fillAvg = liqMass / liqCap;
 
-  const isDocTankMatch =
-    (cgDoc.tankState === 'FULL' && Math.abs(fillAvg - 1) < 0.01) ||
-    (cgDoc.tankState === 'EMPTY' && Math.abs(fillAvg - 0) < 0.01);
-
-  let displayData;
-  let modeBanner;
-  if (!state.isCustomArmPose && isDocTankMatch && !state.armSmoothing) {
-    displayData = {
-      mass: cgDoc.totalMass_kg,
-      cg: cgDoc.cg_mm,
-      zmp: cgDoc.zmp_mm,
-      margin: cgDoc.minMargin_mm,
-      tilt: cgDoc.staticTilt_deg,
-      fr: cgDoc.frSplit_pct,
-      lr: cgDoc.lrSplit_pct,
-      notes: cgDoc.notes,
-    };
-    modeBanner = `<span class="badge badge-CONFIRMED">DOCUMENTED TABLE RESULT</span> Exact values from REV3_WEIGHT_AND_CG_ANALYSIS.md`;
-  } else {
-    const est = robot.computeEstimatedDynamicCG(DB, state.tankLevels);
-    displayData = {
-      mass: est.totalMass_kg,
-      cg: est.cg_mm,
-      zmp: [est.cg_mm[0], est.cg_mm[1]],
-      margin: est.minMargin_mm,
-      tilt: est.staticTilt_deg,
-      fr: `${(((275 + est.cg_mm[0]) / 550) * 100).toFixed(1)} / ${(((275 - est.cg_mm[0]) / 550) * 100).toFixed(1)}`,
-      lr: `${(((155 + est.cg_mm[1]) / 310) * 100).toFixed(1)} / ${(((155 - est.cg_mm[1]) / 310) * 100).toFixed(1)}`,
-      notes: 'Dynamic geometric proxy computed from Section 1 component masses & current arm/tank state.',
-    };
-    modeBanner = `<span class="badge badge-ESTIMATE">ESTIMATED CG PROXY</span> Unverified conceptual kinematics — NOT validated dynamics`;
-  }
+  // The documented CG table (REV3_WEIGHT_AND_CG_ANALYSIS.md) predates the squeegee /
+  // clean-water change, so the live proxy is always used now.
+  const est = robot.computeEstimatedDynamicCG(DB, state.tankLevels);
+  const displayData = {
+    mass: est.totalMass_kg,
+    cg: est.cg_mm,
+    zmp: [est.cg_mm[0], est.cg_mm[1]],
+    margin: est.minMargin_mm,
+    tilt: est.staticTilt_deg,
+    fr: `${(((246 + est.cg_mm[0]) / 492) * 100).toFixed(1)} / ${(((246 - est.cg_mm[0]) / 492) * 100).toFixed(1)}`,
+    lr: `${(((142 + est.cg_mm[1]) / 284) * 100).toFixed(1)} / ${(((142 - est.cg_mm[1]) / 284) * 100).toFixed(1)}`,
+    notes: 'Live proxy from DB component masses + compact 600×406×976 mm Cleanibot-C5 31 L liquid payload (15L water + 7L neutral + 6L HOCl + 2L acid + 1L fragrance) + active CG balance.',
+  };
+  const modeBanner = `<span class="badge badge-ESTIMATE">ESTIMATED CG PROXY</span> Unverified — not validated dynamics`;
 
   overlays.updateCGOverlay(displayData.cg, displayData.zmp);
   document.getElementById('cg-mode-note').innerHTML = modeBanner;
@@ -1045,7 +1204,7 @@ function updateWeightAndCGUI() {
   document.getElementById('cg-notes').textContent = displayData.notes;
   document.getElementById('cg-liq-mass').textContent = `${liqMass.toFixed(2)} kg (${Math.round(fillAvg * 100)}%)`;
   const barLiq = document.getElementById('mass-bar-liq');
-  if (barLiq) barLiq.style.width = `${(liqMass / 84.18) * 19.0}%`;
+  if (barLiq) barLiq.style.width = `${(liqMass / displayData.mass) * 100 * 0.9}%`;
 }
 
 function renderBOMTable() {
@@ -1086,9 +1245,24 @@ function syncAllUI() {
 
   document.getElementById('btn-brush-spin').classList.toggle('active', state.brushesSpinning);
   document.getElementById('btn-scrub-lift').classList.toggle('active', state.scrubberLifted);
+  document.getElementById('btn-dry-vac')?.classList.toggle('active', state.dryVacuumActive);
+  const btnVac = document.getElementById('btn-dry-vac');
+  if (btnVac) btnVac.textContent = state.dryVacuumActive ? 'Dry Vacuum: ON (Sucking)' : 'Dry Vacuum: OFF';
+  const vacTxt = document.getElementById('vac-status-txt');
+  if (vacTxt) vacTxt.textContent = state.dryVacuumActive ? 'Extended +88 mm · Sucking Dust into Box' : 'Stowed Inside Lower Bumper';
+  const btnSqg = document.getElementById('btn-squeegee-down');
+  if (btnSqg) {
+    const sqDown = state.squeegeeDown ?? !state.scrubberLifted;
+    btnSqg.classList.toggle('active', sqDown);
+    btnSqg.textContent = sqDown ? 'Rear Wiper: DOWN' : 'Rear Wiper: UP';
+  }
+  const chkSleeve = document.getElementById('chk-arm-sleeve');
+  if (chkSleeve) chkSleeve.checked = state.armSleeveVisible !== false;
   document.getElementById('btn-crab-demo').classList.toggle('active', state.crabDemo);
   document.getElementById('btn-travel-toggle').classList.toggle('active', state.robotTravelEnabled);
   document.getElementById('btn-follow-cam').classList.toggle('active', state.followRobotCamera);
+  document.getElementById('btn-washroom').classList.toggle('active', state.showWashroom);
+  document.getElementById('btn-led').classList.toggle('active', Boolean(state.ledManual));
 
   document.getElementById('sl-swerve').value = state.swerveAngleDeg;
   document.getElementById('val-swerve').textContent = `${state.swerveAngleDeg}°`;
@@ -1106,14 +1280,35 @@ function syncAllUI() {
   document.getElementById('btn-trans').classList.toggle('active', state.transparencyMode);
 
   document.getElementById('btn-sim-play').classList.toggle('active', state.simPlaying);
+  const runBtn = document.getElementById('btn-run-main');
+  runBtn.textContent = state.simPlaying ? '❚❚ Pause' : (state.timelineSec > 0.1 && state.timelineSec < MISSION_DURATION - 0.5 ? '▶ Resume' : '▶ Run full cleaning');
+  runBtn.classList.toggle('active', state.simPlaying);
   document.getElementById('sl-timeline').value = state.timelineSec.toFixed(1);
   document.getElementById('val-timeline').textContent = `${state.timelineSec.toFixed(1)}s / ${state.timelineDuration.toFixed(1)}s`;
   document.getElementById('sim-status-msg').textContent = state.statusLog;
 
+  const actChem = Object.keys(state.pumpsActive).find((k) => state.pumpsActive[k]) || null;
+  // Sync always-visible Quick Ops ribbon
+  document.querySelectorAll('[data-q-fix]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.qFix === state.selectedFixtureId);
+  });
+  const isAtHome = state.armJoints.every((v, i) => Math.abs(v - MISSION_HOME[i]) < 6) && !state.activeToolPickup && !state.activeFixtureJob;
+  document.querySelectorAll('[data-q-brush]').forEach((b) => {
+    const val = b.dataset.qBrush;
+    b.classList.toggle('active', val === 'stowed' ? isAtHome : (!isAtHome && state.tool === val));
+  });
+  document.querySelectorAll('[data-q-chem]').forEach((b) => {
+    const val = b.dataset.qChem;
+    b.classList.toggle('active', val === 'OFF' ? !actChem : Boolean(state.pumpsActive[val]));
+  });
+  document.getElementById('q-btn-vac')?.classList.toggle('active', state.dryVacuumActive);
+  document.getElementById('q-btn-scrub')?.classList.toggle('active', state.brushesSpinning);
+  document.getElementById('q-btn-sqg')?.classList.toggle('active', state.squeegeeDown ?? !state.scrubberLifted);
+
   robot.setScrubberLift(state.scrubberLifted);
   robot.setSwerveAngle(state.swerveAngleDeg);
-  robot.setTankFillLevels(state.tankLevels);
-  robot.setSprayActive(Boolean(state.pumpsActive['TNK-T1']) && !state.eStopActive);
+  robot.setTankFillLevels(state.tankLevels, actChem);
+  robot.setSprayActive(Boolean(state.pumpsActive['TNK-T1'] || state.pumpsActive['TNK-CW']) && !state.eStopActive);
   overlays.scrubContactZone.visible = !state.scrubberLifted && state.brushesSpinning;
   overlays.baseFrustum.group.visible = state.showBaseCamFrustum;
   overlays.armFrustum.group.visible = state.showArmCamFrustum && state.shutterOpen;
@@ -1124,6 +1319,7 @@ function syncAllUI() {
 
   syncArmUI();
   syncTankCardsUI();
+  syncFixtureTaskUI();
   applyAllVisualStates();
   if (state.selectedId) renderInspector(state.selectedId);
 }
@@ -1147,6 +1343,20 @@ function resetAllSimulation() {
   robot.root.rotation.set(0, 0, 0);
   overlays.clearFloorPaths();
   overlays.clearFKTrail();
+  washroom.reset();
+  state.pressDepth = 0;
+  state.missionArmSpray = null;
+  state.missionHold = false;
+  state.lastMissionSeg = -1;
+  missionStatus.target = '—';
+  missionStatus.phase = '';
+  state.ledManual = false;
+  state.tool = 'red';
+  robot.setTool('red');
+  state.squeegeeDown = undefined;
+  state.rinsePass = false;
+  robot.setSqueegeeDown(true);
+  robot.setPodTools({ 'POD-1': true, 'POD-2': false, 'POD-3': true });
 
   state.targetExplodeFactor = 0;
   state.explodeFactor = 0;
@@ -1160,7 +1370,17 @@ function resetAllSimulation() {
   document.getElementById('section-bar').style.display = 'none';
   state.transparencyMode = false;
   state.occupancyState = 'EMPTY';
-  state.tankLevels = { 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1, 'TNK-T4': 1 };
+  state.tankLevels = allTanks(1);
+  state.hoseConnected = allTanks(true);
+  state.dryVacuumActive = false;
+  state.activeFixtureJob = null;
+  state.activeToolPickup = null;
+  state.lastCompletedDose = null;
+  state.selectedFixtureId = null;
+  washroom.selectFixture?.(null);
+  resetComponentReposition(null);
+  setComponentRepositionMode('off');
+  state.timelineDuration = MISSION_DURATION;
 
   restoreFullAssembly();
   applyOperationMode(state, 'IDLE', { onSyncAll: syncAllUI });
@@ -1175,7 +1395,569 @@ function resetAllSimulation() {
   syncAllUI();
 }
 
+// -----------------------------------------------------------------------------
+// Mission frame application (full washroom cycle) & keyboard manual drive
+// -----------------------------------------------------------------------------
+function setRobotPose(x, z, yaw) {
+  const dx = x - state.robotWorldX;
+  const dz = z - state.robotWorldZ;
+  state.robotWorldX = x;
+  state.robotWorldZ = z;
+  state.robotYawRad = yaw;
+  robot.root.position.set(x, 0, z);
+  robot.root.rotation.y = yaw;
+  if (state.followRobotCamera) {
+    const d = new THREE.Vector3(dx, 0, dz);
+    if (camAnim.active) {
+      // keep a running camera transition locked onto the moving robot too
+      [camAnim.startPos, camAnim.endPos, camAnim.startTarget, camAnim.endTarget].forEach((v) => v.add(d));
+    }
+    activeCamera.position.add(d);
+    controls.target.add(d);
+  }
+}
+
+const FIXTURE_NAMES = { sink: 'Sink basin', mirror: 'Mirror', wc: 'WC rim', urinal: 'Urinal' };
+
+function applyMissionFrame(fr, dt) {
+  if (state.eStopActive) return;
+  const hold = fr.needsEmpty && state.occupancyState !== 'EMPTY';
+  const prevMode = state.mode;
+  state.mode = fr.mode;
+  setRobotPose(fr.pose.x, fr.pose.z, fr.pose.yaw);
+  state.swerveAngleDeg = fr.steerDeg;
+  robot.setSwerveAngle(fr.steerDeg);
+  state.driveSpeedMps = Math.abs(fr.speed) > 0.002 ? fr.speed : 0;
+  if (dt > 0) {
+    robot.spinDriveWheels((fr.speed * dt) / 0.052);
+    robot.updatePassiveCastors(fr.steerDeg, fr.speed, fr.yawRate, dt);
+  }
+  state.scrubberLifted = !fr.scrubDown;
+  state.dryVacuumActive = hold ? false : Boolean(fr.dryVacuum);
+  state.squeegeeDown = fr.squeegeeDown;
+  state.rinsePass = fr.rinse;
+  robot.setSqueegeeDown(fr.squeegeeDown);
+  robot.setPodTools(fr.podTools);
+  state.brushesSpinning = fr.brushesOn;
+  state.brushesEnabled = [true, true, true, true];
+  robot.setScrubberLift(state.scrubberLifted);
+
+  Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = false; });
+  state.missionArmSpray = null;
+  state.showBaseCamFrustum = fr.mode === 'AUTONOMOUS_NAV' || fr.scan;
+
+  if (hold) {
+    state.armJoints = [...MISSION_HOME];
+    state.shutterOpen = false;
+    state.pressDepth = 0;
+    state.statusLog = `[${state.timelineSec.toFixed(1)}s] HOLD — stall occupancy ${state.occupancyState}: arm stays stowed, shutter CLOSED, mission paused.`;
+  } else {
+    Object.entries(fr.pumps).forEach(([k, v]) => { if (v && state.tankLevels[k] > 0.005) state.pumpsActive[k] = true; });
+    state.armJoints = [...(fr.arm.joints || MISSION_HOME)];
+    state.shutterOpen = fr.shutterWanted && state.occupancyState === 'EMPTY';
+    state.pressDepth = fr.arm.press || 0;
+    state.reachWarn = fr.kind === 'arm' && !fr.arm.reachable;
+    if (fr.arm.spray && state.pumpsActive[fr.arm.spray]) state.missionArmSpray = fr.arm.spray;
+    if (fr.arm.clean && state.pressDepth > 0.5 && dt > 0) washroom.cleanFixture(fr.arm.clean, dt * 0.16);
+    missionStatus.target = fr.arm.clean ? FIXTURE_NAMES[fr.arm.clean] : (fr.arm.podAction ? `Tool ${fr.arm.podAction} at pod` : (fr.kind === 'arm' ? 'Arm moving' : '—'));
+    state.statusLog = `[${state.timelineSec.toFixed(1)}s / ${MISSION_DURATION.toFixed(0)}s] ${fr.phase}${state.reachWarn ? ' · WARNING: target at/over reach limit (provisional arm)' : ''}`;
+  }
+  state.armSmoothing = false;
+  state.targetArmJoints = [...state.armJoints];
+  state.doorOpen = hold ? 0 : fr.door;
+  robot.setDoorOpen(state.doorOpen);
+  if (fr.tool !== state.tool) { state.tool = fr.tool; robot.setTool(fr.tool); }
+  missionStatus.phase = fr.phase;
+  enforceSafetyInterlocks(state);
+  robot.setArmJoints(state.armJoints, state.shutterOpen);
+  overlays.armFrustum.group.visible = state.shutterOpen && (fr.arm.inspect || state.showArmCamFrustum);
+  if (dt > 0) overlays.recordRobotMotion(robot.root.position, state.robotYawRad, state.brushesSpinning && !state.scrubberLifted);
+
+  if (fr.segIndex !== state.lastMissionSeg || prevMode !== state.mode) {
+    state.lastMissionSeg = fr.segIndex;
+    syncAllUI();
+  } else {
+    const actChem = Object.keys(state.pumpsActive).find((k) => state.pumpsActive[k]) || null;
+    robot.setTankFillLevels(state.tankLevels, actChem);
+    robot.setSprayActive(Boolean(state.pumpsActive['TNK-CW'] || state.pumpsActive['TNK-T1']));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Reposition Gizmo Helpers, Interactive Fixture Dosing & 2s Tool Pickup
+// -----------------------------------------------------------------------------
+function setComponentRepositionMode(mode, id = state.selectedId) {
+  if (mode === 'off' || !id || !robot.componentMap[id]) {
+    transformControls.detach();
+    tcHelper.visible = false;
+    state.repositionMode = false;
+    return;
+  }
+  transformControls.setMode(mode);
+  transformControls.attach(robot.componentMap[id]);
+  tcHelper.visible = true;
+  state.repositionMode = mode;
+}
+
+function resetComponentReposition(id = null) {
+  const targets = id ? (robot.componentMap[id] ? [robot.componentMap[id]] : []) : Object.values(robot.componentMap);
+  targets.forEach((grp) => {
+    if (grp.userData.userOffset) grp.userData.userOffset.set(0, 0, 0);
+    grp.userData.hasUserRot = false;
+    if (grp.userData.userRot) grp.userData.userRot.set(0, 0, 0);
+  });
+  robot.applyExplodeAndLift(state.explodeFactor, overlays.leaderLines);
+  updateWeightAndCGUI();
+}
+
+const TOOL_LABELS = {
+  red: 'WC Bowl Brush (Red)',
+  urinal: 'Curved Urinal Brush',
+  blue: 'Contoured Sink Pad (Blue)',
+  squeegee: 'Mirror Squeegee Blade',
+};
+
+function syncFixtureTaskUI() {
+  const fid = state.selectedFixtureId;
+  const prof = fid ? FIXTURE_PROFILES[fid] : null;
+  document.querySelectorAll('[data-fixture]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.fixture === fid);
+  });
+  const fName = document.getElementById('task-fixture-name');
+  const tName = document.getElementById('task-tool-name');
+  const selChem = document.getElementById('sel-task-chem');
+  const slDose = document.getElementById('sl-task-dose');
+  const valDose = document.getElementById('val-task-dose');
+  const calcTxt = document.getElementById('task-calc-txt');
+  const dispTxt = document.getElementById('task-disp-txt');
+  const dispBar = document.getElementById('task-disp-bar');
+  const msgEl = document.getElementById('task-status-msg');
+  if (!fName) return;
+
+  if (!prof) {
+    fName.textContent = 'None selected';
+    tName.textContent = '—';
+    dispTxt.textContent = '0.0 / 0.0 mL (IDLE)';
+    dispBar.style.width = '0%';
+    return;
+  }
+
+  const cfg = state.dosingConfig[fid] || { chemId: prof.defaultChem, targetL: prof.provisionalTargetL };
+  const chemSpec = TANK_SPECS[cfg.chemId];
+  fName.textContent = `${prof.label} (${prof.operationName})`;
+  tName.textContent = prof.toolName;
+  selChem.value = cfg.chemId;
+  slDose.value = Math.round(cfg.targetL * 1000);
+  valDose.textContent = `${Math.round(cfg.targetL * 1000)} mL`;
+  const dur = cfg.targetL / Math.max(0.0001, chemSpec.rateLps);
+  calcTxt.textContent = `${(chemSpec.rateLps * 1000).toFixed(1)} mL/s · ${dur.toFixed(2)} s`;
+
+  const job = state.activeFixtureJob;
+  if (job && job.fixtureId === fid) {
+    const pct = Math.min(100, (job.dispensedL / Math.max(1e-5, job.targetL)) * 100);
+    dispTxt.textContent = `${(job.dispensedL * 1000).toFixed(1)} / ${(job.targetL * 1000).toFixed(0)} mL (${job.stage.toUpperCase()})`;
+    dispBar.style.width = `${pct.toFixed(1)}%`;
+  } else if (state.lastCompletedDose && state.lastCompletedDose.fixtureId === fid) {
+    const d = state.lastCompletedDose;
+    dispTxt.textContent = d.ok
+      ? `${(d.dispensedL * 1000).toFixed(1)} / ${(d.targetL * 1000).toFixed(0)} mL (COMPLETE)`
+      : `0.0 / ${(cfg.targetL * 1000).toFixed(0)} mL (BLOCKED)`;
+    dispBar.style.width = d.ok ? '100%' : '0%';
+  } else {
+    dispTxt.textContent = `0.0 / ${(cfg.targetL * 1000).toFixed(0)} mL (READY)`;
+    dispBar.style.width = '0%';
+  }
+
+  const safety = validateChemicalDispense(state, cfg.chemId);
+  const compatWarning = !prof.compatibleChems.includes(cfg.chemId)
+    ? `Compatibility note: ${chemSpec.short} is outside nominal ${prof.label} profile (${prof.compatibleChems.map((k) => TANK_SPECS[k].short).join(', ')}). `
+    : '';
+  if (!safety.ok) {
+    msgEl.className = 'notice-err';
+    msgEl.innerHTML = `<b>${safety.reason}</b>`;
+  } else if (state.lastCompletedDose && !state.lastCompletedDose.ok && state.lastCompletedDose.fixtureId === fid) {
+    msgEl.className = 'notice-err';
+    msgEl.textContent = state.lastCompletedDose.message;
+  } else if (state.lastCompletedDose && state.lastCompletedDose.ok && state.lastCompletedDose.fixtureId === fid && (!job || job.fixtureId !== fid)) {
+    msgEl.className = 'notice-ok';
+    msgEl.textContent = state.lastCompletedDose.message;
+  } else {
+    msgEl.className = 'notice-info';
+    msgEl.innerHTML = `${compatWarning}${prof.note}`;
+  }
+}
+
+function selectFixtureAndRun(fixtureId, autoRun = true) {
+  if (!FIXTURE_PROFILES[fixtureId]) return;
+  state.selectedFixtureId = fixtureId;
+  if (!state.showWashroom) {
+    state.showWashroom = true;
+    washroom.setVisible(true);
+  }
+  washroom.selectFixture?.(fixtureId);
+  document.body.classList.add('right-open');
+  switchRightTab('clean');
+  handleResize();
+  syncFixtureTaskUI();
+  if (autoRun) startFixtureCleaningJob(fixtureId);
+}
+
+function startToolPickupJob(podId, toolKind, action = 'pick') {
+  if (state.eStopActive) return;
+  state.simPlaying = false;
+  state.activeFixtureJob = null;
+  state.armSmoothing = false;
+  state.activeToolPickup = {
+    podId,
+    toolKind,
+    action,
+    t: 0,
+    dur: 2.0,
+    fromJoints: [...state.armJoints],
+    swapped: false,
+  };
+  const stEl = document.getElementById('tool-pickup-status');
+  if (stEl) stEl.textContent = `${action === 'pick' ? 'Picking' : 'Returning'} ${TOOL_LABELS[toolKind] || 'tool'} (~2.0 s)...`;
+  state.statusLog = `Top arm executing smooth ~2.0 s ${action} at ${podId}...`;
+  syncAllUI();
+}
+
+function startFixtureCleaningJob(fixtureId) {
+  if (state.eStopActive) {
+    state.statusLog = 'Reset E-STOP before starting fixture cleaning.';
+    syncAllUI();
+    return;
+  }
+  const prof = FIXTURE_PROFILES[fixtureId];
+  const cfg = state.dosingConfig[fixtureId] || { chemId: prof.defaultChem, targetL: prof.provisionalTargetL };
+  const val = validateChemicalDispense(state, cfg.chemId);
+  if (!val.ok) {
+    state.lastCompletedDose = { ok: false, fixtureId, message: val.reason };
+    state.statusLog = val.reason;
+    syncAllUI();
+    return;
+  }
+  if (!prof.compatibleChems.includes(cfg.chemId) && cfg.chemId === 'TNK-T3' && fixtureId === 'mirror') {
+    const msg = 'SAFETY BLOCK: Acid Descaler cannot be used on Mirror/Glass surfaces.';
+    state.lastCompletedDose = { ok: false, fixtureId, message: msg };
+    state.statusLog = msg;
+    syncAllUI();
+    return;
+  }
+
+  state.simPlaying = false;
+  state.activeToolPickup = null;
+  state.brushesSpinning = false;
+  state.dryVacuumActive = false;
+  state.scrubberLifted = true;
+  state.mode = 'ARM_CLEANING';
+  Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = false; });
+
+  const plan = getFixtureOperationPlan(fixtureId);
+  const dist = Math.hypot(plan.pose.x - state.robotWorldX, plan.pose.z - state.robotWorldZ);
+  const approachDur = Math.max(0.45, Math.min(2.2, dist / 0.55));
+  const rate = TANK_SPECS[cfg.chemId].rateLps;
+
+  state.activeFixtureJob = {
+    fixtureId,
+    chemId: cfg.chemId,
+    targetL: cfg.targetL,
+    dispensedL: 0,
+    flowLps: rate,
+    durationSec: cfg.targetL / rate,
+    stage: dist > 0.04 ? 'approach' : (state.tool !== prof.toolKind ? 'pickup' : 'move_to_fixture'),
+    stageT: 0,
+    approachDur,
+    startPose: { x: state.robotWorldX, z: state.robotWorldZ, yaw: state.robotYawRad },
+    plan,
+    fromJoints: [...state.armJoints],
+    swappedTool: false,
+  };
+  missionStatus.phase = `Task: ${prof.operationName}`;
+  missionStatus.target = prof.label;
+  state.statusLog = `Starting ${prof.operationName} · Tool: ${prof.toolName} · Chemical: ${TANK_SPECS[cfg.chemId].short} (${(cfg.targetL * 1000).toFixed(0)} mL PROVISIONAL)`;
+  syncAllUI();
+}
+
+function stepInteractiveJobs(simDt, rawDt) {
+  if (state.eStopActive || simDt <= 0) return;
+
+  // A. Manual smooth ~2.0 s tool pickup/return
+  if (state.activeToolPickup) {
+    const p = state.activeToolPickup;
+    p.t += simDt;
+    const f = evaluateToolPickupFrame(p.fromJoints, p.podId, p.action, p.t, p.dur);
+    state.armJoints = f.joints;
+    robot.setArmLatchEngaged(f.latchActive);
+    if (f.engaged && !p.swapped) {
+      p.swapped = true;
+      if (p.action === 'pick') {
+        state.tool = p.toolKind;
+        robot.setTool(p.toolKind);
+        robot.setPodTools({
+          'POD-1': p.toolKind !== 'blue',
+          'POD-2': p.toolKind !== 'red',
+          'POD-3': p.toolKind !== 'urinal',
+          'POD-4': p.toolKind !== 'squeegee',
+        });
+      } else {
+        state.tool = null;
+        robot.setTool(null);
+        robot.setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
+      }
+    }
+    if (f.done) {
+      state.armJoints = [...MISSION_READY];
+      state.targetArmJoints = [...MISSION_READY];
+      robot.setArmLatchEngaged(false);
+      state.activeToolPickup = null;
+      const stEl = document.getElementById('tool-pickup-status');
+      if (stEl) stEl.textContent = p.action === 'pick' ? `Active tool: ${TOOL_LABELS[p.toolKind]} · Latched` : 'Tool returned to pod · Wrist empty';
+      state.statusLog = p.action === 'pick' ? `Attached ${TOOL_LABELS[p.toolKind]} cleanly.` : 'Tool returned to holder.';
+      syncAllUI();
+    }
+    return;
+  }
+
+  // B. Interactive Fixture Task (Click Urinal / WC / Sink / Mirror)
+  const job = state.activeFixtureJob;
+  if (!job) return;
+  const prof = FIXTURE_PROFILES[job.fixtureId];
+  job.stageT += simDt;
+
+  if (job.stage === 'approach') {
+    const u = Math.min(1, job.stageT / Math.max(0.2, job.approachDur));
+    const su = u * u * (3 - 2 * u);
+    const nx = job.startPose.x + (job.plan.pose.x - job.startPose.x) * su;
+    const nz = job.startPose.z + (job.plan.pose.z - job.startPose.z) * su;
+    const nyaw = job.startPose.yaw + (job.plan.pose.yaw - job.startPose.yaw) * su;
+    setRobotPose(nx, nz, nyaw);
+    state.driveSpeedMps = u < 1 ? 0.32 : 0;
+    robot.spinDriveWheels((0.32 * simDt) / 0.052);
+    if (u >= 1) {
+      state.driveSpeedMps = 0;
+      job.stage = state.tool !== prof.toolKind ? 'pickup' : 'move_to_fixture';
+      job.stageT = 0;
+      job.fromJoints = [...state.armJoints];
+    }
+    return;
+  }
+
+  if (job.stage === 'pickup') {
+    const f = evaluateToolPickupFrame(job.fromJoints, job.plan.podId, 'pick', job.stageT, 2.0);
+    state.armJoints = f.joints;
+    robot.setArmLatchEngaged(f.latchActive);
+    if (f.engaged && !job.swappedTool) {
+      job.swappedTool = true;
+      state.tool = prof.toolKind;
+      robot.setTool(prof.toolKind);
+      robot.setPodTools({
+        'POD-1': prof.toolKind !== 'blue',
+        'POD-2': prof.toolKind !== 'red',
+        'POD-3': prof.toolKind !== 'urinal',
+        'POD-4': prof.toolKind !== 'squeegee',
+      });
+    }
+    missionStatus.phase = `Tool pickup (~2s): ${prof.toolName}`;
+    if (f.done) {
+      robot.setArmLatchEngaged(false);
+      job.stage = 'move_to_fixture';
+      job.stageT = 0;
+      job.fromJoints = [...state.armJoints];
+    }
+    return;
+  }
+
+  if (job.stage === 'move_to_fixture') {
+    const u = Math.min(1, job.stageT / 0.75);
+    const su = u * u * u * (u * (u * 6 - 15) + 10);
+    const firstW = job.plan.pts[0];
+    const c = Math.cos(job.plan.pose.yaw);
+    const s = Math.sin(job.plan.pose.yaw);
+    const dx = firstW.x - job.plan.pose.x;
+    const dz = firstW.z - job.plan.pose.z;
+    const lx = (dx * c - dz * s) * 1000;
+    const ly = -(dx * s + dz * c) * 1000;
+    const lz = firstW.y * 1000;
+    const targetJ = solveArmIK(lx, ly, lz, job.plan.pitch, 0, job.plan.pose).joints;
+    state.armJoints = job.fromJoints.map((v, i) => v + (targetJ[i] - v) * su);
+    state.shutterOpen = state.occupancyState === 'EMPTY';
+    missionStatus.phase = `Aligning to ${prof.label}...`;
+    if (u >= 1) {
+      const check = validateChemicalDispense(state, job.chemId);
+      if (!check.ok) {
+        state.lastCompletedDose = { ok: false, fixtureId: job.fixtureId, message: check.reason };
+        state.statusLog = check.reason;
+        state.activeFixtureJob = null;
+        syncAllUI();
+        return;
+      }
+      job.stage = 'dispensing';
+      job.stageT = 0;
+      job.fromJoints = [...state.armJoints];
+    }
+    return;
+  }
+
+  if (job.stage === 'dispensing') {
+    const check = validateChemicalDispense(state, job.chemId);
+    if (!check.ok) {
+      Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = false; });
+      state.missionArmSpray = null;
+      state.lastCompletedDose = { ok: false, fixtureId: job.fixtureId, message: check.reason };
+      state.statusLog = check.reason;
+      state.activeFixtureJob = null;
+      syncAllUI();
+      return;
+    }
+
+    // Activate ONLY the selected chemical pump (never all pumps!)
+    Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = k === job.chemId; });
+    state.missionArmSpray = job.chemId;
+    state.shutterOpen = state.occupancyState === 'EMPTY';
+    state.pressDepth = job.plan.depth;
+
+    // Scrub motion back & forth over fixture points
+    const pts = job.plan.pts;
+    const cyc = (job.stageT * 0.75) % 2;
+    const frac = cyc <= 1 ? cyc : 2 - cyc;
+    const pIdx = frac * (pts.length - 1);
+    const i0 = Math.min(pts.length - 2, Math.floor(pIdx));
+    const wp = pts[i0].clone().lerp(pts[i0 + 1], pIdx - i0);
+    const c = Math.cos(job.plan.pose.yaw);
+    const s = Math.sin(job.plan.pose.yaw);
+    const dx = wp.x - job.plan.pose.x;
+    const dz = wp.z - job.plan.pose.z;
+    state.armJoints = solveArmIK((dx * c - dz * s) * 1000, -(dx * s + dz * c) * 1000, wp.y * 1000, job.plan.pitch, 0, job.plan.pose).joints;
+
+    // Dispense calibrated flow step & stop exactly at target volume
+    const stepL = Math.min(job.targetL - job.dispensedL, job.flowLps * simDt);
+    job.dispensedL += stepL;
+    state.tankLevels[job.chemId] = Math.max(0, state.tankLevels[job.chemId] - stepL / TANK_SPECS[job.chemId].capL);
+    washroom.cleanFixture(job.fixtureId, simDt * 0.35);
+    missionStatus.phase = `Dispensing ${TANK_SPECS[job.chemId].short}: ${(job.dispensedL * 1000).toFixed(1)}/${(job.targetL * 1000).toFixed(0)} mL`;
+
+    if (job.dispensedL >= job.targetL - 1e-5 || state.tankLevels[job.chemId] <= 0.002) {
+      // Auto-stop pump & valve when target dose reached
+      state.pumpsActive[job.chemId] = false;
+      state.missionArmSpray = null;
+      state.pressDepth = 0;
+      const doneMsg = `Complete: Dispensed ${(job.dispensedL * 1000).toFixed(1)} mL of ${TANK_SPECS[job.chemId].short} in ${job.stageT.toFixed(2)} s -> Pump STOPPED & Valve CLOSED.`;
+      state.lastCompletedDose = { ok: true, fixtureId: job.fixtureId, chemId: job.chemId, dispensedL: job.dispensedL, targetL: job.targetL, durationSec: job.stageT, message: doneMsg };
+      state.statusLog = doneMsg;
+      job.stage = 'retract';
+      job.stageT = 0;
+      job.fromJoints = [...state.armJoints];
+      syncAllUI();
+    }
+    return;
+  }
+
+  if (job.stage === 'retract') {
+    const u = Math.min(1, job.stageT / 0.65);
+    const su = u * u * (3 - 2 * u);
+    state.armJoints = job.fromJoints.map((v, i) => v + (MISSION_READY[i] - v) * su);
+    if (u >= 1) {
+      state.armJoints = [...MISSION_READY];
+      state.targetArmJoints = [...MISSION_READY];
+      state.shutterOpen = false;
+      state.activeFixtureJob = null;
+      syncAllUI();
+    }
+  }
+}
+
+function stepManualKeyboardDrive(dt) {
+  state.keyDriving = false;
+  if (state.eStopActive || keysDown.size === 0 || dt <= 0) return;
+  let fwd = 0; let lat = 0; let rot = 0;
+  if (keysDown.has('w')) fwd += 1;
+  if (keysDown.has('s')) fwd -= 1;
+  if (keysDown.has('a')) lat += 1; // +Y eng = left
+  if (keysDown.has('d')) lat -= 1;
+  if (keysDown.has('q')) rot += 1;
+  if (keysDown.has('e')) rot -= 1;
+  if (!fwd && !lat && !rot) return;
+  state.keyDriving = true;
+  const v = 0.3;
+  const mag = Math.hypot(fwd, lat) || 1;
+  const ex = (fwd / mag) * v;
+  const ey = (lat / mag) * v;
+  const yaw = state.robotYawRad + rot * 0.9 * dt;
+  const c = Math.cos(yaw);
+  const sn = Math.sin(yaw);
+  // eng (x fwd, y left) -> world: x' = ex*c + (-ey)*s ; z' = -ex*s + (-ey)*c
+  let nx = state.robotWorldX + (ex * c - ey * sn) * dt;
+  let nz = state.robotWorldZ + (-ex * sn - ey * c) * dt;
+  if (state.showWashroom) {
+    nx = Math.max(ROOM.x0 + 0.35, Math.min(ROOM.x1 - 0.4, nx));
+    nz = Math.max(ROOM.z0 + 0.25, Math.min(ROOM.z1 - 0.25, nz));
+  }
+  setRobotPose(nx, nz, yaw);
+  const speed = Math.hypot(ex, ey);
+  let steer = speed > 0 ? (Math.atan2(ey, ex) * 180) / Math.PI : 0;
+  let sp = speed;
+  if (steer > 90) { steer -= 180; sp = -sp; }
+  if (steer < -90) { steer += 180; sp = -sp; }
+  state.swerveAngleDeg = Math.round(steer);
+  robot.setSwerveAngle(state.swerveAngleDeg);
+  robot.spinDriveWheels((sp * dt) / 0.052);
+  robot.updatePassiveCastors(state.swerveAngleDeg, sp, rot * 0.9, dt);
+  overlays.recordRobotMotion(robot.root.position, state.robotYawRad, state.brushesSpinning && !state.scrubberLifted);
+}
+
 function initUI() {
+  // Keyboard manual drive (W/S fwd-back, A/D crab, Q/E rotate) — ignored while typing in inputs
+  window.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (['w', 'a', 's', 'd', 'q', 'e'].includes(k)) {
+      if (state.simPlaying) { state.simPlaying = false; state.statusLog = 'Mission paused for manual keyboard drive.'; syncAllUI(); }
+      keysDown.add(k);
+    }
+    if (k === ' ' && !state.eStopActive) { e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => keysDown.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => keysDown.clear());
+
+  document.getElementById('sl-timeline').max = MISSION_DURATION.toFixed(1);
+  document.getElementById('btn-washroom').onclick = () => {
+    state.showWashroom = !state.showWashroom;
+    washroom.setVisible(state.showWashroom);
+    syncAllUI();
+  };
+  document.getElementById('btn-reset-dirt').onclick = () => { washroom.reset(); overlays.clearFloorPaths(); };
+  document.getElementById('btn-led').onclick = () => { state.ledManual = !state.ledManual; syncAllUI(); };
+  document.getElementById('btn-mission-start').onclick = () => {
+    if (state.eStopActive) return;
+    state.timelineSec = 0;
+    washroom.reset();
+    overlays.clearFloorPaths();
+    state.tankLevels = allTanks(1);
+    state.simPlaying = true;
+    state.followRobotCamera = true;
+    state.lastMissionSeg = -1;
+    if (!state.showWashroom) { state.showWashroom = true; washroom.setVisible(true); }
+    state.targetExplodeFactor = 0;
+    state.explodeFactor = 0;
+    document.getElementById('sl-explode').value = 0;
+    document.getElementById('explode-bar').style.display = 'none';
+    document.getElementById('btn-explode').classList.remove('active');
+    robot.applyExplodeAndLift(0, overlays.leaderLines);
+    if (state.isolatedId || state.isolatedSubsystem) restoreFullAssembly();
+    applyMissionFrame(getMissionFrame(0), 0);
+    // Declutter for the walkthrough (buttons can re-enable these)
+    state.showDimensions = false;
+    state.showCG = false;
+    state.showFK = false;
+    overlays.clearFKTrail();
+    document.getElementById('btn-dims').classList.remove('active');
+    document.getElementById('btn-cg-overlay').classList.remove('active');
+    document.getElementById('btn-toggle-fk').classList.remove('active');
+    setCameraView('mission');
+    syncAllUI();
+  };
+
   document.querySelectorAll('.rtab-btn').forEach((btn) => {
     btn.onclick = () => switchRightTab(btn.dataset.tab);
   });
@@ -1186,13 +1968,22 @@ function initUI() {
   document.getElementById('btn-ortho').onclick = toggleProjectionMode;
   document.getElementById('btn-cam-reset').onclick = () => setCameraView('iso');
 
-  document.getElementById('btn-fullscreen').onclick = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
+  // Real fullscreen when the browser allows it; otherwise (e.g. inside an embedded
+  // viewer that blocks it) fall back to a full-window "focus mode".
+  const enterFocus = (on) => { document.body.classList.toggle('focus', on); handleResize(); };
+  document.getElementById('btn-fullscreen').onclick = async () => {
+    if (document.fullscreenElement) { document.exitFullscreen?.().catch(() => {}); return; }
+    if (document.body.classList.contains('focus')) { enterFocus(false); return; }
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    let ok = false;
+    if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+      try { await req.call(el); ok = true; } catch (e) { ok = false; }
     }
+    if (!ok) enterFocus(true);
   };
+  document.getElementById('btn-exit-focus').onclick = () => enterFocus(false);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('focus')) enterFocus(false); });
   document.addEventListener('fullscreenchange', () => {
     document.getElementById('btn-fullscreen').classList.toggle('active', Boolean(document.fullscreenElement));
   });
@@ -1212,6 +2003,34 @@ function initUI() {
 
   document.getElementById('btn-restore-iso').onclick = restoreFullAssembly;
   document.getElementById('btn-restore-tree').onclick = restoreFullAssembly;
+
+  // Simplified header controls
+  const slShell = document.getElementById('sl-shell');
+  slShell.oninput = () => {
+    state.shellOpacity = Number(slShell.value) / 100;
+    state.transparencyMode = false;
+    document.getElementById('val-shell').textContent = `${slShell.value}%`;
+    applyAllVisualStates();
+    document.getElementById('btn-trans').classList.remove('active');
+  };
+  document.getElementById('btn-tools').onclick = () => {
+    document.body.classList.toggle('tools-open');
+    document.getElementById('btn-tools').classList.toggle('active', document.body.classList.contains('tools-open'));
+    document.getElementById('btn-tools').textContent = document.body.classList.contains('tools-open') ? 'Fewer tools ▴' : 'More tools ▾';
+    handleResize();
+  };
+  document.getElementById('tab-left').onclick = () => { document.body.classList.toggle('left-open'); handleResize(); };
+  document.getElementById('tab-right').onclick = () => { document.body.classList.toggle('right-open'); handleResize(); };
+  document.getElementById('btn-hud-more').onclick = () => {
+    const h = document.getElementById('hud-telemetry');
+    h.classList.toggle('expanded');
+    document.getElementById('btn-hud-more').textContent = h.classList.contains('expanded') ? 'less ▴' : 'details ▾';
+  };
+  document.getElementById('btn-run-main').onclick = () => {
+    if (state.simPlaying) { state.simPlaying = false; syncAllUI(); return; }
+    if (state.timelineSec > 0.1 && state.timelineSec < MISSION_DURATION - 0.5) { state.simPlaying = true; syncAllUI(); return; }
+    document.getElementById('btn-mission-start').onclick();
+  };
 
   document.getElementById('btn-trans').onclick = () => {
     state.transparencyMode = !state.transparencyMode;
@@ -1318,8 +2137,60 @@ function initUI() {
   document.getElementById('chk-fov-base').onchange = (e) => { state.showBaseCamFrustum = e.target.checked; syncAllUI(); };
   document.getElementById('chk-fov-arm').onchange = (e) => { state.showArmCamFrustum = e.target.checked; syncAllUI(); };
   document.getElementById('chk-depth-grid').onchange = (e) => { state.showDepthGrid = e.target.checked; syncAllUI(); };
+  document.getElementById('chk-arm-sleeve').onchange = (e) => { state.armSleeveVisible = e.target.checked; syncAllUI(); };
+
+  document.querySelectorAll('[data-pick-pod]').forEach((btn) => {
+    btn.onclick = () => startToolPickupJob(btn.dataset.pickPod, btn.dataset.toolKind, 'pick');
+  });
+  document.getElementById('btn-arm-return-tool').onclick = () => {
+    const podId = state.tool === 'red' ? 'POD-2' : (state.tool === 'urinal' ? 'POD-3' : 'POD-1');
+    startToolPickupJob(podId, state.tool || 'red', 'drop');
+  };
+  document.getElementById('btn-reset-reposition').onclick = () => {
+    resetComponentReposition(null);
+    if (state.selectedId) renderInspector(state.selectedId);
+  };
+
+  // Fixture Task & Calibrated Dosing Card
+  document.querySelectorAll('[data-fixture]').forEach((btn) => {
+    btn.onclick = () => selectFixtureAndRun(btn.dataset.fixture, false);
+  });
+  document.getElementById('sel-task-chem').onchange = (e) => {
+    if (!state.selectedFixtureId) return;
+    state.dosingConfig[state.selectedFixtureId].chemId = e.target.value;
+    state.lastCompletedDose = null;
+    syncFixtureTaskUI();
+  };
+  document.getElementById('sl-task-dose').oninput = (e) => {
+    if (!state.selectedFixtureId) return;
+    state.dosingConfig[state.selectedFixtureId].targetL = Number(e.target.value) / 1000;
+    syncFixtureTaskUI();
+  };
+  document.getElementById('btn-task-run').onclick = () => {
+    if (!state.selectedFixtureId) selectFixtureAndRun('urinal', true);
+    else startFixtureCleaningJob(state.selectedFixtureId);
+  };
+  document.getElementById('btn-task-return').onclick = () => {
+    const podId = state.tool === 'red' ? 'POD-2' : (state.tool === 'urinal' ? 'POD-3' : 'POD-1');
+    startToolPickupJob(podId, state.tool || 'red', 'drop');
+  };
 
   // Clean & Drive tab
+  document.getElementById('btn-dry-vac').onclick = () => {
+    if (state.eStopActive) return;
+    state.dryVacuumActive = !state.dryVacuumActive;
+    state.mode = state.dryVacuumActive ? 'DRY_VACUUM' : 'IDLE';
+    state.statusLog = state.dryVacuumActive
+      ? 'Dry Vacuum ACTIVE: retractable nozzle extending smoothly, pulling dust into box.'
+      : 'Dry Vacuum STOPPED: nozzle retracting smoothly into bumper.';
+    syncAllUI();
+  };
+  document.getElementById('btn-squeegee-down').onclick = () => {
+    if (state.eStopActive) return;
+    state.squeegeeDown = !(state.squeegeeDown ?? !state.scrubberLifted);
+    robot.setSqueegeeDown(state.squeegeeDown);
+    syncAllUI();
+  };
   document.getElementById('btn-brush-spin').onclick = () => {
     if (state.eStopActive) return;
     state.brushesSpinning = !state.brushesSpinning;
@@ -1328,6 +2199,8 @@ function initUI() {
   document.getElementById('btn-scrub-lift').onclick = () => {
     if (state.eStopActive) return;
     state.scrubberLifted = !state.scrubberLifted;
+    state.squeegeeDown = !state.scrubberLifted;
+    robot.setSqueegeeDown(state.squeegeeDown);
     syncAllUI();
   };
   document.querySelectorAll('.chk-brush').forEach((chk) => {
@@ -1371,14 +2244,14 @@ function initUI() {
   // Fluids tab
   buildTankCardsUI();
   document.getElementById('btn-tanks-full').onclick = () => {
-    state.tankLevels = { 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1, 'TNK-T4': 1 };
+    state.tankLevels = allTanks(1);
     state.activeCGCaseId = 'CASE-01';
     document.getElementById('sel-cg-case').value = 'CASE-01';
     syncAllUI();
     updateWeightAndCGUI();
   };
   document.getElementById('btn-tanks-empty').onclick = () => {
-    state.tankLevels = { 'TNK-T1': 0, 'TNK-T2': 0, 'TNK-T3': 0, 'TNK-T4': 0 };
+    state.tankLevels = allTanks(0);
     state.activeCGCaseId = 'CASE-02';
     document.getElementById('sel-cg-case').value = 'CASE-02';
     enforceSafetyInterlocks(state);
@@ -1402,10 +2275,10 @@ function initUI() {
     state.activeCGCaseId = selCG.value;
     const cgCase = DB.cgCases.find((c) => c.id === selCG.value);
     if (cgCase) {
-      if (cgCase.tankState === 'FULL') state.tankLevels = { 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1, 'TNK-T4': 1 };
-      else if (cgCase.tankState === 'EMPTY') state.tankLevels = { 'TNK-T1': 0, 'TNK-T2': 0, 'TNK-T3': 0, 'TNK-T4': 0 };
-      else if (cgCase.tankState === 'T1_ONLY') state.tankLevels = { 'TNK-T1': 1, 'TNK-T2': 0, 'TNK-T3': 0, 'TNK-T4': 0 };
-      else if (cgCase.tankState === 'T2_ONLY') state.tankLevels = { 'TNK-T1': 0, 'TNK-T2': 1, 'TNK-T3': 0, 'TNK-T4': 0 };
+      if (cgCase.tankState === 'FULL') state.tankLevels = allTanks(1);
+      else if (cgCase.tankState === 'EMPTY') state.tankLevels = allTanks(0);
+      else if (cgCase.tankState === 'T1_ONLY') state.tankLevels = { ...allTanks(0), 'TNK-T1': 1, 'TNK-CW': 1 };
+      else if (cgCase.tankState === 'T2_ONLY') state.tankLevels = { ...allTanks(0), 'TNK-T2': 1 };
       if (cgCase.armPoseId && EXTENDED_ARM_POSES[cgCase.armPoseId]) {
         state.armJoints = [...EXTENDED_ARM_POSES[cgCase.armPoseId].joints_deg];
         state.targetArmJoints = [...state.armJoints];
@@ -1466,7 +2339,8 @@ function initUI() {
   document.getElementById('btn-sim-play').onclick = () => {
     if (state.eStopActive) return;
     state.simPlaying = true;
-    state.robotTravelEnabled = true;
+    state.followRobotCamera = true;
+    state.lastMissionSeg = -1;
     syncAllUI();
   };
   document.getElementById('btn-sim-pause').onclick = () => {
@@ -1479,18 +2353,92 @@ function initUI() {
   };
   document.getElementById('sl-timeline').oninput = (e) => {
     if (state.eStopActive) return;
+    const prevT = state.timelineSec;
     state.timelineSec = Number(e.target.value);
-    stepTimelinePhase(state, state.timelineSec);
-    enforceSafetyInterlocks(state);
+    if (state.timelineSec < prevT - 0.05) {
+      washroom.reset();
+      overlays.clearFloorPaths();
+      state.tankLevels = allTanks(1);
+    }
+    applyMissionFrame(getMissionFrame(state.timelineSec), 0);
     syncAllUI();
   };
+
+  // Always-Visible Quick Operations Ribbon (Fixtures, Brush Change, Chemical Spray / Jet Force, Vacuum/Floor)
+  document.querySelectorAll('[data-q-fix]').forEach((btn) => {
+    btn.onclick = () => selectFixtureAndRun(btn.dataset.qFix, true);
+  });
+  const TOOL_TO_POD = { red: 'POD-2', urinal: 'POD-3', blue: 'POD-1', squeegee: 'POD-4' };
+  document.querySelectorAll('[data-q-brush]').forEach((btn) => {
+    btn.onclick = () => {
+      if (state.eStopActive) return;
+      const k = btn.dataset.qBrush;
+      if (k === 'stowed') {
+        state.activeFixtureJob = null;
+        state.activeToolPickup = null;
+        applyArmPreset('home');
+      } else {
+        startToolPickupJob(TOOL_TO_POD[k] || 'POD-2', k, 'pick');
+      }
+    };
+  });
+  document.getElementById('q-brush-swap').onclick = () => {
+    if (state.eStopActive) return;
+    const order = ['red', 'urinal', 'blue', 'squeegee'];
+    const next = order[(order.indexOf(state.tool) + 1) % order.length];
+    startToolPickupJob(TOOL_TO_POD[next], next, 'pick');
+  };
+  document.querySelectorAll('[data-q-chem]').forEach((btn) => {
+    btn.onclick = () => {
+      if (state.eStopActive) return;
+      const cid = btn.dataset.qChem;
+      if (cid === 'OFF') {
+        Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = false; });
+        state.missionArmSpray = null;
+        state.statusLog = 'All chemical sprays turned OFF.';
+        syncAllUI();
+        return;
+      }
+      // Clear non-target pumps before single-line validation; check tank & hose status
+      const prevPumps = { ...state.pumpsActive };
+      Object.keys(state.pumpsActive).forEach((k) => { state.pumpsActive[k] = false; });
+      const check = validateChemicalDispense(state, cid);
+      if (!check.ok) {
+        Object.assign(state.pumpsActive, prevPumps);
+        state.statusLog = check.reason;
+        syncAllUI();
+        return;
+      }
+      state.pumpsActive[cid] = true;
+      state.shutterOpen = state.occupancyState === 'EMPTY';
+      // Unfold arm smoothly from stowed lid if not already deployed so nozzle sprays visibly forward
+      const atHome = state.armJoints.every((v, i) => Math.abs(v - MISSION_HOME[i]) < 8);
+      if (atHome && !state.activeFixtureJob && !state.activeToolPickup) {
+        state.targetArmJoints = [...EXTENDED_ARM_POSES.fixture_clean.joints_deg];
+        state.armSmoothing = true;
+      }
+      state.statusLog = `Spraying ${TANK_SPECS[cid].short} (${TANK_SPECS[cid].sprayForce})`;
+      syncAllUI();
+    };
+  });
+  document.getElementById('q-btn-vac').onclick = () => document.getElementById('btn-dry-vac').click();
+  document.getElementById('q-btn-scrub').onclick = () => document.getElementById('btn-brush-spin').click();
+  document.getElementById('q-btn-sqg').onclick = () => document.getElementById('btn-squeegee-down').click();
 
   renderTree();
   renderInspector(null);
   renderBOMTable();
   updateWeightAndCGUI();
+  // Start parked at the dock with desktop controls & fixture options open and ready
+  if (window.innerWidth >= 1180) {
+    document.body.classList.add('right-open');
+    switchRightTab('clean');
+  }
+  setRobotPose(ROOM.dock.x + 0.12, ROOM.dock.z, 0);
+  robot.setTool(null);
+  robot.setPodTools({ 'POD-1': true, 'POD-2': true, 'POD-3': true, 'POD-4': true });
   syncAllUI();
-  setCameraView('iso', true);
+  setCameraView('mission', true);
 }
 
 // -----------------------------------------------------------------------------
@@ -1532,11 +2480,27 @@ function animate() {
   }
   robot.applyExplodeAndLift(state.explodeFactor, overlays.leaderLines);
 
-  // 3. Mission Timeline Playback
+  // 3. Mission Timeline Playback OR Interactive Tool/Fixture Jobs
+  let missionDriving = false;
   if (state.simPlaying && !state.eStopActive) {
-    state.timelineSec = (state.timelineSec + simDt) % state.timelineDuration;
-    stepTimelinePhase(state, state.timelineSec);
-    enforceSafetyInterlocks(state);
+    const probe = getMissionFrame(state.timelineSec);
+    state.missionHold = probe.needsEmpty && state.occupancyState !== 'EMPTY';
+    if (!state.missionHold) {
+      state.timelineSec += simDt;
+      if (state.timelineSec >= state.timelineDuration) {
+        state.timelineSec = 0;
+        washroom.reset();
+        overlays.clearFloorPaths();
+        state.tankLevels = allTanks(1);
+      }
+    }
+    applyMissionFrame(getMissionFrame(state.timelineSec), state.missionHold ? 0 : simDt);
+    missionDriving = true;
+  } else if (state.activeToolPickup || state.activeFixtureJob) {
+    stepInteractiveJobs(simDt, rawDt);
+    missionDriving = Boolean(state.activeFixtureJob && state.activeFixtureJob.stage === 'approach');
+  } else {
+    stepManualKeyboardDrive(simDt);
   }
 
   // 4. Smooth Arm Joint Interpolation
@@ -1554,21 +2518,32 @@ function animate() {
     syncArmUI();
   }
   robot.setArmJoints(state.armJoints, state.shutterOpen);
+  // Manual/preset use: roller door opens whenever the arm is away from its stowed pose
+  if (!missionDriving && !state.eStopActive && state.timelineSec <= 0.001) {
+    const away = state.armJoints.some((v, i) => Math.abs(v - MISSION_HOME[i]) > 3) || state.targetArmJoints.some((v, i) => Math.abs(v - MISSION_HOME[i]) > 3);
+    const goal = away ? 1 : 0;
+    state.doorOpen += Math.sign(goal - state.doorOpen) * Math.min(Math.abs(goal - state.doorOpen), rawDt * 1.2);
+    robot.setDoorOpen(state.doorOpen);
+  }
 
   // 5. Orin Nano Cooling Fan
   if (robot.elecRefs.orinFan && !state.eStopActive) {
     robot.elecRefs.orinFan.rotation.y += rawDt * 18;
   }
 
-  // 6. Scrubber Brushes & PVA Roller
+  // 6. Scrubber Brushes & Dry Vacuum Nozzle + Dust Suction
   if (state.brushesSpinning && !state.eStopActive) {
     robot.scrubAnim.brushes.forEach((b, idx) => {
       if (state.brushesEnabled[idx]) {
         b.rotation.y += (b.userData.spinDir || 1) * simDt * 9.0;
       }
     });
-    if (robot.scrubAnim.roller) robot.scrubAnim.roller.rotation.z += simDt * 5.0;
   }
+  const activeCG = robot.computeEstimatedDynamicCG(DB, state.tankLevels);
+  robot.applyActiveBalanceTrim?.(activeCG.cg_mm, !missionDriving && state.explodeFactor < 0.05 && !state.activeFixtureJob);
+  const vacExt = robot.scrubAnim.updateDryVacuum
+    ? robot.scrubAnim.updateDryVacuum(state.dryVacuumActive && !state.eStopActive, simDt, clock.elapsedTime)
+    : 0;
 
   // 7. Swerve Crab Sweep & Robot Floor Motion
   if (state.crabDemo && !state.eStopActive) {
@@ -1578,7 +2553,7 @@ function animate() {
   }
 
   const activeSpeed = state.eStopActive ? 0 : state.driveSpeedMps;
-  if (Math.abs(activeSpeed) > 0.002) {
+  if (!missionDriving && !state.keyDriving && Math.abs(activeSpeed) > 0.002) {
     // Wheel spin rate (radius 52 mm)
     robot.spinDriveWheels((activeSpeed * simDt) / 0.052);
     robot.updatePassiveCastors(state.swerveAngleDeg, activeSpeed, 0, simDt);
@@ -1589,8 +2564,11 @@ function animate() {
       let nextX = state.robotWorldX + Math.cos(moveHeading) * activeSpeed * simDt;
       let nextZ = state.robotWorldZ - Math.sin(moveHeading) * activeSpeed * simDt;
 
-      // Keep robot gently looping inside the 6m x 6m lab floor boundary
-      if (Math.hypot(nextX, nextZ) > 2.6) {
+      // Keep robot gently looping inside the lab floor / demo room boundary
+      const outside = state.showWashroom
+        ? (nextX < ROOM.x0 + 0.4 || nextX > ROOM.sink.counterX0 - 0.4 || nextZ < ROOM.z0 + 0.4 || nextZ > ROOM.z1 - 0.4)
+        : Math.hypot(nextX, nextZ) > 2.6;
+      if (outside) {
         state.robotYawRad += simDt * 1.1;
         nextX = state.robotWorldX + Math.cos(state.robotYawRad) * activeSpeed * simDt;
         nextZ = state.robotWorldZ - Math.sin(state.robotYawRad) * activeSpeed * simDt;
@@ -1618,22 +2596,86 @@ function animate() {
   }
   overlays.updateVelocityArrows(true, state.swerveAngleDeg, activeSpeed);
 
-  // 8. Chemical Dispensing Depletion & Segregated Flow Pulses
+  // 8. Chemical Dispensing Depletion, Live DSP-TANKS Update & Flow Pulses
   let anyPumping = false;
   if (!state.eStopActive) {
     Object.entries(state.pumpsActive).forEach(([tid, active]) => {
       if (active) {
         anyPumping = true;
-        const spec = TANK_SPECS[tid];
-        state.tankLevels[tid] = Math.max(0, state.tankLevels[tid] - (spec.rateLps * simDt) / spec.capL);
+        // Skip extra depletion if interactive job already metered stepL this frame
+        if (!(state.activeFixtureJob && state.activeFixtureJob.stage === 'dispensing' && state.activeFixtureJob.chemId === tid)) {
+          const spec = TANK_SPECS[tid];
+          state.tankLevels[tid] = Math.max(0, state.tankLevels[tid] - (spec.rateLps * simDt) / spec.capL);
+        }
       }
     });
     if (anyPumping) {
       enforceSafetyInterlocks(state);
-      robot.setTankFillLevels(state.tankLevels);
     }
   }
+  const liveActiveChem = state.eStopActive ? null : (Object.keys(state.pumpsActive).find((k) => state.pumpsActive[k]) || null);
+  robot.setTankFillLevels(state.tankLevels, liveActiveChem);
   overlays.updateFluidPulses(state.eStopActive ? {} : state.pumpsActive, clock.elapsedTime);
+
+  // 8b. Tool press visual (bristles compress by the press depth) + CAM-02 LEDs
+  const br = robot.armPivots.toolBristles;
+  if (br) {
+    const pd = Math.max(0, Math.min(8, state.pressDepth || 0));
+    const L = 0.022 - pd * 0.001;
+    br.scale.y = L / 0.022;
+    br.position.x = 0.039 + L / 2;
+  }
+  const ledOn = state.shutterOpen && (state.mode === 'ARM_CLEANING' || state.mode === 'CAMERA_INSPECTION' || state.ledManual) && !state.eStopActive;
+  (robot.armPivots.ledMats || []).forEach((m) => { m.emissiveIntensity = ledOn ? 2.2 : 0; });
+  if (robot.armPivots.ledSpot) robot.armPivots.ledSpot.intensity = ledOn ? 1.6 : 0;
+
+  // 8c. Demo washroom: floor dirt / wet film / squeegee / drain + varied-force spray particles
+  {
+    const nozW = new THREE.Vector3();
+    const nozDir = new THREE.Vector3(1, 0, 0);
+    let armSpraying = false;
+    let armSprayColor = 0x38bdf8;
+    let armSpraySpeed = 1.25;
+    let armSpraySpread = 0.22;
+    let armSprayCount = 7;
+    const SPRAY_PROFILES = {
+      'TNK-CW': { speed: 2.1, spread: 0.10, count: 10 },
+      'TNK-T3': { speed: 1.65, spread: 0.14, count: 8 },
+      'TNK-T1': { speed: 1.30, spread: 0.34, count: 8 },
+      'TNK-T2': { speed: 1.05, spread: 0.42, count: 9 },
+      'TNK-T4': { speed: 0.72, spread: 0.50, count: 6 },
+    };
+    const activeArmChem = state.missionArmSpray || (!state.eStopActive ? Object.keys(state.pumpsActive).find((k) => state.pumpsActive[k]) : null);
+    if (activeArmChem && !state.eStopActive && robot.armPivots.nozzleTip) {
+      robot.armPivots.nozzleTip.getWorldPosition(nozW);
+      const q = new THREE.Quaternion();
+      robot.armPivots.nozzleTip.getWorldQuaternion(q);
+      nozDir.applyQuaternion(q);
+      armSpraying = true;
+      armSprayColor = parseInt(TANK_SPECS[activeArmChem].color.slice(1), 16);
+      const prof = SPRAY_PROFILES[activeArmChem] || SPRAY_PROFILES['TNK-T1'];
+      armSpraySpeed = prof.speed;
+      armSpraySpread = prof.spread;
+      armSprayCount = prof.count;
+    }
+    washroom.update(rawDt * (state.eStopActive ? 0 : 1), {
+      pose: { x: state.robotWorldX, z: state.robotWorldZ, yaw: state.robotYawRad },
+      scrubDown: !state.scrubberLifted && !state.eStopActive,
+      squeegeeDown: (state.squeegeeDown ?? !state.scrubberLifted) && !state.eStopActive,
+      rinse: Boolean(state.rinsePass),
+      brushesOn: state.brushesSpinning && !state.eStopActive,
+      sprayOn: Boolean(state.pumpsActive['TNK-CW'] || state.pumpsActive['TNK-T1']) && !state.eStopActive,
+      sprayColor: state.pumpsActive['TNK-T1'] ? 0x60a5fa : 0xbae6fd,
+      armNozzleWorld: armSpraying ? nozW : null,
+      armNozzleDir: nozDir,
+      armSprayColor,
+      armSpraySpeed,
+      armSpraySpread,
+      armSprayCount,
+      armSpraying,
+    });
+    washroom.updateWallCutaway(activeCamera.position);
+  }
 
   // 9. Forward Kinematics Triad & Trail
   const fkData = robot.getArmForwardKinematics();
@@ -1649,9 +2691,26 @@ function animate() {
     document.getElementById('tel-fk').textContent = fkStr;
     document.getElementById('arm-fk-xyz').textContent = fkStr;
     document.getElementById('tel-shutter').textContent = `${state.shutterOpen ? 'OPEN' : 'CLOSED'} (Occ: ${state.occupancyState})`;
+    const ws = washroom.getStats();
+    document.getElementById('hud-phase').textContent = state.eStopActive ? 'E-STOP' : (state.simPlaying || state.timelineSec > 0 || state.activeFixtureJob ? (missionStatus.phase || '—') : `Mode: ${OPERATION_MODES[state.mode].label}`);
+    document.getElementById('tel-tool').textContent = TOOL_LABELS[state.tool] || 'none (empty wrist)';
+    const est = robot.computeEstimatedDynamicCG(DB, state.tankLevels);
+    const stabEl = document.getElementById('tel-stab');
+    const mg = est.minMargin_mm;
+    stabEl.textContent = `${mg > 60 ? 'OK' : mg > 25 ? 'LOW' : 'TIP RISK'} · CG margin ${mg.toFixed(0)} mm (static est.)`;
+    stabEl.className = mg > 60 ? 'stab-ok' : mg > 25 ? 'stab-low' : 'stab-bad';
+    document.getElementById('tel-water').textContent = `${((state.tankLevels['TNK-CW'] ?? 1) * TANK_SPECS['TNK-CW'].capL).toFixed(1)} L of 15 L`;
+    document.getElementById('tel-vac').textContent = vacExt > 0.05 ? `ACTIVE (${Math.round(vacExt * 100)}% ext.)` : 'STOWED';
+    document.getElementById('tel-door').textContent = (state.squeegeeDown ?? !state.scrubberLifted) ? 'DOWN (wiping)' : 'UP';
+    document.getElementById('tel-press').textContent = state.pressDepth > 0.05
+      ? `${state.pressDepth.toFixed(1)} mm (sim) · ${missionStatus.target}${state.reachWarn ? ' · REACH LIMIT' : ''}`
+      : `— · ${missionStatus.target}`;
+    document.getElementById('tel-floor').textContent = `Dirt left ${ws.dirtLeftPct.toFixed(0)}% · Water in drain ${ws.drainPct.toFixed(0)}%`;
+    if (state.missionHold) document.getElementById('sim-status-msg').textContent = state.statusLog;
 
-    if (anyPumping || state.armSmoothing || state.simPlaying) {
+    if (anyPumping || state.armSmoothing || state.simPlaying || state.keyDriving || state.activeFixtureJob || state.activeToolPickup || vacExt > 0.01) {
       syncTankCardsUI();
+      syncFixtureTaskUI();
       updateWeightAndCGUI();
       document.getElementById('sl-timeline').value = state.timelineSec.toFixed(1);
       document.getElementById('val-timeline').textContent = `${state.timelineSec.toFixed(1)}s / ${state.timelineDuration.toFixed(1)}s`;
@@ -1668,4 +2727,22 @@ function animate() {
 
 initUI();
 handleResize();
+// Test/debug hook (read-only + QA test actions)
+window.__SIM__ = {
+  state,
+  robot,
+  washroom,
+  getMissionFrame,
+  MISSION_DURATION,
+  setCameraView,
+  selectFixtureAndRun,
+  startToolPickupJob,
+  setComponentRepositionMode,
+  resetComponentReposition,
+  selectComponent,
+  renderer,
+  scene,
+  get camera() { return activeCamera; },
+  controls,
+};
 animate();

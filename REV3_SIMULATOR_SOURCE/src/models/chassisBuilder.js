@@ -3,6 +3,9 @@ import {
   engToVec3,
   makeEngBox,
   makeEngCylZ,
+  makeEngExtrudeXY,
+  makeEngPerimeterRing,
+  makeRoundedPlanShape,
   makeSocketBolt,
   makeLabelTexture,
   registerComponent,
@@ -12,204 +15,203 @@ export function buildChassisSubsystems(mats) {
   const groups = {};
 
   // ---------------------------------------------------------------------------
-  // 1. STR-01: Main Structural Chassis & Belly Plate
+  // 1. STR-01: Compact Zero-Gap Chassis Frame (600 x 406 mm, Z=80..680 mm)
   // ---------------------------------------------------------------------------
   const str01 = new THREE.Group();
-  // Belly skid plates (avoiding scrubber cutout at X=35..230, Y=-170..+170)
-  str01.add(makeEngBox({ x: [-310, 35], y: [-195, 195], z: [75, 86] }, mats.chassisAlum));
-  str01.add(makeEngBox({ x: [228, 310], y: [-195, 195], z: [75, 86] }, mats.chassisAlum));
-  // Left & Right side frame rails bridging past scrubber
-  str01.add(makeEngBox({ x: [35, 228], y: [170, 205], z: [75, 138] }, mats.chassisAlum));
-  str01.add(makeEngBox({ x: [35, 228], y: [-205, -170], z: [75, 138] }, mats.chassisAlum));
-  // Side rail lightening/stiffening ribs
-  [75, 130, 185].forEach((rx) => {
-    [188, -188].forEach((ry) => {
-      str01.add(makeEngBox({ x: [rx - 4, rx + 4], y: [ry - 16, ry + 16], z: [86, 134] }, mats.darkSteel));
-    });
-  });
-  // Perimeter bumper subframe rails
-  str01.add(makeEngBox({ x: [295, 315], y: [-205, 205], z: [75, 125] }, mats.darkSteel));
-  str01.add(makeEngBox({ x: [-315, -295], y: [-205, 205], z: [75, 125] }, mats.darkSteel));
-  // Mid-deck tray floor at Z=228..236 (above wastewater drawer & battery)
-  str01.add(makeEngBox({ x: [-265, 165], y: [-200, 200], z: [226, 234] }, mats.chassisAlum));
-  // Corner structural uprights (4 corners rising to middle deck Z=495) + corner gussets & bolts
+  // Lower belly plates snugly framing circular Ø230 scrubber (X=22..252, Y=-118..118) & front vacuum shoe
+  str01.add(makeEngBox({ x: [-270, 22], y: [-166, 166], z: [80, 88] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [252, 282], y: [110, 166], z: [80, 88] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [252, 282], y: [-166, -110], z: [80, 88] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [22, 252], y: [120, 168], z: [80, 134] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [22, 252], y: [-168, -120], z: [80, 134] }, mats.chassisAlum));
+
+  // Mid structural decks enclosing VAC-BOX (Z=164..172) & Battery bay (Z=228..236) cleanly edge-to-edge
+  str01.add(makeEngBox({ x: [-265, 255], y: [-176, 176], z: [164, 172] }, mats.darkSteel));
+  str01.add(makeEngBox({ x: [-268, 255], y: [-184, 184], z: [228, 236] }, mats.chassisAlum));
+
+  // Internal tank-bay transverse bulkhead ribs (eliminates empty voids around molded tanks)
+  str01.add(makeEngBox({ x: [-30, -24], y: [-182, 182], z: [236, 492] }, mats.darkSteel));
+  str01.add(makeEngBox({ x: [-266, 224], y: [-182, 182], z: [494, 502] }, mats.chassisAlum));
+
+  // Four structural corner columns + upper chassis ring below Z=648 top lid
   const cornerCoords = [
-    [-290, 195],
-    [-290, -195],
-    [290, 195],
-    [290, -195],
+    [-246, 156, 648],
+    [-246, -156, 648],
+    [242, 156, 648],
+    [242, -156, 480], // stops cleanly beneath POD-2 rinse tank
   ];
-  cornerCoords.forEach(([cx, cy]) => {
-    str01.add(makeEngBox({ x: [cx - 12, cx + 12], y: [cy - 12, cy + 12], z: [86, 495] }, mats.darkSteel));
-    // Lower and upper machined mounting brackets + M6 socket bolts
-    str01.add(makeEngBox({ x: [cx - 15, cx + 15], y: [cy - 15, cy + 15], z: [86, 98] }, mats.stainlessSteel));
-    str01.add(makeEngBox({ x: [cx - 15, cx + 15], y: [cy - 15, cy + 15], z: [484, 495] }, mats.stainlessSteel));
-    str01.add(makeSocketBolt(cx, cy, 497, 3.5, 4, 'Z', mats.fastenerBolt));
+  cornerCoords.forEach(([cx, cy, topZ]) => {
+    str01.add(makeEngBox({ x: [cx - 10, cx + 10], y: [cy - 10, cy + 10], z: [172, topZ] }, mats.darkSteel));
+    str01.add(makeEngCylZ(cx, cy, 172, 182, 14, 14, mats.stainlessSteel, 14));
+    str01.add(makeEngCylZ(cx, cy, topZ - 10, topZ, 14, 14, mats.stainlessSteel, 14));
+    str01.add(makeSocketBolt(cx, cy, topZ + 2, 3.0, 3.5, 'Z', mats.fastenerBolt));
   });
-  // Cross-member stiffeners on mid-deck
-  [-200, -100, 0, 100].forEach((mx) => {
-    str01.add(makeEngBox({ x: [mx - 5, mx + 5], y: [-195, 195], z: [222, 227] }, mats.darkSteel));
-  });
-  registerComponent(str01, 'STR-01', { explodeVec_mm: [0, 0, -40] });
+  str01.add(makeEngBox({ x: [-252, 248], y: [146, 166], z: [642, 656] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [-252, 92], y: [-166, -146], z: [642, 656] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [-252, -236], y: [-146, 146], z: [642, 656] }, mats.chassisAlum));
+  str01.add(makeEngBox({ x: [232, 248], y: [-4, 146], z: [642, 656] }, mats.chassisAlum));
+
+  registerComponent(str01, 'STR-01', { explodeVec_mm: [0, 0, -55] });
   groups['STR-01'] = str01;
 
   // ---------------------------------------------------------------------------
-  // 2. STR-02: Arm Support Frame & Structural Mast (to Z=960 mm shoulder)
+  // 2. STR-02: Central Load-Bearing Bridge & Top Pedestal Support (to Z=736 lid)
   // ---------------------------------------------------------------------------
   const str02 = new THREE.Group();
-  // Twin vertical aluminum box columns behind stowed arm & clear of Board 2 attic
-  [-62, 62].forEach((cy) => {
-    str02.add(makeEngBox({ x: [-15, 30], y: [cy - 16, cy + 16], z: [234, 920] }, mats.mastAnodized));
-    // Column base flange with 4 bolts
-    str02.add(makeEngBox({ x: [-22, 37], y: [cy - 22, cy + 22], z: [234, 246] }, mats.stainlessSteel));
-    [[-18, cy - 17], [-18, cy + 17], [33, cy - 17], [33, cy + 17]].forEach(([bx, by]) => {
-      str02.add(makeSocketBolt(bx, by, 248, 3, 3.5, 'Z', mats.fastenerBolt));
-    });
+  [-58, 58].forEach((cy) => {
+    str02.add(makeEngBox({ x: [-24, 16], y: [cy - 14, cy + 14], z: [236, 656] }, mats.mastAnodized));
+    str02.add(makeEngBox({ x: [-28, 22], y: [cy - 18, cy + 18], z: [236, 248] }, mats.stainlessSteel));
   });
-  // Cross braces along mast with fastener heads
-  [380, 560, 740, 890].forEach((cz) => {
-    str02.add(makeEngBox({ x: [-12, 28], y: [-78, 78], z: [cz - 10, cz + 10] }, mats.darkSteel));
-    [-62, 62].forEach((by) => {
-      str02.add(makeSocketBolt(-13.5, by, cz, 3, 3, 'X', mats.fastenerBolt));
-      str02.add(makeSocketBolt(29.5, by, cz, 3, 3, 'X', mats.fastenerBolt));
-    });
+  [370, 515, 625].forEach((cz) => {
+    str02.add(makeEngBox({ x: [-20, 14], y: [-72, 72], z: [cz - 8, cz + 8] }, mats.darkSteel));
   });
-  // Cantilevered upper structural crown deck supporting 960 mm shoulder mount (X=85..200) & brow (X=215..295)
-  str02.add(makeEngBox({ x: [-20, 205], y: [-85, 85], z: [905, 932] }, mats.mastAnodized));
-  // Gusset plates & rib stiffeners under shoulder cantilever
-  [-60, 60].forEach((cy) => {
-    str02.add(makeEngBox({ x: [28, 135], y: [cy - 6, cy + 6], z: [855, 905] }, mats.darkSteel));
-    str02.add(makeSocketBolt(40, cy > 0 ? cy + 7.5 : cy - 7.5, 880, 3.2, 3.5, 'Y', mats.fastenerBolt));
-    str02.add(makeSocketBolt(115, cy > 0 ? cy + 7.5 : cy - 7.5, 895, 3.2, 3.5, 'Y', mats.fastenerBolt));
+  // Load-bearing roof deck bridge supporting top arm pedestal at X=62, Z=736 (clear of POD bay X>96, Y<-10)
+  str02.add(makeEngBox({ x: [-25, 118], y: [-12, 138], z: [648, 676] }, mats.mastAnodized));
+  str02.add(makeEngBox({ x: [-25, 92], y: [-138, -12], z: [648, 676] }, mats.mastAnodized));
+  str02.add(makeEngCylZ(62, 0, 676, 736, 48, 52, mats.darkSteel, 28));
+  [[15, -36], [15, 36], [75, -36], [75, 36]].forEach(([bx, by]) => {
+    str02.add(makeSocketBolt(bx, by, 678, 3.0, 3.5, 'Z', mats.fastenerBolt));
   });
-  // Upper perception brow arch supporting Base Orbbec 335Le at Z=1035..1095
-  [-74, 74].forEach((cy) => {
-    str02.add(makeEngBox({ x: [-18, 225], y: [cy - 8, cy + 8], z: [932, 1050] }, mats.mastAnodized));
-  });
-  str02.add(makeEngBox({ x: [195, 295], y: [-82, 82], z: [1028, 1042] }, mats.darkSteel));
-  registerComponent(str02, 'STR-02', { explodeVec_mm: [0, 0, 40] });
+  registerComponent(str02, 'STR-02', { explodeVec_mm: [0, 0, 55] });
   groups['STR-02'] = str02;
 
   // ---------------------------------------------------------------------------
-  // 3. STR-SPINE: 44 mm Central Sealed Spine & Sloped Battery Drip Shield
+  // 3. STR-SPINE: 40 mm Central Sealed Spine & Battery Drip Shield
   // ---------------------------------------------------------------------------
   const spine = new THREE.Group();
-  // 44 mm sealed vertical wall (Y=-22..+22) separating Left (T1/T3) & Right (T2/T4)
-  spine.add(makeEngBox({ x: [-215, 155], y: [-22, 22], z: [234, 495] }, mats.stainlessSteel));
-  // Top cap flange & welded/bolted seam stiffeners
-  spine.add(makeEngBox({ x: [-217, 157], y: [-24, 24], z: [488, 496] }, mats.darkSteel));
-  // Left & Right tank bay drip containment pans (kept separate by spine!)
-  spine.add(makeEngBox({ x: [-215, 155], y: [22, 195], z: [232, 238] }, mats.darkSteel));
-  spine.add(makeEngBox({ x: [-215, 155], y: [-195, -22], z: [232, 238] }, mats.darkSteel));
-  // Drip pan perimeter lip walls (2 mm containment lip)
-  spine.add(makeEngBox({ x: [-215, 155], y: [191, 195], z: [238, 246] }, mats.stainlessSteel));
-  spine.add(makeEngBox({ x: [-215, 155], y: [-195, -191], z: [238, 246] }, mats.stainlessSteel));
-  // Sloped/overhanging battery drip shield at Z=270 mm over rear battery bay
-  const shield = makeEngBox({ x: [-280, -98], y: [-175, 175], z: [267, 273] }, mats.stainlessSteel);
-  shield.rotation.z = -0.04;
+  spine.add(makeEngBox({ x: [-24, 214], y: [-20, 20], z: [236, 494] }, mats.stainlessSteel));
+  spine.add(makeEngBox({ x: [-26, 216], y: [-22, 22], z: [488, 495] }, mats.darkSteel));
+  spine.add(makeEngBox({ x: [-24, 214], y: [20, 182], z: [234, 240] }, mats.darkSteel));
+  spine.add(makeEngBox({ x: [-24, 214], y: [-182, -20], z: [234, 240] }, mats.darkSteel));
+  const shield = makeEngBox({ x: [-255, -75], y: [-160, 160], z: [242, 248] }, mats.stainlessSteel);
+  shield.rotation.z = -0.03;
   spine.add(shield);
-  // Safety warning stencil on spine
+
   const spineTex = makeLabelTexture(
-    ['44 mm SEALED SPINE', 'ACID (L) != HOCL (R)', 'STRICT FLUID BARRIER'],
+    ['40 mm SEALED SPINE', 'ACID (+Y) != HOCL (-Y)', 'STRICT FLUID BARRIER'],
     '#450a0a',
     '#fecaca',
     '#f97316'
   );
-  const spineLabelMat = new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.4 });
-  const spinePlate = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.09), spineLabelMat);
-  spinePlate.position.copy(engToVec3(-30, 0, 497));
+  const spinePlate = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.14, 0.07),
+    new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.4 })
+  );
+  spinePlate.position.copy(engToVec3(95, 0, 496));
   spinePlate.rotation.x = -Math.PI / 2;
   spine.add(spinePlate);
-
-  registerComponent(spine, 'STR-SPINE', { explodeVec_mm: [0, 0, 20] });
+  registerComponent(spine, 'STR-SPINE', { explodeVec_mm: [0, 0, 25] });
   groups['STR-SPINE'] = spine;
 
   // ---------------------------------------------------------------------------
-  // 4. STR-03: Outer Industrial Chassis Shell, Gull-Wing Windows & Bumper
+  // 4. STR-BASE: Rounded 600 x 406 mm Lower Skirt & Thick Black EPDM Rubber Perimeter Bumper
+  // ---------------------------------------------------------------------------
+  const strBase = new THREE.Group();
+  // Continuous thick molded black EPDM rubber bumper (600 x 406 mm exact outer bounds, r=86 mm, Z=22..68 mm)
+  strBase.add(makeEngPerimeterRing(-295, 266, -198, 198, 86, 18, 22, 68, mats.epdmRubber, 5));
+  const frontRubL = makeRoundedPlanShape(245, 296, 110, 199, 44);
+  strBase.add(makeEngExtrudeXY(frontRubL, 22, 68, mats.epdmRubber, 4, 4));
+  const frontRubR = makeRoundedPlanShape(245, 296, -199, -110, 44);
+  strBase.add(makeEngExtrudeXY(frontRubR, 22, 68, mats.epdmRubber, 4, 4));
+  strBase.add(makeEngBox({ x: [274, 298], y: [-112, 112], z: [60, 70] }, mats.epdmRubber));
+
+  // Smooth rounded pearl-white lower base skirt (Z=66..148 mm)
+  const skirtL = makeRoundedPlanShape(-294, 294, 110, 197, 82);
+  strBase.add(makeEngExtrudeXY(skirtL, 66, 148, mats.shellPanel, 6, 4));
+  const skirtR = makeRoundedPlanShape(-294, 294, -197, -110, 82);
+  strBase.add(makeEngExtrudeXY(skirtR, 66, 148, mats.shellPanel, 6, 4));
+  const skirtRear = makeRoundedPlanShape(-294, 232, -194, 194, 82);
+  strBase.add(makeEngExtrudeXY(skirtRear, 66, 148, mats.shellPanel, 6, 4));
+  strBase.add(makeEngBox({ x: [228, 296], y: [-112, 112], z: [72, 148] }, mats.shellPanel));
+
+  // Recessed shadow trough (Z=148..170 mm)
+  const troughPlan = makeRoundedPlanShape(-286, 286, -190, 190, 78);
+  strBase.add(makeEngExtrudeXY(troughPlan, 148, 170, mats.shellAccent, 3, 3));
+
+  registerComponent(strBase, 'STR-BASE', { isShell: true, explodeVec_mm: [0, 0, -145] });
+  groups['STR-BASE'] = strBase;
+
+  // ---------------------------------------------------------------------------
+  // 5. STR-03: Seamless Rounded Cleanibot-C5 Upper Shell, Glossy Black Visor, Blue LED,
+  //    Beveled Black Rounded Top Lid & Stainless Rear Holding Bar (Compact Z=170..736 mm)
   // ---------------------------------------------------------------------------
   const str03 = new THREE.Group();
-  // Perimeter industrial rubber bumper around base (Z=52..95, clearing front scrubber access)
-  str03.add(makeEngBox({ x: [-320, -304], y: [-215, 215], z: [52, 95] }, mats.epdmRubber));
-  str03.add(makeEngBox({ x: [304, 320], y: [-215, 215], z: [55, 95] }, mats.epdmRubber));
-  str03.add(makeEngBox({ x: [-310, 310], y: [204, 215], z: [55, 95] }, mats.epdmRubber));
-  str03.add(makeEngBox({ x: [-310, 310], y: [-215, -204], z: [55, 95] }, mats.epdmRubber));
-  // Aluminum bumper trim strip
-  str03.add(makeEngBox({ x: [316, 320], y: [-195, 195], z: [72, 78] }, mats.stainlessSteel));
-  str03.add(makeEngBox({ x: [-320, -316], y: [-195, 195], z: [72, 78] }, mats.stainlessSteel));
 
-  // Left (+Y) & Right (-Y) outer side panels with clear polycarbonate inspection windows
-  [210, -210].forEach((cy) => {
-    const outFace = cy > 0 ? cy + 3.2 : cy - 3.2;
-    // Lower sill & upper rail
-    str03.add(makeEngBox({ x: [-310, 310], y: [cy - 4, cy + 4], z: [95, 225] }, mats.shellPanel));
-    str03.add(makeEngBox({ x: [-310, 310], y: [cy - 4, cy + 4], z: [490, 560] }, mats.shellPanel));
-    // Rear & front vertical cheek pillars
-    str03.add(makeEngBox({ x: [-312, -230], y: [cy - 4, cy + 4], z: [225, 860] }, mats.shellPanel));
-    str03.add(makeEngBox({ x: [185, 312], y: [cy - 4, cy + 4], z: [225, 635] }, mats.shellPanel));
-    // Gull-wing door latch handles & stainless hinges (flush within 430 mm envelope)
-    str03.add(makeEngBox({ x: [-40, 20], y: [cy - 4.8, cy + 4.8], z: [232, 244] }, mats.darkSteel));
-    [-190, 140].forEach((hx) => {
-      str03.add(makeEngBox({ x: [hx - 8, hx + 8], y: [cy - 4.6, cy + 4.6], z: [484, 496] }, mats.stainlessSteel));
-    });
-    // Window gasket frames & panel fasteners
-    str03.add(makeEngBox({ x: [-230, 185], y: [cy - 3, cy + 3], z: [224, 230] }, mats.darkSteel));
-    str03.add(makeEngBox({ x: [-230, 185], y: [cy - 3, cy + 3], z: [485, 491] }, mats.darkSteel));
-    [-270, -150, 0, 150, 270].forEach((bx) => {
-      str03.add(makeSocketBolt(bx, outFace, 110, 2.5, 2.5, 'Y', mats.fastenerBolt));
-      str03.add(makeSocketBolt(bx, outFace, 545, 2.5, 2.5, 'Y', mats.fastenerBolt));
-    });
-    // Clear polycarbonate gull-wing tank inspection window (Z=225..490, X=-230..+185)
-    str03.add(makeEngBox({ x: [-228, 183], y: [cy - 2, cy + 2], z: [227, 488] }, mats.polycarbWindow));
-    // Upper-middle polycarbonate electronics inspection window (Z=560..860)
-    str03.add(makeEngBox({ x: [-228, 40], y: [cy - 2, cy + 2], z: [562, 858] }, mats.polycarbWindow));
-  });
+  // Seamless full-wrap rounded aprons below (Z=170..274) and above (Z=560..644) center bay — exact 600 x 406 mm outer bounds!
+  const lowerApron = makeRoundedPlanShape(-290, 290, -193, 193, 82);
+  str03.add(makeEngExtrudeXY(lowerApron, 170, 276, mats.shellPanel, 10, 5));
 
-  // Rear battery hatch & upper Board 2 service hatch (X=-316..-308) with latch + ventilation louvers
-  str03.add(makeEngBox({ x: [-316, -308], y: [-195, 195], z: [95, 275] }, mats.shellPanel));
-  str03.add(makeEngBox({ x: [-318, -315], y: [-35, 35], z: [248, 260] }, mats.stainlessSteel)); // battery latch
-  str03.add(makeEngBox({ x: [-316, -308], y: [-195, 195], z: [275, 660] }, mats.shellAccent));
-  str03.add(makeEngBox({ x: [-316, -308], y: [-175, 175], z: [660, 865] }, mats.polycarbWindow));
-  // Rear hatch fastener bolts
-  [-170, 170].forEach((by) => {
-    [110, 260, 450, 645].forEach((bz) => {
-      str03.add(makeSocketBolt(-317, by, bz, 2.8, 2.5, 'X', mats.fastenerBolt));
-    });
-  });
+  const rearBody = makeRoundedPlanShape(-290, 102, -193, 193, 82);
+  str03.add(makeEngExtrudeXY(rearBody, 274, 562, mats.shellPanel, 10, 5));
 
-  // Front lower panel & wastewater drawer bezel (X=306..314, Z=235..485)
-  str03.add(makeEngBox({ x: [306, 314], y: [-195, 195], z: [235, 485] }, mats.shellPanel));
-  // Front upper crown shroud around head camera (Z=1025..1120)
-  str03.add(makeEngBox({ x: [-240, 220], y: [-145, 145], z: [1098, 1118] }, mats.shellPanel));
-  str03.add(makeEngBox({ x: [-240, -120], y: [-145, 145], z: [865, 1100] }, mats.shellAccent));
+  // Smooth rounded left & right front quarters cleanly framing center DSP-TANKS/CAM-V1 bay (Y=-108..+108)
+  const frontLeftCol = makeRoundedPlanShape(86, 290, 108, 193, 74);
+  str03.add(makeEngExtrudeXY(frontLeftCol, 274, 562, mats.shellPanel, 10, 5));
 
-  // Status LED lightbar strip on upper crown front edge (updated dynamically by sim mode)
-  const statusBarMat = new THREE.MeshStandardMaterial({
-    color: 0x0ea5e9,
-    emissive: 0x0ea5e9,
-    emissiveIntensity: 0.9,
-    roughness: 0.2,
-  });
-  const statusBar = makeEngBox({ x: [218, 223], y: [-110, 110], z: [1104, 1112] }, statusBarMat, 'STATUS_LED_BAR');
+  const frontRightCol = makeRoundedPlanShape(86, 290, -193, -108, 74);
+  str03.add(makeEngExtrudeXY(frontRightCol, 274, 476, mats.shellPanel, 10, 5));
+  str03.add(makeEngBox({ x: [86, 270], y: [-198, -184], z: [476, 562] }, mats.shellPanel));
+  const frontRightPillar = makeRoundedPlanShape(258, 290, -193, -108, 32);
+  str03.add(makeEngExtrudeXY(frontRightPillar, 476, 562, mats.shellPanel, 8, 4));
+
+  // Upper wrap apron above camera pocket (leaving right-front POD bay Z=476..644 recessed open)
+  const upperWrapL = makeRoundedPlanShape(-290, 290, -110, 193, 82);
+  str03.add(makeEngExtrudeXY(upperWrapL, 560, 646, mats.shellPanel, 10, 5));
+  const upperWrapR = makeRoundedPlanShape(-290, 102, -193, -106, 82);
+  str03.add(makeEngExtrudeXY(upperWrapR, 560, 646, mats.shellPanel, 10, 5));
+  const upperCornerR = makeRoundedPlanShape(264, 290, -193, -106, 26);
+  str03.add(makeEngExtrudeXY(upperCornerR, 560, 646, mats.shellPanel, 8, 4));
+
+  // Center recessed fascia plate behind DSP-TANKS & CAM-V1 (Y=-112..112, Z=274..562)
+  str03.add(makeEngBox({ x: [250, 276], y: [-112, 112], z: [274, 562] }, mats.shellPanel));
+
+  // Tapered shoulder collar transitioning cleanly to glossy black visor (Z=640..656)
+  const shoulderCollar = makeRoundedPlanShape(-288, 288, -191, 191, 80);
+  str03.add(makeEngExtrudeXY(shoulderCollar, 640, 656, mats.shellPanel, 6, 4));
+
+  // Glossy black front visor fascia + rear white wrap (Z=652..694)
+  const visorPlan = makeRoundedPlanShape(110, 290, -191, 191, 80);
+  str03.add(makeEngExtrudeXY(visorPlan, 652, 694, mats.glossVisor, 6, 4));
+  const rearUpper = makeRoundedPlanShape(-288, 122, -191, 191, 80);
+  str03.add(makeEngExtrudeXY(rearUpper, 652, 694, mats.shellPanel, 6, 4));
+
+  // Signature Blue LED perimeter strip around upper front visor
+  const ledStrip = makeRoundedPlanShape(125, 293, -194, 194, 80);
+  const statusBar = makeEngExtrudeXY(ledStrip, 685, 692, mats.visorBlueLed, 2, 2);
+  statusBar.name = 'STATUS_LED_BAR';
   str03.add(statusBar);
-  str03.userData.statusBarMat = statusBarMat;
+  str03.userData.statusBarMat = statusBar.material;
 
-  // Industrial branding / Rev 3.0 nameplate on side
-  const brandTex = makeLabelTexture(
-    ['HYBRID ROBOT REV 3.0', '640 x 430 x 1120 mm', 'INTEGRATED V1+V2'],
-    '#0f172a',
-    '#f8fafc',
-    '#14b8a6'
-  );
-  const brandMat = new THREE.MeshStandardMaterial({ map: brandTex, roughness: 0.35 });
-  const plateL = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.11), brandMat);
-  plateL.position.copy(engToVec3(-60, 214.8, 525));
-  plateL.rotation.y = Math.PI;
-  str03.add(plateL);
-  const plateR = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.11), brandMat);
-  plateR.position.copy(engToVec3(-60, -214.8, 525));
-  str03.add(plateR);
+  // Domed/beveled black rounded top cover (Z=692..736, open pocket over POD-1..4)
+  const topMain = makeRoundedPlanShape(-286, 286, -12, 190, 78);
+  str03.add(makeEngExtrudeXY(topMain, 692, 736, mats.shellAccent, 12, 8));
+  const topRearRight = makeRoundedPlanShape(-286, 98, -190, 0, 78);
+  str03.add(makeEngExtrudeXY(topRearRight, 692, 736, mats.shellAccent, 12, 8));
+  const topFrontRightTrim = makeRoundedPlanShape(264, 288, -186, -8, 28);
+  str03.add(makeEngExtrudeXY(topFrontRightTrim, 692, 736, mats.shellAccent, 8, 5));
+  // Machined bezel collar around the 4 brush water box bay
+  str03.add(makeEngBox({ x: [96, 272], y: [-188, -178], z: [692, 728] }, mats.darkSteel));
+  str03.add(makeEngBox({ x: [96, 108], y: [-188, -12], z: [692, 728] }, mats.darkSteel));
 
-  registerComponent(str03, 'STR-03', { isShell: true, explodeVec_mm: [0, 0, 80] });
+  // Brushed stainless rear operator holding / grab bar (rounded cylinders, inside -300 mm envelope)
+  const holdBar = makeEngCylZ(0, 0, -125, 125, 8, 8, mats.stainlessSteel, 16);
+  holdBar.rotation.x = Math.PI / 2;
+  holdBar.position.copy(engToVec3(-290, 0, 666));
+  str03.add(holdBar);
+  [-118, 118].forEach((hy) => {
+    str03.add(makeEngCylZ(-282, hy, 658, 674, 8, 8, mats.darkSteel, 14));
+  });
+
+  // Clean recessed side vents & vertical panel seams
+  [-1, 1].forEach((sgn) => {
+    for (let rz = 205; rz <= 315; rz += 24) {
+      str03.add(makeEngBox({ x: [-248, -206], y: [sgn * 197, sgn * 201.5], z: [rz, rz + 10] }, mats.shellAccent));
+    }
+    str03.add(makeEngBox({ x: [-170, -104], y: [sgn * 194, sgn * 201.8], z: [520, 552] }, mats.shellAccent));
+    str03.add(makeEngBox({ x: [98, 102], y: [sgn * 196, sgn * 201.5], z: [180, 638] }, mats.darkSteel));
+  });
+
+  registerComponent(str03, 'STR-03', { isShell: true, explodeVec_mm: [0, 260, 210] });
   groups['STR-03'] = str03;
 
   return groups;

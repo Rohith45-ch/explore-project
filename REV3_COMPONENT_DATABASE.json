@@ -4,17 +4,17 @@
     "architectureRule": "ONE physically integrated autonomous mobile manipulator. V1 (floor/base) and V2 (6-DOF arm) are internal subsystem designations, never separate robots.",
     "coordinateSystem": {
       "units": "mm",
-      "origin": "Floor center (0, 0, 0) of the 640 x 430 mm footprint",
+      "origin": "Floor center (0, 0, 0) of the compact 600 x 406 mm footprint",
       "axes": {
-        "+X": "Forward (-320 mm rear bumper to +320 mm front bumper)",
-        "+Y": "Left (-215 mm right side to +215 mm left side)",
-        "+Z": "Up (0 mm floor to 1120 mm top crown)"
+        "+X": "Forward (-300 mm rear bumper to +300 mm front bumper)",
+        "+Y": "Left (-203 mm right side to +203 mm left side)",
+        "+Z": "Up (0 mm floor to 976 mm top stowed arm crown)"
       }
     },
     "overallEnvelope_mm": {
-      "length_X": 640,
-      "width_Y": 430,
-      "height_Z": 1120,
+      "length_X": 600,
+      "width_Y": 406,
+      "height_Z": 976,
       "status": "CONFIRMED"
     },
     "statusLegend": {
@@ -30,238 +30,396 @@
       "REV3_WEIGHT_AND_CG_ANALYSIS.md",
       "REV3_PHYSICAL_LAYOUT.md",
       "REV3_HYBRID_ROBOT_COMPLETE_DESIGN_GUIDE.md"
-    ]
+    ],
+    "fluidDirectionChange": "Dirty-water tank, vacuum, roller, wringer and waste cartridge REMOVED. Added clean-water tank (TNK-CW) and angled squeegee (FLD-SQG); water is dragged to the floor drain. Added gap parts ELC-MDRV, PWR-FUSE, ARM-REST, LGT-ARM. New-part masses NOT SET.",
+    "rev31bChange": "Single O280 disc scrubber (replaces 4 brushes); rear full-width squeegee; 15 L water + T1 6 L neutral, T2 7 L HOCl, T3 2 L acid, T4 1 L fragrance; fully enclosed shell + arm-bay roller door. All new geometry PROVISIONAL, new-part masses NOT SET.",
+    "rev31cChange": "Roller door removed (open arm bay). Floor = 2 passes: cleaner+scrub (squeegee up) then water rinse+scrub+squeegee to drain. Camera scan stops before each fixture; larger working gaps. Parked tool heads shown in pods.",
+    "rev32Change": "Cleanibot-C5 compacted zero-gap rounded industrial redesign (600 x 406 x 976 mm): seamless rounded white outer shell, glossy black visor + blue LED strip, domed black top lid with X=+62 top-mounted 6-DOF black arm (J2 Z=790, L1=340, L2=355, tool=145 mm), 6 fluid hoses inside slim cylindrical ARM-SLEEVE, rounded blow-molded 31 L tanks (15L water, 7L neutral, 6L HOCl, 2L acid, 1L fragrance), 4 water-filled rounded brush rinse boxes (POD-1..4) with holding bar, wide 208 mm retractable vacuum nozzle + rounded clear VAC-BOX dirt collector, O230 circular scrubber, angled rear wiper, and CG-counterbalanced battery pack inside a 492 x 284 mm support polygon."
   },
   "massSummary": {
-    "dryBaseAndShared_kg": 58.16,
+    "dryBaseAndShared_kg": 55.96,
     "sixDofArm_kg": 10.02,
-    "totalDry_kg": 68.18,
-    "chemicalLiquidFull_kg": 16.00,
-    "totalWetFull_kg": 84.18,
+    "totalDry_kg": 65.98,
+    "chemicalLiquidFull_kg": 31,
+    "totalWetFull_kg": 96.98,
     "liquidDensityProxy": "1.00 kg/L preliminary water-density approximation",
-    "status": "ESTIMATE"
+    "status": "ESTIMATE",
+    "note": "Liquid = 15 L water + 7 L neutral + 6 L HOCl + 2 L acid + 1 L fragrance (31 L total, 1 kg/L proxy). Several Rev 3.2 housing/vacuum masses are NOT SET, so dry totals remain ESTIMATE."
   },
   "supportPolygon": {
     "type": "Rectangular 4-corner castor polygon + 2 spring-loaded swerve pods",
-    "dimensions_mm": [550, 310],
-    "xBounds_mm": [-275, 275],
-    "yBounds_mm": [-155, 155],
+    "dimensions_mm": [
+      492,
+      284
+    ],
+    "xBounds_mm": [
+      -246,
+      246
+    ],
+    "yBounds_mm": [
+      -142,
+      142
+    ],
     "castorContacts_mm": [
-      [275, 155],
-      [275, -155],
-      [-275, 155],
-      [-275, -155]
+      [
+        246,
+        142
+      ],
+      [
+        246,
+        -142
+      ],
+      [
+        -246,
+        142
+      ],
+      [
+        -246,
+        -142
+      ]
     ],
     "swerveContacts_mm": [
-      [-35, 135],
-      [-35, -135]
+      [
+        -35,
+        126
+      ],
+      [
+        -35,
+        -126
+      ]
     ],
     "staticPreloadRule": "~65-70% on 2 spring-loaded swerve pods for wet-tile traction; ~30-35% on 4 corner castors"
   },
   "cgCases": [
     {
       "id": "CASE-01",
-      "name": "1. All Tanks Full (16 L) + Arm Stowed",
+      "name": "1. All Tanks Full (31 L) + Arm Stowed",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [-13.2, 0.0, 371.0],
-      "zmp_mm": [-13.2, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        -13.2,
+        0,
+        371
+      ],
+      "zmp_mm": [
+        -13.2,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 22.7,
       "frSplit_pct": "47.6 / 52.4",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "stowed",
-      "notes": "Baseline full-load transport configuration."
+      "notes": "Baseline full-load transport configuration. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-02",
       "name": "2. All Tanks Empty (0 L) + Arm Stowed",
       "tankState": "EMPTY",
       "totalMass_kg": 68.18,
-      "cg_mm": [-3.8, 0.0, 372.3],
-      "zmp_mm": [-3.8, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        -3.8,
+        0,
+        372.3
+      ],
+      "zmp_mm": [
+        -3.8,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 22.6,
       "frSplit_pct": "49.3 / 50.7",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "stowed",
-      "notes": "CGz shifts only +1.3 mm from Full to Empty due to low 8L+8L tank placement."
+      "notes": "CGz shifts only +1.3 mm from Full to Empty due to low 8L+8L tank placement. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-03",
       "name": "3. Only T2 (7 L HOCl) Full + Stowed",
       "tankState": "T2_ONLY",
       "totalMass_kg": 75.18,
-      "cg_mm": [-11.9, -9.7, 373.0],
-      "zmp_mm": [-11.9, -9.7],
+      "cg_mm": [
+        -11.9,
+        -9.7,
+        373
+      ],
+      "zmp_mm": [
+        -11.9,
+        -9.7
+      ],
       "minMargin_mm": 145.3,
       "staticTilt_deg": 21.3,
       "frSplit_pct": "47.8 / 52.2",
       "lrSplit_pct": "46.9 / 53.1",
       "armPoseId": "stowed",
-      "notes": "Asymmetric right-side chemical load."
+      "notes": "Asymmetric right-side chemical load. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-04",
       "name": "4. Only T1 (6 L Det) Full + Stowed",
       "tankState": "T1_ONLY",
       "totalMass_kg": 74.18,
-      "cg_mm": [-10.2, 8.5, 372.7],
-      "zmp_mm": [-10.2, 8.5],
+      "cg_mm": [
+        -10.2,
+        8.5,
+        372.7
+      ],
+      "zmp_mm": [
+        -10.2,
+        8.5
+      ],
       "minMargin_mm": 146.5,
       "staticTilt_deg": 21.5,
       "frSplit_pct": "48.1 / 51.9",
       "lrSplit_pct": "52.7 / 47.3",
       "armPoseId": "stowed",
-      "notes": "Asymmetric left-side chemical load."
+      "notes": "Asymmetric left-side chemical load. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-06",
       "name": "6. Full + Arm Fwd Mid (Fixture Clean)",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [18.3, 0.0, 370.7],
-      "zmp_mm": [18.3, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        18.3,
+        0,
+        370.7
+      ],
+      "zmp_mm": [
+        18.3,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 22.7,
       "frSplit_pct": "53.3 / 46.7",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "fixture_clean",
-      "notes": "Typical forward washbasin/toilet cleaning pose (base locked v=0)."
+      "notes": "Typical forward washbasin/toilet cleaning pose (base locked v=0). [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-07",
       "name": "7. Full + Arm Fwd Max Reach (X=925 mm)",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [22.3, 0.0, 385.4],
-      "zmp_mm": [22.3, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        22.3,
+        0,
+        385.4
+      ],
+      "zmp_mm": [
+        22.3,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 21.9,
       "frSplit_pct": "54.0 / 46.0",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "extended",
-      "notes": "Maximum forward horizontal arm extension (790 mm from X=+135 shoulder)."
+      "notes": "Maximum forward horizontal arm extension (790 mm from X=+135 shoulder). [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-08",
       "name": "8. Empty + Arm Fwd Max Reach",
       "tankState": "EMPTY",
       "totalMass_kg": 68.18,
-      "cg_mm": [40.0, 0.0, 390.1],
-      "zmp_mm": [40.0, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        40,
+        0,
+        390.1
+      ],
+      "zmp_mm": [
+        40,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 21.7,
       "frSplit_pct": "57.3 / 42.7",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "extended",
-      "notes": "Forward reach with empty tanks."
+      "notes": "Forward reach with empty tanks. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-09",
       "name": "9. Full + Arm Sideways Max (-Y = -790 mm)",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [-15.0, -37.3, 385.4],
-      "zmp_mm": [-15.0, -37.3],
+      "cg_mm": [
+        -15,
+        -37.3,
+        385.4
+      ],
+      "zmp_mm": [
+        -15,
+        -37.3
+      ],
       "minMargin_mm": 117.7,
-      "staticTilt_deg": 17.0,
+      "staticTilt_deg": 17,
       "frSplit_pct": "47.3 / 52.7",
       "lrSplit_pct": "38.0 / 62.0",
       "armPoseId": "side_reach",
-      "notes": "Lateral CG shift toward -Y track limit."
+      "notes": "Lateral CG shift toward -Y track limit. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-10",
       "name": "10. Empty + Arm Sideways Max (-Y = -790 mm)",
       "tankState": "EMPTY",
       "totalMass_kg": 68.18,
-      "cg_mm": [-6.1, -46.1, 390.1],
-      "zmp_mm": [-6.1, -46.1],
+      "cg_mm": [
+        -6.1,
+        -46.1,
+        390.1
+      ],
+      "zmp_mm": [
+        -6.1,
+        -46.1
+      ],
       "minMargin_mm": 108.9,
       "staticTilt_deg": 15.6,
       "frSplit_pct": "48.9 / 51.1",
       "lrSplit_pct": "35.1 / 64.9",
       "armPoseId": "side_reach",
-      "notes": "Reduced lateral margin without tank ballast."
+      "notes": "Reduced lateral margin without tank ballast. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-11",
       "name": "11. Full + High Mirror (Z=1407) + 25 N Push",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [10.2, 0.0, 411.4],
-      "zmp_mm": [-32.3, 0.0],
-      "minMargin_mm": 155.0,
+      "cg_mm": [
+        10.2,
+        0,
+        411.4
+      ],
+      "zmp_mm": [
+        -32.3,
+        0
+      ],
+      "minMargin_mm": 155,
       "staticTilt_deg": 20.6,
       "frSplit_pct": "44.1 / 55.9",
       "lrSplit_pct": "50.0 / 50.0",
       "armPoseId": "high_mirror",
-      "notes": "High mirror wipe reaction pushes ZMP rearward."
+      "notes": "High mirror wipe reaction pushes ZMP rearward. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-12",
       "name": "12. Empty + Side Max (-Y) + 25 N Lateral Drag",
       "tankState": "EMPTY",
       "totalMass_kg": 68.18,
-      "cg_mm": [-6.1, -46.1, 390.1],
-      "zmp_mm": [-6.1, -81.9],
+      "cg_mm": [
+        -6.1,
+        -46.1,
+        390.1
+      ],
+      "zmp_mm": [
+        -6.1,
+        -81.9
+      ],
       "minMargin_mm": 73.1,
       "staticTilt_deg": 10.6,
       "frSplit_pct": "48.9 / 51.1",
       "lrSplit_pct": "23.6 / 76.4",
       "armPoseId": "side_reach",
-      "notes": "Worst-case documented lateral tipping condition (73.1 mm margin, 10.6 deg tilt)."
+      "notes": "Worst-case documented lateral tipping condition (73.1 mm margin, 10.6 deg tilt). [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     },
     {
       "id": "CASE-15",
       "name": "15. Full + Stowed + Crab Stop (ay = 1.5 m/s^2)",
       "tankState": "FULL",
       "totalMass_kg": 84.18,
-      "cg_mm": [-13.2, 0.0, 371.0],
-      "zmp_mm": [-13.2, -56.8],
+      "cg_mm": [
+        -13.2,
+        0,
+        371
+      ],
+      "zmp_mm": [
+        -13.2,
+        -56.8
+      ],
       "minMargin_mm": 98.2,
       "staticTilt_deg": 14.8,
       "frSplit_pct": "47.6 / 52.4",
       "lrSplit_pct": "31.7 / 68.3",
       "armPoseId": "stowed",
-      "notes": "Lateral crab deceleration capped at <= 1.5 m/s^2."
+      "notes": "Lateral crab deceleration capped at <= 1.5 m/s^2. [STALE: computed before squeegee/clean-water change — simulator now shows live CG proxy]"
     }
   ],
   "armPoses": {
     "stowed": {
       "label": "Stowed (Transport)",
-      "joints_deg": [0, -98, 162, 0, -154, 0],
+      "joints_deg": [
+        0,
+        -98,
+        162,
+        0,
+        -154,
+        0
+      ],
       "shutterOpen": false,
       "status": "PROPOSED / UNVERIFIED KINEMATICS"
     },
     "extended": {
       "label": "Extended Forward",
-      "joints_deg": [0, 0, 0, 0, 0, 0],
+      "joints_deg": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
       "shutterOpen": true,
       "status": "DEMONSTRATION / UNVERIFIED KINEMATICS"
     },
     "fixture_clean": {
       "label": "Fixture Clean (Toilet/Basin)",
-      "joints_deg": [0, -15, -25, 0, -10, 0],
+      "joints_deg": [
+        0,
+        -15,
+        -25,
+        0,
+        -10,
+        0
+      ],
       "shutterOpen": true,
       "status": "DEMONSTRATION / UNVERIFIED KINEMATICS"
     },
     "high_mirror": {
       "label": "High Mirror Wipe",
-      "joints_deg": [0, 55, -25, 0, -30, 0],
+      "joints_deg": [
+        0,
+        55,
+        -25,
+        0,
+        -30,
+        0
+      ],
       "shutterOpen": true,
       "status": "DEMONSTRATION / UNVERIFIED KINEMATICS"
     },
     "pod_dip": {
       "label": "Pod Dip (Center Pod)",
-      "joints_deg": [0, -72, 118, 0, -136, 0],
+      "joints_deg": [
+        0,
+        -72,
+        118,
+        0,
+        -136,
+        0
+      ],
       "shutterOpen": false,
       "status": "DEMONSTRATION / UNVERIFIED KINEMATICS"
     },
     "side_reach": {
       "label": "Sideways Reach (-Y)",
-      "joints_deg": [-90, 0, 0, 0, 0, 0],
+      "joints_deg": [
+        -90,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
       "shutterOpen": true,
       "status": "DEMONSTRATION / UNVERIFIED KINEMATICS"
     }
@@ -275,18 +433,46 @@
       "parentId": "ROOT",
       "status": "ESTIMATE",
       "purpose": "Primary load-bearing lower frame supporting swerve pods, corner castors, battery tray, scrubber lift carriage, and upper structural columns.",
-      "dimensions_mm": "630 x 420 x 195 (Frame zone Z=75..270)",
-      "bounds_mm": { "x": [-315, 315], "y": [-210, 210], "z": [75, 270] },
-      "center_mm": [-15.0, 0.0, 140.0],
-      "mass_kg": 9.50,
+      "dimensions_mm": "552 x 368 x 576 (Z=80..656)",
+      "bounds_mm": {
+        "x": [
+          -270,
+          282
+        ],
+        "y": [
+          -184,
+          184
+        ],
+        "z": [
+          80,
+          656
+        ]
+      },
+      "center_mm": [
+        6,
+        0,
+        368
+      ],
+      "mass_kg": 9.5,
       "massBasis": "ESTIMATE (Al/SS structural frame & belly plate)",
       "specs": {
         "Material": "6061-T6 Aluminum / 304 Stainless belly plate (proposed)",
-        "Overall Robot Footprint": "640 x 430 mm (clears 600 mm stall door with 85 mm/side)",
+        "Overall Robot Footprint": "600 x 406 x 976 mm (compact zero-gap Cleanibot-C5)",
         "Load Path": "Transfers arm, tank, and battery loads to 2 swerve pods & 4 castors"
       },
-      "connections": ["STR-02", "STR-03", "PWR-BAT", "MOB-SWL", "MOB-SWR", "SCR-FRAME"],
-      "explodeVector_mm": [0, 0, -40]
+      "connections": [
+        "STR-02",
+        "STR-03",
+        "PWR-BAT",
+        "MOB-SWL",
+        "MOB-SWR",
+        "SCR-FRAME"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        -40
+      ]
     },
     {
       "id": "STR-02",
@@ -296,39 +482,137 @@
       "parentId": "ROOT",
       "status": "ESTIMATE",
       "purpose": "Rigid vertical twin-column spine transferring 6-DOF robotic arm reaction torques from the 960 mm shoulder flange down to the lower chassis.",
-      "dimensions_mm": "190 x 190 x 695 (Z=265..960)",
-      "bounds_mm": { "x": [-15, 175], "y": [-95, 95], "z": [265, 960] },
-      "center_mm": [45.0, 0.0, 620.0],
-      "mass_kg": 6.00,
+      "dimensions_mm": "146 x 276 x 500 (Z=236..736)",
+      "bounds_mm": {
+        "x": [
+          -28,
+          118
+        ],
+        "y": [
+          -138,
+          138
+        ],
+        "z": [
+          236,
+          736
+        ]
+      },
+      "center_mm": [
+        45,
+        0,
+        486
+      ],
+      "mass_kg": 6,
       "massBasis": "ESTIMATE",
       "specs": {
         "Shoulder Crown Height": "960 mm confirmed mounting plane",
         "Design Rule": "Replaces legacy Rev 2.0 pocket-lift rail (rigid fixed mount)",
         "Rear Clearance": "Leaves rear attic (X=-225..-20) for Board 2 & front bay for stowed arm"
       },
-      "connections": ["STR-01", "ARM-MNT", "ELC-B2-ENC", "CAM-V1"],
-      "explodeVector_mm": [0, 0, 40]
+      "connections": [
+        "STR-01",
+        "ARM-MNT",
+        "ELC-B2-ENC",
+        "CAM-V1"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        40
+      ]
     },
     {
       "id": "STR-03",
-      "name": "Outer Chassis Shell, Service Doors & Bumper",
-      "tooltip": "OUTER CHASSIS SHELL & GULL-WING DOORS",
+      "name": "Cleanibot-C5 Rounded Outer Enclosure & Visor",
+      "tooltip": "ROUNDED PEARL-WHITE BODY + BLACK TOP LID & VISOR",
       "subsystem": "Structure & Chassis",
       "parentId": "ROOT",
-      "status": "ESTIMATE",
-      "purpose": "Splash-resistant industrial enclosure (640 x 430 x 1120 mm) with gull-wing tank refill doors, rear battery/Board 2 hatches, and perimeter bumper.",
-      "dimensions_mm": "640 x 430 x 1120 (Envelope)",
-      "bounds_mm": { "x": [-320, 320], "y": [-215, 215], "z": [70, 1120] },
-      "center_mm": [-5.0, 0.0, 520.0],
-      "mass_kg": 6.80,
-      "massBasis": "ESTIMATE (shell, drip spine, seals & bumper)",
-      "specs": {
-        "Envelope": "640 x 430 x 1120 mm (CONFIRMED)",
-        "Access Panels": "Left/Right gull-wing tank doors, rear battery door, rear-top Board 2 hatch",
-        "Ingress Protection": "Splash-sealed outer cowling around middle/lower bays"
+      "status": "PROPOSED",
+      "purpose": "Rounded vertical pearl-white industrial enclosure with tapered shoulder collar, glossy black front sensor visor, blue LED upper-front perimeter strip, black rounded top lid, and upper-right tool-pod pocket.",
+      "dimensions_mm": "600 x 406 x 566 (Z=170..736)",
+      "bounds_mm": {
+        "x": [
+          -300,
+          300
+        ],
+        "y": [
+          -203,
+          203
+        ],
+        "z": [
+          170,
+          736
+        ]
       },
-      "connections": ["STR-01", "STR-02", "STR-SPINE"],
-      "explodeVector_mm": [0, 0, 80]
+      "center_mm": [
+        0,
+        0,
+        453
+      ],
+      "mass_kg": 6.8,
+      "massBasis": "ESTIMATE (Cleanibot-C5 upper shell, visor & top lid)",
+      "specs": {
+        "Envelope": "640 x 430 x 1120 mm assembled",
+        "Exterior Styling": "Smooth pearl-white rounded polymer + matte black lid + glossy visor + blue LED strip",
+        "Access": "Side service seams + recessed front CAM-V1 / DSP-TANKS bay + right-front tool bay"
+      },
+      "connections": [
+        "STR-01",
+        "STR-02",
+        "STR-BASE",
+        "STR-SPINE"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        120
+      ]
+    },
+    {
+      "id": "STR-BASE",
+      "name": "Lower Skirt & Thick Black EPDM Rubber Perimeter Bumper",
+      "tooltip": "THICK BLACK RUBBER PERIMETER BUMPER (640x430 MM)",
+      "subsystem": "Structure & Chassis",
+      "parentId": "ROOT",
+      "status": "PROPOSED",
+      "purpose": "Rounded white lower chassis skirt paired with a continuous 18 mm molded black EPDM rubber protective perimeter bumper (Z=24..72 mm) and front dry-vacuum gate.",
+      "dimensions_mm": "600 x 406 x 148 (Z=22..170)",
+      "bounds_mm": {
+        "x": [
+          -300,
+          300
+        ],
+        "y": [
+          -203,
+          203
+        ],
+        "z": [
+          22,
+          170
+        ]
+      },
+      "center_mm": [
+        0,
+        0,
+        96
+      ],
+      "mass_kg": null,
+      "massBasis": "Included in STR-01 / STR-03 shell allowance",
+      "specs": {
+        "Bumper Profile": "640 x 430 mm rounded EPDM perimeter wrap (18 mm wall, Z=24..72 mm)",
+        "Front Gate": "Center opening for retractable dry vacuum nozzle (VAC-NOZ)",
+        "Role": "Impact absorption around baseboards, walls and washroom fixtures"
+      },
+      "connections": [
+        "STR-01",
+        "STR-03",
+        "VAC-NOZ"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        -90
+      ]
     },
     {
       "id": "STR-SPINE",
@@ -338,9 +622,26 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Physical fluid barrier separating Left (T1/T3) and Right (T2/T4) chemical bays plus sloped drip pan shielding the 48 V battery below.",
-      "dimensions_mm": "44 mm width (Y=-22..+22), Z=230..495",
-      "bounds_mm": { "x": [-220, 155], "y": [-22, 22], "z": [230, 495] },
-      "center_mm": [-30.0, 0.0, 360.0],
+      "dimensions_mm": "471 x 364 x 262 (Z=234..496)",
+      "bounds_mm": {
+        "x": [
+          -255,
+          216
+        ],
+        "y": [
+          -182,
+          182
+        ],
+        "z": [
+          234,
+          496
+        ]
+      },
+      "center_mm": [
+        -19.5,
+        0,
+        365
+      ],
       "mass_kg": null,
       "massBasis": "Included in STR-03 shell/drip spine allowance (6.80 kg)",
       "specs": {
@@ -348,29 +649,65 @@
         "Safety Function": "Prevents Acid (T3) and HOCl (T2) from ever sharing a drip pan",
         "Battery Shield": "Sloped drip pan at Z=270 mm routes spills outboard away from battery"
       },
-      "connections": ["TNK-T1", "TNK-T2", "TNK-T3", "TNK-T4", "PWR-BAT"],
-      "explodeVector_mm": [0, 0, 20]
+      "connections": [
+        "TNK-T1",
+        "TNK-T2",
+        "TNK-T3",
+        "TNK-T4",
+        "PWR-BAT"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        20
+      ]
     },
     {
       "id": "ARM-MNT",
-      "name": "Arm Mounting Structure (960 mm Shoulder Crown)",
-      "tooltip": "ARM MOUNTING FLANGE (Z = 960 MM)",
+      "name": "Top Lid Arm Mounting Base (X=+40, Z=832 mm)",
+      "tooltip": "TOP-MOUNTED ARM PEDESTAL & FLANGE",
       "subsystem": "Robotic Arm (V2)",
       "parentId": "ROOT",
-      "status": "CONFIRMED",
-      "purpose": "Rigid structural crown flange anchoring the 6-DOF robotic arm at the confirmed 960 mm shoulder mounting height.",
-      "dimensions_mm": "115 x 130 x 65 (Z=895..960)",
-      "bounds_mm": { "x": [85, 200], "y": [-65, 65], "z": [895, 1020] },
-      "center_mm": [135.0, 0.0, 940.0],
+      "status": "PROPOSED",
+      "purpose": "Machined multi-bolt pedestal flange anchored into STR-02 bridge through the black rounded top cover (Z=832 mm), positioning J2 shoulder axis at Z=900 mm.",
+      "dimensions_mm": "472 x 192 x 255 (Z=721..976)",
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          -56,
+          136
+        ],
+        "z": [
+          721,
+          976
+        ]
+      },
+      "center_mm": [
+        -60,
+        40,
+        848.5
+      ],
       "mass_kg": null,
       "massBasis": "Included in STR-02 / ARM-J1 interface",
       "specs": {
-        "Shoulder Height": "960 mm above floor (CONFIRMED)",
-        "Mount Center": "X = +135 mm, Y = 0 mm, Z = 960 mm",
-        "Pocket-Lift Rail": "REMOVED in Rev 3.0 (fixed structural mount)"
+        "Mount Location": "Top black cover (X = +40 mm, Y = 0 mm, Z = 832 mm)",
+        "Shoulder J2 Axis": "Z = 900 mm, Y = +80 mm offset",
+        "Pocket-Lift Rail": "Fixed structural top pedestal"
       },
-      "connections": ["STR-02", "ARM-J1", "CAM-V1"],
-      "explodeVector_mm": [0, 0, 140]
+      "connections": [
+        "STR-02",
+        "STR-03",
+        "ARM-J1",
+        "ARM-HOSE-6"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        140
+      ]
     },
     {
       "id": "ARM-J1",
@@ -381,18 +718,45 @@
       "status": "UNVERIFIED",
       "purpose": "First proximal articulated joint (conceptual Yaw turret in placeholder chain) driving base arm swing. Exact joint order & axis pending CAD freeze.",
       "dimensions_mm": "Actuator 120 x 120 x 56 mm (RS04 datasheet)",
-      "bounds_mm": { "x": [75, 195], "y": [-60, 60], "z": [905, 965] },
-      "center_mm": [135.0, 0.0, 935.0],
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          -50,
+          136
+        ],
+        "z": [
+          721,
+          976
+        ]
+      },
+      "center_mm": [
+        -60,
+        43,
+        848.5
+      ],
       "mass_kg": 1.87,
       "massBasis": "DATASHEET (RS04 1.42 kg) + 0.45 kg turret housing ESTIMATE",
       "specs": {
         "Actuator": "RobStride RS04 (48 V) — CONFIRMED",
-        "Torque": "40 N·m rated / 120 N·m peak (DATASHEET)",
-        "Kinematic Order/Axis": "PROVISIONAL Yaw (Z-axis) — NOT FINAL CAD",
-        "Demo Limits": "±170 deg (demonstration only, NOT validated limits)"
+        "Torque": "40 N·m rated (35 with smaller heatsink) / 120 N·m peak (RobStride RS04 spec, Jul 2026)",
+        "Kinematic Order/Axis": "Yaw (vertical axis) — J1 · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Demo Limits": "±170 deg (demonstration only, NOT validated limits)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-MNT", "ARM-L0", "ELC-PWR", "ELC-STM32"],
-      "explodeVector_mm": [40, 0, 175]
+      "connections": [
+        "ARM-MNT",
+        "ARM-L0",
+        "ELC-PWR",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        40,
+        0,
+        175
+      ]
     },
     {
       "id": "ARM-L0",
@@ -403,14 +767,39 @@
       "status": "UNVERIFIED",
       "purpose": "Provisional structural clevis connecting Joint 1 turret output to Joint 2 shoulder pitch pivot at Z = 960 mm.",
       "dimensions_mm": "25 mm offset (PROVISIONAL)",
-      "center_mm": [135.0, 0.0, 948.0],
+      "center_mm": [
+        -60,
+        45,
+        848.5
+      ],
       "mass_kg": null,
       "massBasis": "Included in ARM-J1/J2 housing estimate",
       "specs": {
         "Design Status": "PROVISIONAL conceptual geometry (NOT FINAL CAD)"
       },
-      "connections": ["ARM-J1", "ARM-J2"],
-      "explodeVector_mm": [55, 0, 190]
+      "connections": [
+        "ARM-J1",
+        "ARM-J2"
+      ],
+      "explodeVector_mm": [
+        55,
+        0,
+        190
+      ],
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          -46,
+          136
+        ],
+        "z": [
+          721,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-J2",
@@ -421,17 +810,43 @@
       "status": "UNVERIFIED",
       "purpose": "Second proximal articulated joint (conceptual Shoulder Pitch in placeholder chain) at Z = 960 mm. Exact axis & order pending CAD freeze.",
       "dimensions_mm": "Actuator 120 x 120 x 56 mm (RS04 datasheet)",
-      "center_mm": [135.0, 0.0, 960.0],
+      "center_mm": [
+        -60,
+        75,
+        848.5
+      ],
       "mass_kg": 1.72,
       "massBasis": "DATASHEET (RS04 1.42 kg) + 0.30 kg bracket ESTIMATE",
       "specs": {
         "Actuator": "RobStride RS04 (48 V) — CONFIRMED",
-        "Torque": "40 N·m rated / 120 N·m peak (DATASHEET)",
+        "Torque": "40 N·m rated (35 with smaller heatsink) / 120 N·m peak (RobStride RS04 spec, Jul 2026)",
         "Mount Center": "(135.0, 0.0, 960.0) mm",
-        "Kinematic Order/Axis": "PROVISIONAL Pitch (Y-axis) — NOT FINAL CAD"
+        "Kinematic Order/Axis": "Pitch (shoulder) — J2, 100 mm offset to +Y · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-L0", "ARM-L1"],
-      "explodeVector_mm": [75, 0, 205]
+      "connections": [
+        "ARM-L0",
+        "ARM-L1"
+      ],
+      "explodeVector_mm": [
+        75,
+        0,
+        205
+      ],
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          721,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-L1",
@@ -442,15 +857,40 @@
       "status": "UNVERIFIED",
       "purpose": "Provisional upper arm tube/spar carrying internal CAN/48V/PoE harness and chemical lines from Shoulder (J2) to Elbow (J3).",
       "dimensions_mm": "L1 = 350 mm placeholder length (UNVERIFIED)",
-      "center_mm": [110.7, 0.0, 786.7],
-      "mass_kg": 1.10,
+      "center_mm": [
+        -60,
+        75,
+        859
+      ],
+      "mass_kg": 1.1,
       "massBasis": "ESTIMATE (structural link + internal harness)",
       "specs": {
         "Placeholder Length": "350 mm (used in CG/clearance study, NOT FINAL CAD)",
         "Stowed Position": "Drops down behind front pods (X=135 -> 86.3 mm)"
       },
-      "connections": ["ARM-J2", "ARM-J3"],
-      "explodeVector_mm": [95, 0, 200]
+      "connections": [
+        "ARM-J2",
+        "ARM-J3"
+      ],
+      "explodeVector_mm": [
+        95,
+        0,
+        200
+      ],
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          742,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-J3",
@@ -461,17 +901,43 @@
       "status": "UNVERIFIED",
       "purpose": "Mid-arm articulated joint (conceptual Elbow Pitch in placeholder chain). Exact joint order & limits pending CAD freeze.",
       "dimensions_mm": "Actuator 106 x 106 x 56 mm (RS03 datasheet)",
-      "center_mm": [86.3, 0.0, 613.4],
+      "center_mm": [
+        -60,
+        75,
+        866.5
+      ],
       "mass_kg": 1.14,
       "massBasis": "DATASHEET (RS03 0.89 kg avg) + 0.25 kg housing ESTIMATE",
       "specs": {
         "Actuator": "RobStride RS03 (48 V) — CONFIRMED",
-        "Torque": "20-21 N·m rated / 60 N·m peak (DATASHEET)",
+        "Torque": "21 N·m rated @100 rpm / 60 N·m peak (RobStride RS03 spec, Jul 2026)",
         "Stowed Coord": "(86.3, 0.0, 613.4) mm (128 mm clear above tanks)",
-        "Kinematic Order/Axis": "PROVISIONAL Pitch (Y-axis) — NOT FINAL CAD"
+        "Kinematic Order/Axis": "Pitch (elbow) — J3 · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-L1", "ARM-L2A"],
-      "explodeVector_mm": [115, 0, 170]
+      "connections": [
+        "ARM-L1",
+        "ARM-L2A"
+      ],
+      "explodeVector_mm": [
+        115,
+        0,
+        170
+      ],
+      "bounds_mm": {
+        "x": [
+          -296,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-L2A",
@@ -482,14 +948,39 @@
       "status": "UNVERIFIED",
       "purpose": "Provisional proximal forearm segment connecting Elbow (J3) to Forearm Roll actuator (J4).",
       "dimensions_mm": "112 mm segment of 320 mm L2 placeholder (UNVERIFIED)",
-      "center_mm": [110.8, 0.0, 663.7],
+      "center_mm": [
+        -38.5,
+        75,
+        866.5
+      ],
       "mass_kg": null,
       "massBasis": "Split from ARM-L2 0.85 kg forearm ESTIMATE",
       "specs": {
         "Design Status": "PROVISIONAL conceptual geometry (NOT FINAL CAD)"
       },
-      "connections": ["ARM-J3", "ARM-J4"],
-      "explodeVector_mm": [130, 0, 180]
+      "connections": [
+        "ARM-J3",
+        "ARM-J4"
+      ],
+      "explodeVector_mm": [
+        130,
+        0,
+        180
+      ],
+      "bounds_mm": {
+        "x": [
+          -253,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-J4",
@@ -500,17 +991,43 @@
       "status": "UNVERIFIED",
       "purpose": "Fourth articulated joint (conceptual Forearm Roll in placeholder chain). Exact joint order & axis pending CAD freeze.",
       "dimensions_mm": "Actuator 106 x 106 x 56 mm (RS03 datasheet)",
-      "center_mm": [135.4, 0.0, 714.1],
+      "center_mm": [
+        -38.5,
+        75,
+        866.5
+      ],
       "mass_kg": 1.09,
       "massBasis": "DATASHEET (RS03 0.89 kg avg) + 0.20 kg housing ESTIMATE",
       "specs": {
         "Actuator": "RobStride RS03 (48 V) — CONFIRMED",
-        "Torque": "20-21 N·m rated / 60 N·m peak (DATASHEET)",
+        "Torque": "21 N·m rated @100 rpm / 60 N·m peak (RobStride RS03 spec, Jul 2026)",
         "Stowed Coord": "(135.4, 0.0, 714.1) mm",
-        "Kinematic Order/Axis": "PROVISIONAL Roll (link axis) — NOT FINAL CAD"
+        "Kinematic Order/Axis": "Roll (forearm) — J4 · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-L2A", "ARM-L2B"],
-      "explodeVector_mm": [145, 0, 195]
+      "connections": [
+        "ARM-L2A",
+        "ARM-L2B"
+      ],
+      "explodeVector_mm": [
+        145,
+        0,
+        195
+      ],
+      "bounds_mm": {
+        "x": [
+          -253,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-L2B",
@@ -521,15 +1038,40 @@
       "status": "UNVERIFIED",
       "purpose": "Provisional distal forearm tube connecting Joint 4 to the Wrist assembly (J5/J6) while routing isolated tool lines.",
       "dimensions_mm": "208 mm segment (total L2 = 320 mm placeholder, UNVERIFIED)",
-      "center_mm": [170.5, 0.0, 786.0],
+      "center_mm": [
+        -38.5,
+        75,
+        866.5
+      ],
       "mass_kg": 0.85,
       "massBasis": "ESTIMATE (complete forearm link + tubing)",
       "specs": {
         "Total L2 Placeholder": "320 mm (J3 to J5)",
         "Design Status": "PROVISIONAL conceptual geometry (NOT FINAL CAD)"
       },
-      "connections": ["ARM-J4", "ARM-J5"],
-      "explodeVector_mm": [165, 0, 210]
+      "connections": [
+        "ARM-J4",
+        "ARM-J5"
+      ],
+      "explodeVector_mm": [
+        165,
+        0,
+        210
+      ],
+      "bounds_mm": {
+        "x": [
+          -253,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          976
+        ]
+      }
     },
     {
       "id": "ARM-J5",
@@ -540,17 +1082,43 @@
       "status": "UNVERIFIED",
       "purpose": "Fifth articulated joint (conceptual Wrist Pitch) positioning end-effector camera & cleaning tool inside bowls, sinks, and pods.",
       "dimensions_mm": "Actuator 78.5 x 78.5 x 45.5 mm (RS02 datasheet)",
-      "center_mm": [226.6, 0.0, 901.0],
+      "center_mm": [
+        123.5,
+        75,
+        854
+      ],
       "mass_kg": 0.67,
       "massBasis": "DATASHEET (RS02 IP67 ~0.49 kg) + 0.18 kg yoke ESTIMATE",
       "specs": {
         "Actuator": "RobStride RS02 IP67 (48 V) — CONFIRMED",
-        "Torque": "6 N·m rated / 17 N·m peak (DATASHEET)",
+        "Torque": "7 N·m rated @100 rpm / 17 N·m peak (RobStride RS02 spec, Jul 2026)",
         "Stowed Coord": "(226.6, 0.0, 901.0) mm",
-        "Kinematic Order/Axis": "PROVISIONAL Pitch (Y-axis) — NOT FINAL CAD"
+        "Kinematic Order/Axis": "Pitch (wrist) — J5 · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-L2B", "ARM-J6"],
-      "explodeVector_mm": [190, 0, 225]
+      "connections": [
+        "ARM-L2B",
+        "ARM-J6"
+      ],
+      "explodeVector_mm": [
+        190,
+        0,
+        225
+      ],
+      "bounds_mm": {
+        "x": [
+          71,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          951
+        ]
+      }
     },
     {
       "id": "ARM-J6",
@@ -561,16 +1129,42 @@
       "status": "UNVERIFIED",
       "purpose": "Sixth articulated joint (conceptual Wrist/Tool Roll) rotating the cleaning head, squeegee, or brush.",
       "dimensions_mm": "Actuator 78.5 x 78.5 x 45.5 mm (RS02 datasheet)",
-      "center_mm": [226.6, 0.0, 875.0],
+      "center_mm": [
+        124.5,
+        75,
+        832
+      ],
       "mass_kg": 0.66,
       "massBasis": "DATASHEET (RS02 IP67 ~0.49 kg) + 0.17 kg flange ESTIMATE (J5+J6 combined 1.33 kg)",
       "specs": {
         "Actuator": "RobStride RS02 IP67 (48 V) — CONFIRMED",
-        "Torque": "6 N·m rated / 17 N·m peak (DATASHEET)",
-        "Kinematic Order/Axis": "PROVISIONAL Roll (tool axis) — NOT FINAL CAD"
+        "Torque": "7 N·m rated @100 rpm / 17 N·m peak (RobStride RS02 spec, Jul 2026)",
+        "Kinematic Order/Axis": "Roll (tool flange) — J6 · same yaw-pitch-pitch-roll-pitch-roll order as common 6-DOF arms (geometry PROVISIONAL)",
+        "Holding brake": "Not listed in RobStride published specs — stow shelf (ARM-REST) used"
       },
-      "connections": ["ARM-J5", "ARM-CPL"],
-      "explodeVector_mm": [205, 0, 220]
+      "connections": [
+        "ARM-J5",
+        "ARM-CPL"
+      ],
+      "explodeVector_mm": [
+        205,
+        0,
+        220
+      ],
+      "bounds_mm": {
+        "x": [
+          73,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          907
+        ]
+      }
     },
     {
       "id": "ARM-CPL",
@@ -580,15 +1174,41 @@
       "parentId": "ARM-J6",
       "status": "UNVERIFIED",
       "purpose": "Mechanical and fluidic mounting interface on the wrist supporting the Orbbec 335Le bracket and cleaning-tool coupler.",
-      "dimensions_mm": "L3 = 120 mm total wrist-to-tip placeholder (UNVERIFIED)",
-      "center_mm": [226.6, 0.0, 845.0],
+      "dimensions_mm": "101 x 122 x 132 (Z=757..889)",
+      "center_mm": [
+        125.5,
+        75,
+        823
+      ],
       "mass_kg": 0.35,
       "massBasis": "ESTIMATE (part of 0.92 kg ARM-EE assembly)",
       "specs": {
         "Tool Coupler Spec": "Exact coupler & wrist F/T sensor TBD (UNVERIFIED)"
       },
-      "connections": ["ARM-J6", "ARM-CAM", "ARM-TOOL"],
-      "explodeVector_mm": [220, 0, 210]
+      "connections": [
+        "ARM-J6",
+        "ARM-CAM",
+        "ARM-TOOL"
+      ],
+      "explodeVector_mm": [
+        220,
+        0,
+        210
+      ],
+      "bounds_mm": {
+        "x": [
+          75,
+          176
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          889
+        ]
+      }
     },
     {
       "id": "ARM-CAM",
@@ -598,8 +1218,12 @@
       "parentId": "ARM-CPL",
       "status": "CONFIRMED",
       "purpose": "Close-range stereo RGB-D inspection camera for fixture localization, stain/scale detection, and in-memory post-clean verification.",
-      "dimensions_mm": "124 x 29 x 50 mm (DATASHEET)",
-      "center_mm": [248.0, 0.0, 840.0],
+      "dimensions_mm": "31 x 120 x 52 (Z=826..878)",
+      "center_mm": [
+        158.5,
+        75,
+        852
+      ],
       "mass_kg": 0.22,
       "massBasis": "DATASHEET (Orbbec Gemini 335Le = 220 g +/- 3 g)",
       "specs": {
@@ -608,8 +1232,30 @@
         "Interface": "Gigabit Ethernet PoE (M12) + IMU",
         "Privacy Rule": "In-memory RAM processing only; zero identifiable images saved"
       },
-      "connections": ["ARM-CPL", "ARM-SHT", "ELC-ORIN"],
-      "explodeVector_mm": [245, 0, 225]
+      "connections": [
+        "ARM-CPL",
+        "ARM-SHT",
+        "ELC-ORIN"
+      ],
+      "explodeVector_mm": [
+        245,
+        0,
+        225
+      ],
+      "bounds_mm": {
+        "x": [
+          143,
+          174
+        ],
+        "y": [
+          15,
+          135
+        ],
+        "z": [
+          826,
+          878
+        ]
+      }
     },
     {
       "id": "ARM-SHT",
@@ -619,57 +1265,274 @@
       "parentId": "ARM-CAM",
       "status": "PROPOSED",
       "purpose": "Physical privacy shutter covering the arm camera optics; locked closed unless stall occupancy check explicitly verifies EMPTY.",
-      "dimensions_mm": "128 x 10 x 54 mm (conceptual enclosure)",
-      "center_mm": [265.0, 0.0, 840.0],
+      "dimensions_mm": "31 x 120 x 8 (Z=826..834)",
+      "center_mm": [
+        158.5,
+        75,
+        830
+      ],
       "mass_kg": 0.15,
       "massBasis": "ESTIMATE (part of ARM-EE)",
       "specs": {
         "Safety Gate": "Fail-closed hardware interlock driven by STM32 (uncertain != empty)",
         "Demo Control": "Toggle Open/Closed in Kinematics panel"
       },
-      "connections": ["ARM-CAM", "ELC-STM32"],
-      "explodeVector_mm": [270, 0, 225]
+      "connections": [
+        "ARM-CAM",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        270,
+        0,
+        225
+      ],
+      "bounds_mm": {
+        "x": [
+          143,
+          174
+        ],
+        "y": [
+          15,
+          135
+        ],
+        "z": [
+          826,
+          834
+        ]
+      }
     },
     {
       "id": "ARM-TOOL",
-      "name": "Cleaning Tool Interface & Interchangeable Brush Head",
-      "tooltip": "FIXTURE CLEANING TOOL INTERFACE & HEAD",
+      "name": "Quick-Change Cleaning Tool Heads (4 Unique Geometry)",
+      "tooltip": "UNIQUE CLEANING TOOLS (WC / URINAL / SINK / SQUEEGEE)",
       "subsystem": "Robotic Arm (V2)",
       "parentId": "ARM-CPL",
       "status": "PROPOSED",
-      "purpose": "Interchangeable fixture cleaning head (brush/pad/nozzle) accessing the 3 colour-coded pods for toilets, urinals, sinks, and mirrors.",
-      "dimensions_mm": "Tool tip reaches Z=781.0 mm stowed (PROVISIONAL)",
-      "center_mm": [226.6, 0.0, 795.0],
-      "mass_kg": 0.20,
+      "purpose": "Four distinct fixture-specific cleaning heads: elongated WC bowl brush, curved urinal brush, contoured sink scrubber pad, and wide Y-frame mirror squeegee with twist-lock wrist interface.",
+      "dimensions_mm": "63 x 122 x 95 (Z=757..852)",
+      "center_mm": [
+        107.5,
+        75,
+        804.5
+      ],
+      "mass_kg": 0.2,
       "massBasis": "ESTIMATE (part of 0.92 kg ARM-EE)",
       "specs": {
-        "Stowed Tip": "(226.6, 0.0, 781.0) mm — 166 mm clear above pods",
-        "Pod Interaction": "Dips into 3 colour-coded pods (Z=495..615) via J1 yaw 0/+/-24 deg"
+        "Tool Variants": "WC Bowl Brush (red), Curved Urinal Brush (teal), Sink Pad (blue), Mirror Squeegee",
+        "Exchange Time": "~2.0 s continuous pickup/return sequence (simulator target)",
+        "Pods": "Accesses preserved POD-1..3 holders via upper-right pocket"
       },
-      "connections": ["ARM-CPL", "POD-1", "POD-2", "POD-3"],
-      "explodeVector_mm": [235, 0, 185]
+      "connections": [
+        "ARM-CPL",
+        "POD-1",
+        "POD-2",
+        "POD-3"
+      ],
+      "explodeVector_mm": [
+        235,
+        0,
+        185
+      ],
+      "bounds_mm": {
+        "x": [
+          76,
+          139
+        ],
+        "y": [
+          14,
+          136
+        ],
+        "z": [
+          757,
+          852
+        ]
+      }
+    },
+    {
+      "id": "ARM-HOSE-6",
+      "name": "Six-Hose Articulated Fluid Bundle",
+      "tooltip": "6 INDEPENDENT FLUID HOSES ALONG ARM",
+      "subsystem": "Robotic Arm (V2)",
+      "parentId": "ARM-MNT",
+      "status": "PROPOSED",
+      "purpose": "Six segregated flexible fluid lines (Fresh Water, Neutral Cleaner, HOCl Sanitizer, Acid Descaler PTFE, Fragrance, Air-Mist) flexing continuously across shoulder, elbow, and wrist to the nozzle manifold.",
+      "dimensions_mm": "25 x 26 x 48 (Z=719..767)",
+      "center_mm": [
+        25.5,
+        0,
+        743
+      ],
+      "mass_kg": null,
+      "massBasis": "Included in ARM/Fluidic routing allowance",
+      "specs": {
+        "Lines": "6 isolated tubes (Acid PTFE line strictly separated from HOCl)",
+        "Routing": "Follows joint motion inside ARM-SLEEVE without kinking"
+      },
+      "connections": [
+        "ARM-MNT",
+        "ARM-SLEEVE",
+        "CHM-PMP-L",
+        "CHM-PMP-R"
+      ],
+      "explodeVector_mm": [
+        0,
+        90,
+        160
+      ],
+      "bounds_mm": {
+        "x": [
+          13,
+          38
+        ],
+        "y": [
+          -13,
+          13
+        ],
+        "z": [
+          719,
+          767
+        ]
+      }
+    },
+    {
+      "id": "ARM-SLEEVE",
+      "name": "Lightweight Protective Cable & 6-Hose Sleeve",
+      "tooltip": "PROTECTIVE CORRUGATED SLEEVE AROUND 6 HOSES",
+      "subsystem": "Robotic Arm (V2)",
+      "parentId": "ARM-MNT",
+      "status": "PROPOSED",
+      "purpose": "Slim flexible ballistic-nylon / corrugated dress-pack layer enclosing ARM-HOSE-6 so pipes stay neat, protected, and clear of obstacles without adding bulky arm mass.",
+      "dimensions_mm": "28 x 32 x 38 (Z=730..768)",
+      "center_mm": [
+        40,
+        0,
+        749
+      ],
+      "mass_kg": null,
+      "massBasis": "Lightweight textile/polymer carrier",
+      "specs": {
+        "Type": "Slim split braided dress-pack sleeve",
+        "Toggle": "Can be made X-ray translucent or hidden to inspect internal 6 hoses"
+      },
+      "connections": [
+        "ARM-MNT",
+        "ARM-HOSE-6"
+      ],
+      "explodeVector_mm": [
+        0,
+        140,
+        175
+      ],
+      "bounds_mm": {
+        "x": [
+          26,
+          54
+        ],
+        "y": [
+          -16,
+          16
+        ],
+        "z": [
+          730,
+          768
+        ]
+      }
     },
     {
       "id": "CAM-V1",
-      "name": "Base Orbbec Gemini 335Le Camera (Upper Brow)",
-      "tooltip": "BASE ORBBEC GEMINI 335LE NAVIGATION CAMERA",
+      "name": "Front Recessed Navigation Camera (Orbbec 335Le)",
+      "tooltip": "FRONT RECESSED ORBBEC 335LE NAVIGATION CAMERA",
       "subsystem": "Electronics & Sensors",
       "parentId": "ROOT",
       "status": "CONFIRMED",
-      "purpose": "Forward-facing RGB-D navigation, door detection, obstacle avoidance, and stall approach perception mounted on the upper brow.",
-      "dimensions_mm": "124 x 29 x 50 mm (Brow bay X=215..295, Z=1035..1095)",
-      "bounds_mm": { "x": [215, 295], "y": [-70, 70], "z": [1035, 1095] },
-      "center_mm": [255.0, 0.0, 1065.0],
+      "purpose": "Forward-facing RGB-D navigation, door detection, obstacle avoidance, and fixture localization mounted in the center front recessed pocket matching Cleanibot C5.",
+      "dimensions_mm": "38 x 136 x 58 (Z=496..554)",
+      "bounds_mm": {
+        "x": [
+          260,
+          298
+        ],
+        "y": [
+          -68,
+          68
+        ],
+        "z": [
+          496,
+          554
+        ]
+      },
+      "center_mm": [
+        279,
+        0,
+        525
+      ],
       "mass_kg": 0.26,
       "massBasis": "DATASHEET (0.220 kg 335Le + 0.040 kg bracket)",
       "specs": {
         "Model": "Orbbec Gemini 335Le (CONFIRMED)",
         "Rating": "IP67, Gigabit Ethernet PoE (M12)",
         "FOV / Range": "90 x 65 deg FOV, 0.25-6 m optimal depth",
-        "Clearance": "Above 960 mm shoulder swing (Z=1035..1095)"
+        "Placement": "Mid-front camera bay directly above DSP-TANKS"
       },
-      "connections": ["STR-02", "ELC-ORIN", "RTE-DATA"],
-      "explodeVector_mm": [90, 0, 140]
+      "connections": [
+        "STR-03",
+        "DSP-TANKS",
+        "ELC-ORIN",
+        "RTE-DATA"
+      ],
+      "explodeVector_mm": [
+        110,
+        0,
+        40
+      ]
+    },
+    {
+      "id": "DSP-TANKS",
+      "name": "Embedded Front Liquid-Level Monitor & Sight Tubes",
+      "tooltip": "INTEGRATED BODY TANK INDICATORS & OLED READOUT",
+      "subsystem": "Electronics & Sensors",
+      "parentId": "STR-03",
+      "status": "PROPOSED",
+      "purpose": "Industrial recessed monitoring display directly below CAM-V1 showing 5 physical translucent liquid sight-glass gauges + live OLED chemical quantities, percentages, and low-level warnings.",
+      "dimensions_mm": "30 x 220 x 200 (Z=284..484)",
+      "bounds_mm": {
+        "x": [
+          264,
+          294
+        ],
+        "y": [
+          -110,
+          110
+        ],
+        "z": [
+          284,
+          484
+        ]
+      },
+      "center_mm": [
+        279,
+        0,
+        384
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET (acrylic manifold + IP67 OLED glass bezel)",
+      "specs": {
+        "Channels": "T1 Water 15L · T2 Neutral 7L · T3 HOCl 6L · T4 Acid 2L · T5 Frag 1L",
+        "Integration": "Recessed anodized frame flush with pearl-white front shell (no stickers)"
+      },
+      "connections": [
+        "CAM-V1",
+        "TNK-CW",
+        "TNK-T1",
+        "TNK-T2",
+        "TNK-T3",
+        "TNK-T4"
+      ],
+      "explodeVector_mm": [
+        130,
+        0,
+        20
+      ]
     },
     {
       "id": "SEN-TOP",
@@ -679,16 +1542,42 @@
       "parentId": "ROOT",
       "status": "ESTIMATE",
       "purpose": "Emergency stop mushroom switch, external 4G LTE diversity antenna, and top occupancy sensing dome (secondary LiDAR/mmWave retention TBD).",
-      "dimensions_mm": "Top crown rear cluster (-180, 0, 1080)",
-      "center_mm": [-180.0, 0.0, 1080.0],
+      "dimensions_mm": "44 x 154 x 32 (Z=734..766)",
+      "center_mm": [
+        -175,
+        0,
+        750
+      ],
       "mass_kg": 0.45,
       "massBasis": "ESTIMATE",
       "specs": {
         "Safety": "Hardware E-Stop wired to STO / main 48V contactor",
         "Secondary Sensors": "LiDAR / mmWave presence radar retention TBD (UNVERIFIED)"
       },
-      "connections": ["ELC-PWR", "ELC-4G", "ELC-STM32"],
-      "explodeVector_mm": [-70, 0, 130]
+      "connections": [
+        "ELC-PWR",
+        "ELC-4G",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        -70,
+        0,
+        130
+      ],
+      "bounds_mm": {
+        "x": [
+          -197,
+          -153
+        ],
+        "y": [
+          -77,
+          77
+        ],
+        "z": [
+          734,
+          766
+        ]
+      }
     },
     {
       "id": "ELC-B2-ENC",
@@ -698,9 +1587,26 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Splash-proof IP65 upper-middle electronics compartment housing Jetson Orin Nano, STM32, and 4G modem completely above all chemical liquids.",
-      "dimensions_mm": "205 x 270 x 155 (X=-225..-20, Y=-135..+135, Z=675..830)",
-      "bounds_mm": { "x": [-225, -20], "y": [-135, 135], "z": [675, 830] },
-      "center_mm": [-122.5, 0.0, 752.5],
+      "dimensions_mm": "208 x 276 x 110 (Z=542..652)",
+      "bounds_mm": {
+        "x": [
+          -236,
+          -28
+        ],
+        "y": [
+          -138,
+          138
+        ],
+        "z": [
+          542,
+          652
+        ]
+      },
+      "center_mm": [
+        -132,
+        0,
+        597
+      ],
       "mass_kg": 0.65,
       "massBasis": "PARTIAL (Orin Nano 0.176 kg + carrier/STM32/4G/enclosure est.)",
       "specs": {
@@ -708,8 +1614,18 @@
         "Ingress Protection": "IP65 gasketed rear service hatch",
         "Legacy Note": "Raspberry Pi CM5 REMOVED in Rev 3.0"
       },
-      "connections": ["STR-02", "ELC-ORIN", "ELC-STM32", "ELC-4G", "ELC-PWR"],
-      "explodeVector_mm": [-120, 0, 80]
+      "connections": [
+        "STR-02",
+        "ELC-ORIN",
+        "ELC-STM32",
+        "ELC-4G",
+        "ELC-PWR"
+      ],
+      "explodeVector_mm": [
+        -120,
+        0,
+        80
+      ]
     },
     {
       "id": "ELC-ORIN",
@@ -719,8 +1635,12 @@
       "parentId": "ELC-B2-ENC",
       "status": "CONFIRMED",
       "purpose": "Primary AI & ROS 2 computer running SLAM, Nav2 navigation, in-memory fixture/stain vision, and whole-body coordination.",
-      "dimensions_mm": "100 x 79 x 35 mm module + heatsink inside Board 2 attic",
-      "center_mm": [-122.5, 45.0, 765.0],
+      "dimensions_mm": "100 x 100 x 56 (Z=586..642)",
+      "center_mm": [
+        -135,
+        56,
+        614
+      ],
       "mass_kg": 0.176,
       "massBasis": "DATASHEET / BOM (Orin Nano module + thermal assembly)",
       "specs": {
@@ -728,8 +1648,32 @@
         "Vision Inputs": "Dual Orbbec 335Le via Gigabit Ethernet PoE",
         "Privacy": "Processes inspection frames in RAM only; zero raw image storage"
       },
-      "connections": ["ELC-B2-ENC", "ELC-STM32", "ELC-4G", "CAM-V1", "ARM-CAM"],
-      "explodeVector_mm": [-140, 20, 110]
+      "connections": [
+        "ELC-B2-ENC",
+        "ELC-STM32",
+        "ELC-4G",
+        "CAM-V1",
+        "ARM-CAM"
+      ],
+      "explodeVector_mm": [
+        -140,
+        20,
+        110
+      ],
+      "bounds_mm": {
+        "x": [
+          -185,
+          -85
+        ],
+        "y": [
+          6,
+          106
+        ],
+        "z": [
+          586,
+          642
+        ]
+      }
     },
     {
       "id": "ELC-STM32",
@@ -739,8 +1683,12 @@
       "parentId": "ELC-B2-ENC",
       "status": "CONFIRMED",
       "purpose": "Deterministic real-time embedded controller managing CAN buses (arm + swerve pods), pump/valve interlocks, scrubber lift, and fail-closed camera shutter.",
-      "dimensions_mm": "90 x 65 x 18 mm PCB inside Board 2 attic",
-      "center_mm": [-122.5, -55.0, 755.0],
+      "dimensions_mm": "90 x 90 x 20 (Z=586..606)",
+      "center_mm": [
+        -133,
+        -61,
+        596
+      ],
       "mass_kg": null,
       "massBasis": "Included in Board 2 0.65 kg assembly",
       "specs": {
@@ -748,8 +1696,35 @@
         "Exact SKU": "STM32 variant & CAN topology TBD",
         "Safety Gate": "Controls fail-closed inspection shutter & base v=0 lock"
       },
-      "connections": ["ELC-B2-ENC", "ELC-ORIN", "ARM-J1", "MOB-SWL", "MOB-SWR", "CHM-PMP-L", "CHM-PMP-R", "ARM-SHT"],
-      "explodeVector_mm": [-140, -20, 110]
+      "connections": [
+        "ELC-B2-ENC",
+        "ELC-ORIN",
+        "ARM-J1",
+        "MOB-SWL",
+        "MOB-SWR",
+        "CHM-PMP-L",
+        "CHM-PMP-R",
+        "ARM-SHT"
+      ],
+      "explodeVector_mm": [
+        -140,
+        -20,
+        110
+      ],
+      "bounds_mm": {
+        "x": [
+          -178,
+          -88
+        ],
+        "y": [
+          -106,
+          -16
+        ],
+        "z": [
+          586,
+          606
+        ]
+      }
     },
     {
       "id": "ELC-4G",
@@ -759,16 +1734,42 @@
       "parentId": "ELC-B2-ENC",
       "status": "CONFIRMED",
       "purpose": "Cellular telemetry modem transmitting job logs, chemical/battery status, and fleet health alerts (never raw video or identifiable images).",
-      "dimensions_mm": "60 x 45 x 15 mm module inside Board 2 attic",
-      "center_mm": [-170.0, 0.0, 755.0],
+      "dimensions_mm": "42 x 88 x 24 (Z=588..612)",
+      "center_mm": [
+        -203,
+        0,
+        600
+      ],
       "mass_kg": null,
       "massBasis": "Included in Board 2 0.65 kg assembly",
       "specs": {
         "Role": "Remote fleet telemetry & alerts (CONFIRMED)",
         "Privacy Policy": "Job logs & diagnostics only; zero raw video"
       },
-      "connections": ["ELC-B2-ENC", "ELC-ORIN", "SEN-TOP"],
-      "explodeVector_mm": [-160, 0, 110]
+      "connections": [
+        "ELC-B2-ENC",
+        "ELC-ORIN",
+        "SEN-TOP"
+      ],
+      "explodeVector_mm": [
+        -160,
+        0,
+        110
+      ],
+      "bounds_mm": {
+        "x": [
+          -224,
+          -182
+        ],
+        "y": [
+          -44,
+          44
+        ],
+        "z": [
+          588,
+          612
+        ]
+      }
     },
     {
       "id": "ELC-PWR",
@@ -778,18 +1779,44 @@
       "parentId": "ROOT",
       "status": "ESTIMATE",
       "purpose": "Sealed middle-rear power distribution board routing 48 V battery power to the 6 arm actuators, 2 swerve pods, E-stop contactor, and DC-DC converters.",
-      "dimensions_mm": "130 x 250 x 70 (X=-245..-115, Y=-125..+125, Z=595..665)",
-      "bounds_mm": { "x": [-245, -115], "y": [-125, 125], "z": [595, 665] },
-      "center_mm": [-180.0, 0.0, 630.0],
-      "mass_kg": 2.40,
+      "dimensions_mm": "124 x 220 x 44 (Z=504..548)",
+      "bounds_mm": {
+        "x": [
+          -226,
+          -102
+        ],
+        "y": [
+          -110,
+          110
+        ],
+        "z": [
+          504,
+          548
+        ]
+      },
+      "center_mm": [
+        -164,
+        0,
+        526
+      ],
+      "mass_kg": 2.4,
       "massBasis": "ESTIMATE (PDU, contactor, DC-DC bucks & main harness)",
       "specs": {
         "48 V Direct Buses": "6x RobStride arm actuators + 2x Swerve pods",
         "Safety": "Hardware E-Stop / STO contactor & overcurrent protection",
         "Board 1 Split": "TBD in formal Board 1/2 ICD"
       },
-      "connections": ["PWR-BAT", "ELC-DCDC", "ELC-B2-ENC", "SEN-TOP"],
-      "explodeVector_mm": [-130, 0, 35]
+      "connections": [
+        "PWR-BAT",
+        "ELC-DCDC",
+        "ELC-B2-ENC",
+        "SEN-TOP"
+      ],
+      "explodeVector_mm": [
+        -130,
+        0,
+        35
+      ]
     },
     {
       "id": "ELC-DCDC",
@@ -799,16 +1826,43 @@
       "parentId": "ELC-PWR",
       "status": "PROPOSED",
       "purpose": "Isolated step-down DC-DC converters supplying regulated 24 V / 12 V / 5 V rails to Board 2 (Orin Nano, STM32, 4G), PoE cameras, pumps, solenoids, and scrubber lift.",
-      "dimensions_mm": "Twin finned brick converters on PDU tray (Z=605..655)",
-      "center_mm": [-165.0, 55.0, 630.0],
+      "dimensions_mm": "82 x 90 x 28 (Z=516..544)",
+      "center_mm": [
+        -169,
+        53,
+        530
+      ],
       "mass_kg": null,
       "massBasis": "Included in ELC-PWR 2.40 kg estimate",
       "specs": {
         "Input": "48 V nominal (LiFePO4 pack)",
         "Outputs": "Regulated low-voltage rails for compute, PoE & fluidics (PROPOSED)"
       },
-      "connections": ["ELC-PWR", "ELC-B2-ENC", "CHM-PMP-L", "CHM-PMP-R"],
-      "explodeVector_mm": [-145, 25, 45]
+      "connections": [
+        "ELC-PWR",
+        "ELC-B2-ENC",
+        "CHM-PMP-L",
+        "CHM-PMP-R"
+      ],
+      "explodeVector_mm": [
+        -145,
+        25,
+        45
+      ],
+      "bounds_mm": {
+        "x": [
+          -210,
+          -128
+        ],
+        "y": [
+          8,
+          98
+        ],
+        "z": [
+          516,
+          544
+        ]
+      }
     },
     {
       "id": "CHM-PMP-L",
@@ -818,9 +1872,26 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Dedicated left-side pumps, check valves, and solenoid valves for T1 Neutral Detergent and T3 Acid Descaler (Viton/PTFE acid-rated). Completely isolated from Right bay.",
-      "dimensions_mm": "210 x 140 x 90 (X=-175..+35, Y=+35..+175, Z=495..585)",
-      "bounds_mm": { "x": [-175, 35], "y": [35, 175], "z": [495, 585] },
-      "center_mm": [-70.0, 105.0, 540.0],
+      "dimensions_mm": "173 x 130 x 62 (Z=496..558)",
+      "bounds_mm": {
+        "x": [
+          -155,
+          18
+        ],
+        "y": [
+          32,
+          162
+        ],
+        "z": [
+          496,
+          558
+        ]
+      },
+      "center_mm": [
+        -68.5,
+        97,
+        527
+      ],
       "mass_kg": 0.75,
       "massBasis": "ESTIMATE (half of 1.50 kg CHM-PMP total)",
       "specs": {
@@ -828,8 +1899,17 @@
         "Pump 3": "T3 Acid Descaler (Viton/PTFE wetted parts) -> Bowl/urinal scale",
         "Safety Segregation": "Zero shared manifold with T2 HOCl (opposite side of robot)"
       },
-      "connections": ["TNK-T1", "TNK-T3", "RTE-CHEM-L", "SCR-SPRAY"],
-      "explodeVector_mm": [-30, 130, 20]
+      "connections": [
+        "TNK-T1",
+        "TNK-T3",
+        "RTE-CHEM-L",
+        "SCR-SPRAY"
+      ],
+      "explodeVector_mm": [
+        -30,
+        130,
+        20
+      ]
     },
     {
       "id": "CHM-PMP-R",
@@ -839,9 +1919,26 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Dedicated right-side pumps, check valves, and solenoid valves for T2 HOCl Disinfectant and T4 Glass Cleaner. Completely isolated from Left Acid manifold.",
-      "dimensions_mm": "210 x 140 x 90 (X=-175..+35, Y=-175..-35, Z=495..585)",
-      "bounds_mm": { "x": [-175, 35], "y": [-175, -35], "z": [495, 585] },
-      "center_mm": [-70.0, -105.0, 540.0],
+      "dimensions_mm": "173 x 130 x 62 (Z=496..558)",
+      "bounds_mm": {
+        "x": [
+          -155,
+          18
+        ],
+        "y": [
+          -162,
+          -32
+        ],
+        "z": [
+          496,
+          558
+        ]
+      },
+      "center_mm": [
+        -68.5,
+        -97,
+        527
+      ],
       "mass_kg": 0.75,
       "massBasis": "ESTIMATE (half of 1.50 kg CHM-PMP total)",
       "specs": {
@@ -849,85 +1946,244 @@
         "Pump 4": "T4 Glass Cleaner -> Mirror/glass mist line",
         "Safety Segregation": "Physically separated from Acid (T3) across central spine"
       },
-      "connections": ["TNK-T2", "TNK-T4", "RTE-CHEM-R"],
-      "explodeVector_mm": [-30, -130, 20]
+      "connections": [
+        "TNK-T2",
+        "TNK-T4",
+        "RTE-CHEM-R"
+      ],
+      "explodeVector_mm": [
+        -30,
+        -130,
+        20
+      ]
     },
     {
       "id": "POD-TRAY",
-      "name": "Cleaning Pods Recessed Front-Chest Drip Bay",
-      "tooltip": "3-POD RECESSED DRIP BAY & DRAIN CATCH",
+      "name": "Tool Pod Bay, Holding Rail Bar & Water Rinse Header",
+      "tooltip": "4-BOX WATER RINSE BAY & OVERHEAD HOLDING RAIL BAR",
       "subsystem": "Cleaning Pods",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Recessed front-chest mounting tray (Z=495..510) housing the 3 colour-coded pods with an isolated gravity drain catch.",
-      "dimensions_mm": "125 x 330 x 120 bay (X=+170..+295, Y=-165..+165, Z=495..615)",
-      "bounds_mm": { "x": [170, 295], "y": [-165, 165], "z": [495, 615] },
-      "center_mm": [232.5, 0.0, 505.0],
-      "mass_kg": 0.50,
-      "massBasis": "ESTIMATE (part of 1.40 kg POD-3X)",
-      "specs": {
-        "Legacy Note": "Replaces Rev 2.0 shared self-wash vortex cup",
-        "Arm Access": "Stowed arm sits 166 mm above pods; J1 yaw 0/+/-24 deg dips tool into pods"
+      "purpose": "Recessed right-front deck housing 4 sized water-filled brush rinsing boxes (POD-1..4), an overhead stainless holding rail bar, and a clean-water refill header from TNK-CW.",
+      "dimensions_mm": "222 x 178 x 147 (Z=470..617)",
+      "bounds_mm": {
+        "x": [
+          60,
+          282
+        ],
+        "y": [
+          -188,
+          -10
+        ],
+        "z": [
+          470,
+          617
+        ]
       },
-      "connections": ["POD-1", "POD-2", "POD-3", "STR-02"],
-      "explodeVector_mm": [140, 0, 15]
+      "center_mm": [
+        171,
+        -99,
+        543.5
+      ],
+      "mass_kg": 0.65,
+      "massBasis": "ESTIMATE (tray, holding rail bar & rinse manifold)",
+      "specs": {
+        "Holding Bar": "Brushed stainless steel locking rail across all 4 pods + rear grab bar on shell",
+        "Refill Feed": "Automatic clean-water rinse refill header linked to 15 L TNK-CW"
+      },
+      "connections": [
+        "POD-1",
+        "POD-2",
+        "POD-3",
+        "POD-4",
+        "TNK-CW",
+        "STR-02"
+      ],
+      "explodeVector_mm": [
+        140,
+        -50,
+        25
+      ]
     },
     {
       "id": "POD-1",
-      "name": "Cleaning Pod 1 — Left (Colour-Coded)",
-      "tooltip": "CLEANING POD 1 (LEFT — COLOUR-CODED)",
+      "name": "Brush Box 1 — Sink Pad Water Tank (Compact 0.35 L)",
+      "tooltip": "POD 1 · COMPACT WATER RINSE BOX (SINK PAD)",
       "subsystem": "Cleaning Pods",
       "parentId": "POD-TRAY",
-      "status": "CONFIRMED",
-      "purpose": "First of three dedicated colour-coded tool/rinse pods preventing cross-contamination between washroom zones (exact chemical-to-pod mapping TBD).",
-      "dimensions_mm": "95 x 90 x 105 mm (X=+185..+280, Y=+65..+155, Z=508..613)",
-      "center_mm": [232.5, 110.0, 560.0],
-      "mass_kg": 0.30,
-      "massBasis": "ESTIMATE (part of 1.40 kg POD-3X)",
+      "status": "PROPOSED",
+      "purpose": "Compact clear-walled water tank sized specifically for the small contoured Sink Scrubber Pad (blue); rinses pad and refills from TNK-CW.",
+      "dimensions_mm": "72 x 72 x 122 (Z=486..608)",
+      "center_mm": [
+        138,
+        -52,
+        547
+      ],
+      "mass_kg": 0.3,
+      "massBasis": "ESTIMATE",
       "specs": {
-        "Pod Count": "3 colour-coded pods (CONFIRMED)",
-        "Chemical Mapping": "Pod-to-chemical assignment TBD (UNVERIFIED)"
+        "Rinse Tank": "0.35 L auto-refilling water rinse box (small box for small pad)",
+        "Colour code": "Blue"
       },
-      "connections": ["POD-TRAY", "ARM-TOOL"],
-      "explodeVector_mm": [165, 35, 30]
+      "connections": [
+        "POD-TRAY",
+        "ARM-TOOL",
+        "TNK-CW"
+      ],
+      "explodeVector_mm": [
+        130,
+        -20,
+        45
+      ],
+      "bounds_mm": {
+        "x": [
+          102,
+          174
+        ],
+        "y": [
+          -88,
+          -16
+        ],
+        "z": [
+          486,
+          608
+        ]
+      }
     },
     {
       "id": "POD-2",
-      "name": "Cleaning Pod 2 — Center (Colour-Coded)",
-      "tooltip": "CLEANING POD 2 (CENTER — COLOUR-CODED)",
+      "name": "Brush Box 2 — WC Bowl Brush Water Tank (Large 0.75 L)",
+      "tooltip": "POD 2 · DEEP WATER RINSE BOX (BIG WC BRUSH)",
       "subsystem": "Cleaning Pods",
       "parentId": "POD-TRAY",
-      "status": "CONFIRMED",
-      "purpose": "Second of three dedicated colour-coded tool/rinse pods in the front-chest bay (exact chemical-to-pod mapping TBD).",
-      "dimensions_mm": "95 x 90 x 105 mm (X=+185..+280, Y=-45..+45, Z=508..613)",
-      "center_mm": [232.5, 0.0, 560.0],
-      "mass_kg": 0.30,
-      "massBasis": "ESTIMATE (part of 1.40 kg POD-3X)",
+      "status": "PROPOSED",
+      "purpose": "Large deep polycarbonate water-filled soaking box sized for the big elongated WC Bowl Brush (red); refills clean rinse water after each washroom cycle.",
+      "dimensions_mm": "94 x 88 x 160 (Z=474..634)",
+      "center_mm": [
+        228,
+        -142,
+        554
+      ],
+      "mass_kg": 0.4,
+      "massBasis": "ESTIMATE",
       "specs": {
-        "Pod Count": "3 colour-coded pods (CONFIRMED)",
-        "Chemical Mapping": "Pod-to-chemical assignment TBD (UNVERIFIED)"
+        "Rinse Tank": "0.75 L deep soaking water box (big box for large WC brush)",
+        "Colour code": "Red"
       },
-      "connections": ["POD-TRAY", "ARM-TOOL"],
-      "explodeVector_mm": [175, 0, 30]
+      "connections": [
+        "POD-TRAY",
+        "ARM-TOOL",
+        "TNK-CW"
+      ],
+      "explodeVector_mm": [
+        195,
+        -90,
+        45
+      ],
+      "bounds_mm": {
+        "x": [
+          181,
+          275
+        ],
+        "y": [
+          -186,
+          -98
+        ],
+        "z": [
+          474,
+          634
+        ]
+      }
     },
     {
       "id": "POD-3",
-      "name": "Cleaning Pod 3 — Right (Colour-Coded)",
-      "tooltip": "CLEANING POD 3 (RIGHT — COLOUR-CODED)",
+      "name": "Brush Box 3 — Urinal Brush Water Tank (Medium 0.50 L)",
+      "tooltip": "POD 3 · MEDIUM WATER RINSE BOX (URINAL BRUSH)",
       "subsystem": "Cleaning Pods",
       "parentId": "POD-TRAY",
-      "status": "CONFIRMED",
-      "purpose": "Third of three dedicated colour-coded tool/rinse pods in the front-chest bay (exact chemical-to-pod mapping TBD).",
-      "dimensions_mm": "95 x 90 x 105 mm (X=+185..+280, Y=-155..-65, Z=508..613)",
-      "center_mm": [232.5, -110.0, 560.0],
-      "mass_kg": 0.30,
-      "massBasis": "ESTIMATE (part of 1.40 kg POD-3X)",
+      "status": "PROPOSED",
+      "purpose": "Medium-tall water-filled rinsing tank storing the curved crescent Urinal Brush (teal); rinses brush head and refills automatically after bathroom use.",
+      "dimensions_mm": "82 x 84 x 143 (Z=480..623)",
+      "center_mm": [
+        140,
+        -142,
+        551.5
+      ],
+      "mass_kg": 0.35,
+      "massBasis": "ESTIMATE",
       "specs": {
-        "Pod Count": "3 colour-coded pods (CONFIRMED)",
-        "Chemical Mapping": "Pod-to-chemical assignment TBD (UNVERIFIED)"
+        "Rinse Tank": "0.50 L medium water rinse tank (urinal brush)",
+        "Colour code": "Teal / Green"
       },
-      "connections": ["POD-TRAY", "ARM-TOOL"],
-      "explodeVector_mm": [165, -35, 30]
+      "connections": [
+        "POD-TRAY",
+        "ARM-TOOL",
+        "TNK-CW"
+      ],
+      "explodeVector_mm": [
+        130,
+        -90,
+        45
+      ],
+      "bounds_mm": {
+        "x": [
+          99,
+          181
+        ],
+        "y": [
+          -184,
+          -100
+        ],
+        "z": [
+          480,
+          623
+        ]
+      }
+    },
+    {
+      "id": "POD-4",
+      "name": "Brush Box 4 — Mirror Squeegee Water Tank (Wide 0.30 L)",
+      "tooltip": "POD 4 · WIDE SLIM WATER RINSE BOX (SQUEEGEE)",
+      "subsystem": "Cleaning Pods",
+      "parentId": "POD-TRAY",
+      "status": "PROPOSED",
+      "purpose": "Wide, slim-profile clear water rinsing slot tailored for the wide rubber Mirror & Glass Squeegee blade; refills from TNK-CW after bathroom use.",
+      "dimensions_mm": "104 x 52 x 120 (Z=490..610)",
+      "center_mm": [
+        226,
+        -48,
+        550
+      ],
+      "mass_kg": 0.28,
+      "massBasis": "ESTIMATE",
+      "specs": {
+        "Rinse Tank": "0.30 L wide slim water rinse box (squeegee blade)",
+        "Colour code": "Teal / Stainless"
+      },
+      "connections": [
+        "POD-TRAY",
+        "ARM-TOOL",
+        "TNK-CW"
+      ],
+      "explodeVector_mm": [
+        195,
+        -20,
+        45
+      ],
+      "bounds_mm": {
+        "x": [
+          174,
+          278
+        ],
+        "y": [
+          -74,
+          -22
+        ],
+        "z": [
+          490,
+          610
+        ]
+      }
     },
     {
       "id": "PWR-BAT",
@@ -937,10 +2193,27 @@
       "parentId": "ROOT",
       "status": "CONFIRMED",
       "purpose": "Shared robot-wide 48 V, 30 Ah (~1.44-1.54 kWh) battery pack positioned low and rearward as ballast balancing the front scrubber and upper arm.",
-      "dimensions_mm": "165 x 310 x 180 (X=-270..-105, Y=-155..+155, Z=85..265)",
-      "bounds_mm": { "x": [-270, -105], "y": [-155, 155], "z": [85, 265] },
-      "center_mm": [-187.5, 0.0, 175.0],
-      "mass_kg": 12.00,
+      "dimensions_mm": "212 x 257 x 57 (Z=172..229)",
+      "bounds_mm": {
+        "x": [
+          -226,
+          -14
+        ],
+        "y": [
+          -141,
+          116
+        ],
+        "z": [
+          172,
+          229
+        ]
+      },
+      "center_mm": [
+        -120,
+        -12.5,
+        200.5
+      ],
+      "mass_kg": 12,
       "massBasis": "ESTIMATE (typical 48-51.2V 30Ah LiFePO4 10-14 kg)",
       "specs": {
         "Electrical Rating": "48 V, 30 Ah (~1.44-1.54 kWh) — CONFIRMED",
@@ -948,8 +2221,17 @@
         "Protection": "Sealed tray beneath sloped Z=270 mm drip shield",
         "Service": "Rear slide-out service door"
       },
-      "connections": ["PWR-BAT-BRK", "PWR-BAT-CON", "ELC-PWR", "STR-01"],
-      "explodeVector_mm": [-150, 0, -20]
+      "connections": [
+        "PWR-BAT-BRK",
+        "PWR-BAT-CON",
+        "ELC-PWR",
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        -150,
+        0,
+        -20
+      ]
     },
     {
       "id": "PWR-BAT-BRK",
@@ -959,15 +2241,40 @@
       "parentId": "PWR-BAT",
       "status": "PROPOSED",
       "purpose": "Structural tray rails and hold-down brackets securing the 12 kg battery pack to the lower chassis with rear slide-out serviceability.",
-      "dimensions_mm": "180 x 330 x 25 base tray + side clamps",
-      "center_mm": [-187.5, 0.0, 95.0],
+      "dimensions_mm": "206 x 259 x 20 (Z=170..190)",
+      "center_mm": [
+        -121,
+        -12.5,
+        180
+      ],
       "mass_kg": null,
       "massBasis": "Included in STR-01 / PWR-BAT allowance",
       "specs": {
         "Service Access": "Rear door slide-out rail interface (PROPOSED)"
       },
-      "connections": ["PWR-BAT", "STR-01"],
-      "explodeVector_mm": [-130, 0, -35]
+      "connections": [
+        "PWR-BAT",
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        -130,
+        0,
+        -35
+      ],
+      "bounds_mm": {
+        "x": [
+          -224,
+          -18
+        ],
+        "y": [
+          -142,
+          117
+        ],
+        "z": [
+          170,
+          190
+        ]
+      }
     },
     {
       "id": "PWR-BAT-CON",
@@ -977,110 +2284,231 @@
       "parentId": "PWR-BAT",
       "status": "PROPOSED",
       "purpose": "High-current 48 V DC disconnect plug, fuse block, and BMS CAN/telemetry interface feeding the middle Power Distribution bay.",
-      "dimensions_mm": "Top-front battery header (X=-135, Y=0, Z=255)",
-      "center_mm": [-135.0, 0.0, 255.0],
+      "dimensions_mm": "24 x 60 x 14 (Z=216..230)",
+      "center_mm": [
+        -32,
+        -2,
+        223
+      ],
       "mass_kg": null,
       "massBasis": "Included in ELC-PWR / PWR-BAT",
       "specs": {
         "BMS & Charging": "Cell chemistry, BMS limits & dock charge pins TBD (UNVERIFIED)"
       },
-      "connections": ["PWR-BAT", "ELC-PWR", "RTE-POWER"],
-      "explodeVector_mm": [-130, 0, 10]
+      "connections": [
+        "PWR-BAT",
+        "ELC-PWR",
+        "RTE-POWER"
+      ],
+      "explodeVector_mm": [
+        -130,
+        0,
+        10
+      ],
+      "bounds_mm": {
+        "x": [
+          -44,
+          -20
+        ],
+        "y": [
+          -32,
+          28
+        ],
+        "z": [
+          216,
+          230
+        ]
+      }
     },
     {
       "id": "TNK-T1",
-      "name": "Tank T1 — Neutral Detergent (6 L)",
-      "tooltip": "T1 – NEUTRAL DETERGENT – 6 L (PROVISIONAL)",
+      "name": "Tank T2 — Neutral Cleaner (7 L)",
+      "tooltip": "T2 NEUTRAL CLEANER 7 L",
       "subsystem": "Chemical System",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Primary floor-scrubbing and general washbasin/toilet-exterior neutral detergent RTU reservoir.",
-      "dimensions_mm": "215 x 165 x 205 (7.27 L box; X=-190..+25, Y=+22..+187, Z=275..480)",
-      "bounds_mm": { "x": [-190, 25], "y": [22, 187], "z": [275, 480] },
-      "center_mm": [-82.5, 104.5, 377.5],
-      "mass_kg": 6.45,
-      "massBasis": "6.00 kg liquid ESTIMATE (1.0 kg/L proxy) + ~0.45 kg HDPE tank/bracket",
-      "specs": {
-        "Chemical": "Neutral Detergent (Pre-diluted RTU)",
-        "Capacity": "6.0 L working volume (PROVISIONAL — 7.27 L outer envelope)",
-        "Location": "Left Bay (+Y) Rear, Z = 275..480 mm",
-        "Intended Surfaces": "Washroom floor (scrubber), washbasins, toilet seat/exterior",
-        "Connected Pump/Outlet": "Left Pump 1 -> Line 1 -> Scrubber spray bar & front outlet",
-        "10-Day Finding": "Empties in ~3.4 days in Medium Public (B1, 25 m2 x 2/day)"
+      "purpose": "Primary floor-scrubbing and sink/mirror neutral detergent reservoir (7.0 L capacity).",
+      "dimensions_mm": "246 x 172 x 193 (Z=238..431)",
+      "bounds_mm": {
+        "x": [
+          -28,
+          218
+        ],
+        "y": [
+          16,
+          188
+        ],
+        "z": [
+          238,
+          431
+        ]
       },
-      "connections": ["CHM-PMP-L", "RTE-CHEM-L", "STR-SPINE"],
-      "explodeVector_mm": [-30, 120, 0]
+      "center_mm": [
+        95,
+        102,
+        334.5
+      ],
+      "mass_kg": 7.45,
+      "massBasis": "7.00 kg liquid ESTIMATE (1.0 kg/L proxy) + ~0.45 kg HDPE tank/bracket",
+      "specs": {
+        "Capacity": "7.0 L modelled liquid",
+        "Spray Force": "3.2 bar Wide Fan Wash (cal. 18 mL/s)",
+        "Intended Surfaces": "Floor, sink, mirror (with contoured pad / squeegee)"
+      },
+      "connections": [
+        "CHM-PMP-L",
+        "RTE-CHEM-L",
+        "STR-SPINE",
+        "DSP-TANKS"
+      ],
+      "explodeVector_mm": [
+        -30,
+        120,
+        0
+      ]
     },
     {
       "id": "TNK-T2",
-      "name": "Tank T2 — HOCl Disinfectant (7 L)",
-      "tooltip": "T2 – HOCL DISINFECTANT – 7 L (PROVISIONAL)",
+      "name": "Tank T3 — HOCl Sanitizer (6 L)",
+      "tooltip": "T3 HCOL SANITIZER 6 L (ISOLATED)",
       "subsystem": "Chemical System",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Hypochlorous acid (HOCl) sanitizing mist reservoir for touch surfaces. Strictly isolated on Right (-Y) bay opposite Acid T3.",
-      "dimensions_mm": "230 x 165 x 210 (7.97 L box; X=-205..+25, Y=-187..-22, Z=275..485)",
-      "bounds_mm": { "x": [-205, 25], "y": [-187, -22], "z": [275, 485] },
-      "center_mm": [-90.0, -104.5, 380.0],
-      "mass_kg": 7.50,
-      "massBasis": "7.00 kg liquid ESTIMATE (1.0 kg/L proxy) + ~0.50 kg UV-opaque HDPE tank",
-      "specs": {
-        "Chemical": "HOCl Disinfectant (Pre-diluted RTU)",
-        "Capacity": "7.0 L working volume (PROVISIONAL — 7.97 L outer envelope)",
-        "Location": "Right Bay (-Y) Rear, Z = 275..485 mm",
-        "Intended Surfaces": "Sanitizing mist on washbasins, taps, toilet touch surfaces, urinals",
-        "Connected Pump/Outlet": "Right Pump 2 -> Line 2 -> Dedicated HOCl outlet",
-        "Safety Segregation": "ISOLATED from Acid (T3) across 44 mm spine; zero shared manifolds"
+      "purpose": "Hypochlorous acid (HOCl) sanitizing reservoir (6.0 L) for urinals and high-touch surfaces. Strictly isolated on Right (-Y) bay opposite Acid T3.",
+      "dimensions_mm": "246 x 172 x 179 (Z=238..417)",
+      "bounds_mm": {
+        "x": [
+          -28,
+          218
+        ],
+        "y": [
+          -188,
+          -16
+        ],
+        "z": [
+          238,
+          417
+        ]
       },
-      "connections": ["CHM-PMP-R", "RTE-CHEM-R", "STR-SPINE"],
-      "explodeVector_mm": [-30, -120, 0]
+      "center_mm": [
+        95,
+        -102,
+        327.5
+      ],
+      "mass_kg": 6.5,
+      "massBasis": "6.00 kg liquid ESTIMATE (1.0 kg/L proxy) + ~0.50 kg UV-opaque HDPE tank",
+      "specs": {
+        "Capacity": "6.0 L modelled liquid",
+        "Spray Force": "2.5 bar Broad Sanitizing Mist (cal. 20 mL/s)",
+        "Intended Surfaces": "Urinal bowl & high-touch surfaces",
+        "Segregation": "Right side only; NEVER mixed with Acid Descaler"
+      },
+      "connections": [
+        "CHM-PMP-R",
+        "RTE-CHEM-R",
+        "STR-SPINE",
+        "DSP-TANKS"
+      ],
+      "explodeVector_mm": [
+        -30,
+        -120,
+        0
+      ]
     },
     {
       "id": "TNK-T3",
-      "name": "Tank T3 — Acid Descaler (2 L)",
-      "tooltip": "T3 – ACID DESCALER – 2 L (PROVISIONAL · ISOLATED)",
+      "name": "Tank T4 — Acid Descaler (2 L)",
+      "tooltip": "T4 ACID DESCALER 2 L (ISOLATED)",
       "subsystem": "Chemical System",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Acid descaler RTU reservoir for interior toilet bowl and urinal urine-scale removal. Strictly isolated on Left (+Y) bay.",
-      "dimensions_mm": "105 x 150 x 155 (2.44 L box; X=+40..+145, Y=+22..+172, Z=235..390)",
-      "bounds_mm": { "x": [40, 145], "y": [22, 172], "z": [235, 390] },
-      "center_mm": [92.5, 97.0, 312.5],
-      "mass_kg": 2.45,
-      "massBasis": "2.00 kg liquid proxy (SDS SG TBD) + ~0.45 kg tank/Viton fittings",
-      "specs": {
-        "Chemical": "Acid Descaler (Pre-diluted RTU; SDS SG TBD)",
-        "Capacity": "2.0 L working volume (PROVISIONAL — 2.44 L outer envelope)",
-        "Location": "Left Bay (+Y) Front, Z = 235..390 mm",
-        "Intended Surfaces": "Interior Western toilet bowl/under-rim & urinal bowl/drain scale only",
-        "Connected Pump/Outlet": "Left Pump 3 (Viton/PTFE) -> Line 3 -> Dedicated Acid nozzle",
-        "Safety Segregation": "NEVER mix with HOCl (T2) — prevents toxic chlorine gas"
+      "purpose": "Acid descaler reservoir (2.0 L) for interior WC bowl and heavy mineral scale. Strictly isolated on Left (+Y) bay.",
+      "dimensions_mm": "246 x 172 x 79 (Z=424..503)",
+      "bounds_mm": {
+        "x": [
+          -28,
+          218
+        ],
+        "y": [
+          16,
+          188
+        ],
+        "z": [
+          424,
+          503
+        ]
       },
-      "connections": ["CHM-PMP-L", "RTE-CHEM-L", "STR-SPINE"],
-      "explodeVector_mm": [30, 120, 0]
+      "center_mm": [
+        95,
+        102,
+        463.5
+      ],
+      "mass_kg": 2.45,
+      "massBasis": "2.00 kg liquid proxy (SDS SG TBD) + ~0.45 kg PTFE/Viton tank",
+      "specs": {
+        "Capacity": "2.0 L modelled liquid",
+        "Spray Force": "4.5 bar Focused Gel/Stream (cal. 15 mL/s)",
+        "Intended Surfaces": "WC interior bowl & heavy mineral scale",
+        "Segregation": "Left side only; NEVER mixed with HOCl"
+      },
+      "connections": [
+        "CHM-PMP-L",
+        "RTE-CHEM-L",
+        "STR-SPINE",
+        "DSP-TANKS"
+      ],
+      "explodeVector_mm": [
+        30,
+        120,
+        0
+      ]
     },
     {
       "id": "TNK-T4",
-      "name": "Tank T4 — Glass Cleaner (1 L)",
-      "tooltip": "T4 – GLASS CLEANER – 1 L (PROVISIONAL)",
+      "name": "Tank T5 — Fragrance (1 L)",
+      "tooltip": "T5 FRAGRANCE 1 L",
       "subsystem": "Chemical System",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Dedicated glass/mirror cleaner RTU reservoir for washroom mirrors and polished glass partitions.",
-      "dimensions_mm": "90 x 140 x 120 (1.51 L box; X=+45..+135, Y=-162..-22, Z=235..355)",
-      "bounds_mm": { "x": [45, 135], "y": [-162, -22], "z": [235, 355] },
-      "center_mm": [90.0, -92.0, 295.0],
-      "mass_kg": 1.40,
-      "massBasis": "1.00 kg liquid ESTIMATE + ~0.40 kg HDPE tank/bracket",
-      "specs": {
-        "Chemical": "Glass Cleaner (Pre-diluted RTU)",
-        "Capacity": "1.0 L working volume (PROVISIONAL — 1.51 L outer envelope)",
-        "Location": "Right Bay (-Y) Front, Z = 235..355 mm",
-        "Intended Surfaces": "Washroom mirrors & glass surfaces",
-        "Connected Pump/Outlet": "Right Pump 4 -> Line 4 -> Dedicated Glass mist nozzle"
+      "purpose": "Deodorizing fragrance concentrate (1.0 L) metered at low pressure after sanitation.",
+      "dimensions_mm": "246 x 172 x 65 (Z=410..475)",
+      "bounds_mm": {
+        "x": [
+          -28,
+          218
+        ],
+        "y": [
+          -188,
+          -16
+        ],
+        "z": [
+          410,
+          475
+        ]
       },
-      "connections": ["CHM-PMP-R", "RTE-CHEM-R", "STR-SPINE"],
-      "explodeVector_mm": [30, -120, 0]
+      "center_mm": [
+        95,
+        -102,
+        442.5
+      ],
+      "mass_kg": 1.4,
+      "massBasis": "1.00 kg liquid ESTIMATE + ~0.40 kg HDPE bottle",
+      "specs": {
+        "Capacity": "1.0 L modelled liquid",
+        "Spray Force": "1.4 bar Light Deodorizing Plume (cal. 5 mL/s)",
+        "Intended Surfaces": "Washroom air & floor finishing pass"
+      },
+      "connections": [
+        "CHM-PMP-R",
+        "RTE-CHEM-R",
+        "STR-SPINE",
+        "DSP-TANKS"
+      ],
+      "explodeVector_mm": [
+        30,
+        -120,
+        0
+      ]
     },
     {
       "id": "RTE-POWER",
@@ -1090,15 +2518,43 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Armored 48 V DC power harness routing from battery connector to Power Distribution bay, upward through structural mast to arm actuators, and downward to swerve pods/scrubber.",
-      "dimensions_mm": "Multi-branch conduit inside rear & mast channels",
-      "center_mm": [-80.0, 40.0, 560.0],
+      "dimensions_mm": "201 x 260 x 573 (Z=159..732)",
+      "center_mm": [
+        -64.5,
+        0,
+        445.5
+      ],
       "mass_kg": null,
       "massBasis": "Included in ELC-PWR / ARM-L1 allowances",
       "specs": {
         "Isolation": "Routed above/behind chemical drip zones inside protective conduit"
       },
-      "connections": ["PWR-BAT-CON", "ELC-PWR", "ARM-J1", "MOB-SWL", "MOB-SWR"],
-      "explodeVector_mm": [-40, 35, 30]
+      "connections": [
+        "PWR-BAT-CON",
+        "ELC-PWR",
+        "ARM-J1",
+        "MOB-SWL",
+        "MOB-SWR"
+      ],
+      "explodeVector_mm": [
+        -40,
+        35,
+        30
+      ],
+      "bounds_mm": {
+        "x": [
+          -165,
+          36
+        ],
+        "y": [
+          -130,
+          130
+        ],
+        "z": [
+          159,
+          732
+        ]
+      }
     },
     {
       "id": "RTE-DATA",
@@ -1108,16 +2564,46 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Gigabit Ethernet PoE (M12) lines to both Orbbec 335Le cameras and dual CAN buses linking STM32 to the 6 arm actuators and 2 swerve pods.",
-      "dimensions_mm": "Shielded data loom from Board 2 attic",
-      "center_mm": [20.0, -40.0, 820.0],
+      "dimensions_mm": "350 x 174 x 573 (Z=159..732)",
+      "center_mm": [
+        77,
+        -34,
+        445.5
+      ],
       "mass_kg": null,
       "massBasis": "Included in Board 2 / Mast harness",
       "specs": {
         "Camera Links": "IP67 PoE M12 Ethernet (replaces fragile USB-C)",
         "Control Links": "Real-time CAN bus from STM32"
       },
-      "connections": ["ELC-ORIN", "ELC-STM32", "CAM-V1", "ARM-CAM", "ARM-J1", "MOB-SWL", "MOB-SWR"],
-      "explodeVector_mm": [20, -35, 50]
+      "connections": [
+        "ELC-ORIN",
+        "ELC-STM32",
+        "CAM-V1",
+        "ARM-CAM",
+        "ARM-J1",
+        "MOB-SWL",
+        "MOB-SWR"
+      ],
+      "explodeVector_mm": [
+        20,
+        -35,
+        50
+      ],
+      "bounds_mm": {
+        "x": [
+          -98,
+          252
+        ],
+        "y": [
+          -121,
+          53
+        ],
+        "z": [
+          159,
+          732
+        ]
+      }
     },
     {
       "id": "RTE-CHEM-L",
@@ -1127,16 +2613,43 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Left-side chemical tubing connecting T1 (Detergent) to Pump 1 -> Scrubber/Front Outlet, and T3 (Acid) via PTFE tubing to Pump 3 -> Dedicated Acid Nozzle.",
-      "dimensions_mm": "Left bay fluid routing (Y > +22 mm)",
-      "center_mm": [-30.0, 130.0, 460.0],
+      "dimensions_mm": "345 x 169 x 678 (Z=54..732)",
+      "center_mm": [
+        64.5,
+        89.5,
+        393
+      ],
       "mass_kg": null,
       "massBasis": "Included in CHM-PMP allowance",
       "specs": {
         "Acid Tubing": "PTFE / Viton chemical-resistant line for T3",
         "Segregation": "Strictly confined to +Y side; never crosses spine to HOCl"
       },
-      "connections": ["TNK-T1", "TNK-T3", "CHM-PMP-L", "SCR-SPRAY"],
-      "explodeVector_mm": [-20, 145, 10]
+      "connections": [
+        "TNK-T1",
+        "TNK-T3",
+        "CHM-PMP-L",
+        "SCR-SPRAY"
+      ],
+      "explodeVector_mm": [
+        -20,
+        145,
+        10
+      ],
+      "bounds_mm": {
+        "x": [
+          -108,
+          237
+        ],
+        "y": [
+          5,
+          174
+        ],
+        "z": [
+          54,
+          732
+        ]
+      }
     },
     {
       "id": "RTE-CHEM-R",
@@ -1146,28 +2659,71 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Right-side chemical tubing connecting T2 (HOCl) to Pump 2 -> Dedicated HOCl Outlet, and T4 (Glass) to Pump 4 -> Dedicated Glass Outlet.",
-      "dimensions_mm": "Right bay fluid routing (Y < -22 mm)",
-      "center_mm": [-30.0, -130.0, 460.0],
+      "dimensions_mm": "140 x 100 x 325 (Z=407..732)",
+      "center_mm": [
+        -38,
+        -51,
+        569.5
+      ],
       "mass_kg": null,
       "massBasis": "Included in CHM-PMP allowance",
       "specs": {
         "Segregation": "Strictly confined to -Y side; zero shared path with Acid T3"
       },
-      "connections": ["TNK-T2", "TNK-T4", "CHM-PMP-R"],
-      "explodeVector_mm": [-20, -145, 10]
+      "connections": [
+        "TNK-T2",
+        "TNK-T4",
+        "CHM-PMP-R"
+      ],
+      "explodeVector_mm": [
+        -20,
+        -145,
+        10
+      ],
+      "bounds_mm": {
+        "x": [
+          -108,
+          32
+        ],
+        "y": [
+          -101,
+          -1
+        ],
+        "z": [
+          407,
+          732
+        ]
+      }
     },
     {
       "id": "SCR-FRAME",
-      "name": "Four-Brush Scrubber Support Frame, Lift & Skirt",
-      "tooltip": "FOUR-BRUSH FLOOR SCRUBBER FRAME & LIFT",
+      "name": "Round Scrubber Deck, Lift Columns & Splash Skirt",
+      "tooltip": "ROUND SCRUBBER DECK + SKIRT",
       "subsystem": "Floor Scrubber (V1)",
       "parentId": "ROOT",
       "status": "PROPOSED",
-      "purpose": "Bottom-mounted scrubber carrier frame with +22 mm threshold lift carriage and 360-deg liftable EPDM splash skirt.",
-      "dimensions_mm": "185 x 330 x 135 (X=+40..+225, Y=-165..+165, Z=0..135)",
-      "bounds_mm": { "x": [40, 225], "y": [-165, 165], "z": [0, 135] },
-      "center_mm": [132.5, 0.0, 85.0],
-      "mass_kg": 2.00,
+      "purpose": "Round deck carrying the single disc, 3 lift columns (+22 mm lift) and a O292 splash skirt.",
+      "dimensions_mm": "252 x 252 x 84 (Z=4..88)",
+      "bounds_mm": {
+        "x": [
+          12,
+          264
+        ],
+        "y": [
+          -126,
+          126
+        ],
+        "z": [
+          4,
+          88
+        ]
+      },
+      "center_mm": [
+        138,
+        0,
+        46
+      ],
+      "mass_kg": 2,
       "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR assembly)",
       "specs": {
         "Scrub Swath": "~330 mm width",
@@ -1175,302 +2731,376 @@
         "Splash Skirt": "360-deg EPDM perimeter skirt (Z=3..45 mm)",
         "Clearances": "+15 mm gap to swerve pods; +14 mm gap to front castors"
       },
-      "connections": ["STR-01", "SCR-BRUSH-1", "SCR-BRUSH-2", "SCR-BRUSH-3", "SCR-BRUSH-4", "SCR-SPRAY", "WST-ROLLER"],
-      "explodeVector_mm": [0, 0, -120]
+      "connections": [
+        "STR-01",
+        "SCR-BRUSH-1",
+        "SCR-BRUSH-2",
+        "SCR-BRUSH-3",
+        "SCR-BRUSH-4",
+        "SCR-SPRAY",
+        "WST-ROLLER"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        -120
+      ]
     },
     {
       "id": "SCR-BRUSH-1",
-      "name": "Floor Brush 1 — Front-Left (CCW)",
-      "tooltip": "SCRUBBER BRUSH 1 (FRONT-LEFT · CCW)",
+      "name": "Circular Disc Floor Scrubber (Ø250 mm, Below Dust Box)",
+      "tooltip": "ROUND DISC SCRUBBER Ø250 MM",
       "subsystem": "Floor Scrubber (V1)",
       "parentId": "SCR-FRAME",
       "status": "PROPOSED",
-      "purpose": "Front-left counter-rotating disc brush in staggered 2x2 floor-cleaning array (exact OEM diameter TBD within 130-145 mm).",
-      "dimensions_mm": "Ø135 mm conceptual (130-145 mm range) x 45 mm",
-      "center_mm": [175.0, 75.0, 22.5],
-      "mass_kg": 0.25,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
+      "purpose": "Circular rotating scrubber positioned at X=+140 mm, Z=0..86 mm directly underneath the fixed bottom dust box (VAC-BOX), with +22 mm threshold lift.",
+      "dimensions_mm": "230 x 230 x 30 (Z=0..30)",
+      "center_mm": [
+        138,
+        0,
+        15
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
       "specs": {
-        "Spin Direction": "CCW (paired with CW Brush 2 to cancel yaw torque)",
-        "Downforce": "~7.5-12.5 N per brush (~30-50 N total)"
+        "Diameter": "250 mm circular scrub head",
+        "Vertical Stacking": "Directly beneath fixed VAC-BOX (Z=92..158 mm)",
+        "Threshold Lift": "+22 mm motorized clearance"
       },
-      "connections": ["SCR-PLT-1", "SCR-MTR-1", "SCR-FRAME"],
-      "explodeVector_mm": [20, 20, -185]
+      "connections": [
+        "SCR-PLT-1",
+        "SCR-MTR-1",
+        "SCR-FRAME",
+        "VAC-BOX"
+      ],
+      "explodeVector_mm": [
+        20,
+        20,
+        -185
+      ],
+      "bounds_mm": {
+        "x": [
+          23,
+          253
+        ],
+        "y": [
+          -115,
+          115
+        ],
+        "z": [
+          0,
+          30
+        ]
+      }
+    },
+    {
+      "id": "VAC-MTR",
+      "name": "Dry Vacuum Blower Motor",
+      "tooltip": "DRY VACUUM BLOWER MOTOR (48V)",
+      "subsystem": "Dry Vacuum System",
+      "parentId": "STR-01",
+      "status": "PROPOSED",
+      "purpose": "High-static brushless vacuum impeller generating floor suction and pulling dry debris through the dust box filter.",
+      "dimensions_mm": "84 x 84 x 80 (Z=88..168)",
+      "center_mm": [
+        -128,
+        114,
+        128
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Mode": "DRY_VACUUM (auto-shuts off wet pump & lifts scrubber)",
+        "Flow": "Draws filtered air from rear of VAC-BOX"
+      },
+      "connections": [
+        "VAC-BOX",
+        "VAC-DUCT",
+        "ELC-PWR"
+      ],
+      "explodeVector_mm": [
+        -120,
+        120,
+        -90
+      ],
+      "bounds_mm": {
+        "x": [
+          -170,
+          -86
+        ],
+        "y": [
+          72,
+          156
+        ],
+        "z": [
+          88,
+          168
+        ]
+      }
+    },
+    {
+      "id": "VAC-BOX",
+      "name": "Fixed Large Dust Collection Box (Above Scrubber)",
+      "tooltip": "FIXED LARGE DUST COLLECTION BIN (WITH VIEWING WINDOW & FILL PILE)",
+      "subsystem": "Dry Vacuum System",
+      "parentId": "STR-01",
+      "status": "PROPOSED",
+      "purpose": "Large removable polycarbonate-window dust bin permanently mounted at Z=90..168 mm directly above the circular scrubber, capturing & accumulating dry floor debris pulled through VAC-DUCT.",
+      "dimensions_mm": "162 x 238 x 76 (Z=86..162)",
+      "center_mm": [
+        51,
+        0,
+        124
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Position": "Fixed above circular scrubber (unchanged during nozzle extend/retract)",
+        "Collection": "Live dust particle swirling & rising dust pile visible through windows"
+      },
+      "connections": [
+        "VAC-DUCT",
+        "VAC-MTR",
+        "SCR-BRUSH-1"
+      ],
+      "explodeVector_mm": [
+        0,
+        -160,
+        -80
+      ],
+      "bounds_mm": {
+        "x": [
+          -30,
+          132
+        ],
+        "y": [
+          -119,
+          119
+        ],
+        "z": [
+          86,
+          162
+        ]
+      }
+    },
+    {
+      "id": "VAC-DUCT",
+      "name": "Wide Ø46 mm Dry Vacuum Suction Chute",
+      "tooltip": "WIDE SUCTION CHUTE (NOZZLE -> DUST BOX -> BLOWER)",
+      "subsystem": "Dry Vacuum System",
+      "parentId": "VAC-BOX",
+      "status": "PROPOSED",
+      "purpose": "Large Ø46 mm clear telescopic suction chute dynamically stretching as VAC-NOZ extends forward, guiding floor dust particles visibly into VAC-BOX.",
+      "dimensions_mm": "322 x 148 x 116 (Z=30..146)",
+      "center_mm": [
+        65,
+        52,
+        88
+      ],
+      "mass_kg": null,
+      "massBasis": "Included in dry vacuum assembly",
+      "specs": {
+        "Articulation": "Dynamic scale & pitch tracks nozzle extension smoothly"
+      },
+      "connections": [
+        "VAC-NOZ",
+        "VAC-BOX",
+        "VAC-MTR"
+      ],
+      "explodeVector_mm": [
+        70,
+        0,
+        -100
+      ],
+      "bounds_mm": {
+        "x": [
+          -96,
+          226
+        ],
+        "y": [
+          -22,
+          126
+        ],
+        "z": [
+          30,
+          146
+        ]
+      }
+    },
+    {
+      "id": "VAC-NOZ",
+      "name": "Large Wide Retractable Dry Vacuum Floor Nozzle",
+      "tooltip": "LARGE 226 MM RETRACTABLE DRY VACUUM FLOOR HEAD",
+      "subsystem": "Dry Vacuum System",
+      "parentId": "STR-01",
+      "status": "PROPOSED",
+      "purpose": "Wide motorized 226 mm industrial vacuum floor head stowed cleanly behind the black EPDM perimeter bumper; extends smoothly (+118 mm forward, -20 mm down) during dry vacuuming and retracts flush afterward.",
+      "dimensions_mm": "245 x 216 x 107 (Z=24..131)",
+      "center_mm": [
+        171.5,
+        0,
+        77.5
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Travel": "+118 mm forward, -20 mm downward smooth actuator travel",
+        "Stowage": "Tucked safely inside 236 mm STR-BASE front gate when inactive"
+      },
+      "connections": [
+        "STR-BASE",
+        "VAC-DUCT"
+      ],
+      "explodeVector_mm": [
+        180,
+        0,
+        -90
+      ],
+      "bounds_mm": {
+        "x": [
+          49,
+          294
+        ],
+        "y": [
+          -108,
+          108
+        ],
+        "z": [
+          24,
+          131
+        ]
+      }
     },
     {
       "id": "SCR-MTR-1",
-      "name": "Brush Motor Housing 1 (Front-Left)",
-      "tooltip": "BRUSH MOTOR HOUSING 1 (FRONT-LEFT)",
+      "name": "Disc Brush Motor & Gearbox",
+      "tooltip": "DISC BRUSH MOTOR (MODEL NOT SELECTED)",
       "subsystem": "Floor Scrubber (V1)",
       "parentId": "SCR-FRAME",
       "status": "PROPOSED",
       "purpose": "Sealed brush drive motor and gearbox housing driving Front-Left Brush 1.",
-      "dimensions_mm": "Ø58 x 55 mm",
-      "center_mm": [175.0, 75.0, 92.5],
-      "mass_kg": 0.40,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
+      "dimensions_mm": "68 x 68 x 30 (Z=54..84)",
+      "center_mm": [
+        138,
+        0,
+        69
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
       "specs": {
-        "Sealing": "Wet-floor splash-sealed motor housing"
+        "Model": "NOT SELECTED"
       },
-      "connections": ["SCR-PLT-1", "SCR-BRUSH-1"],
-      "explodeVector_mm": [20, 20, -90]
+      "connections": [
+        "SCR-PLT-1",
+        "SCR-BRUSH-1"
+      ],
+      "explodeVector_mm": [
+        20,
+        20,
+        -90
+      ],
+      "bounds_mm": {
+        "x": [
+          104,
+          172
+        ],
+        "y": [
+          -34,
+          34
+        ],
+        "z": [
+          54,
+          84
+        ]
+      }
     },
     {
       "id": "SCR-PLT-1",
-      "name": "Brush Mounting Plate 1 (Front-Left)",
-      "tooltip": "BRUSH QUICK-RELEASE MOUNT PLATE 1",
+      "name": "Disc Drive Plate (O128)",
+      "tooltip": "DISC DRIVE PLATE",
       "subsystem": "Floor Scrubber (V1)",
       "parentId": "SCR-FRAME",
       "status": "PROPOSED",
       "purpose": "Tool-free quick-release mounting hub coupling Motor 1 to Brush 1.",
-      "dimensions_mm": "Ø84 x 16 mm",
-      "center_mm": [175.0, 75.0, 53.0],
+      "dimensions_mm": "144 x 144 x 10 (Z=32..42)",
+      "center_mm": [
+        138,
+        0,
+        37
+      ],
       "mass_kg": 0.15,
       "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
       "specs": {
         "Service": "Front-accessible after lifting magnetic EPDM skirt"
       },
-      "connections": ["SCR-MTR-1", "SCR-BRUSH-1"],
-      "explodeVector_mm": [20, 20, -140]
-    },
-    {
-      "id": "SCR-BRUSH-2",
-      "name": "Floor Brush 2 — Front-Right (CW)",
-      "tooltip": "SCRUBBER BRUSH 2 (FRONT-RIGHT · CW)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Front-right counter-rotating disc brush paired with Brush 1 to cancel scrubbing yaw torque.",
-      "dimensions_mm": "Ø135 mm conceptual (130-145 mm range) x 45 mm",
-      "center_mm": [175.0, -75.0, 22.5],
-      "mass_kg": 0.25,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Spin Direction": "CW (cancels yaw torque with Brush 1)"
-      },
-      "connections": ["SCR-PLT-2", "SCR-MTR-2", "SCR-FRAME"],
-      "explodeVector_mm": [20, -20, -185]
-    },
-    {
-      "id": "SCR-MTR-2",
-      "name": "Brush Motor Housing 2 (Front-Right)",
-      "tooltip": "BRUSH MOTOR HOUSING 2 (FRONT-RIGHT)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Sealed brush drive motor housing driving Front-Right Brush 2.",
-      "dimensions_mm": "Ø58 x 55 mm",
-      "center_mm": [175.0, -75.0, 92.5],
-      "mass_kg": 0.40,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Sealing": "Wet-floor splash-sealed motor housing"
-      },
-      "connections": ["SCR-PLT-2", "SCR-BRUSH-2"],
-      "explodeVector_mm": [20, -20, -90]
-    },
-    {
-      "id": "SCR-PLT-2",
-      "name": "Brush Mounting Plate 2 (Front-Right)",
-      "tooltip": "BRUSH QUICK-RELEASE MOUNT PLATE 2",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Tool-free quick-release mounting hub coupling Motor 2 to Brush 2.",
-      "dimensions_mm": "Ø84 x 16 mm",
-      "center_mm": [175.0, -75.0, 53.0],
-      "mass_kg": 0.15,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Service": "Front-accessible after lifting magnetic EPDM skirt"
-      },
-      "connections": ["SCR-MTR-2", "SCR-BRUSH-2"],
-      "explodeVector_mm": [20, -20, -140]
-    },
-    {
-      "id": "SCR-BRUSH-3",
-      "name": "Floor Brush 3 — Rear-Left (CW)",
-      "tooltip": "SCRUBBER BRUSH 3 (REAR-LEFT · CW)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Rear-left staggered disc brush providing full 330 mm overlap swath without gaps.",
-      "dimensions_mm": "Ø135 mm conceptual (130-145 mm range) x 45 mm",
-      "center_mm": [90.0, 95.0, 22.5],
-      "mass_kg": 0.25,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Spin Direction": "CW (staggered Y=+95 mm for full swath)"
-      },
-      "connections": ["SCR-PLT-3", "SCR-MTR-3", "SCR-FRAME"],
-      "explodeVector_mm": [-20, 25, -185]
-    },
-    {
-      "id": "SCR-MTR-3",
-      "name": "Brush Motor Housing 3 (Rear-Left)",
-      "tooltip": "BRUSH MOTOR HOUSING 3 (REAR-LEFT)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Sealed brush drive motor housing driving Rear-Left Brush 3.",
-      "dimensions_mm": "Ø58 x 55 mm",
-      "center_mm": [90.0, 95.0, 92.5],
-      "mass_kg": 0.40,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Sealing": "Wet-floor splash-sealed motor housing"
-      },
-      "connections": ["SCR-PLT-3", "SCR-BRUSH-3"],
-      "explodeVector_mm": [-20, 25, -90]
-    },
-    {
-      "id": "SCR-PLT-3",
-      "name": "Brush Mounting Plate 3 (Rear-Left)",
-      "tooltip": "BRUSH QUICK-RELEASE MOUNT PLATE 3",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Tool-free quick-release mounting hub coupling Motor 3 to Brush 3.",
-      "dimensions_mm": "Ø84 x 16 mm",
-      "center_mm": [90.0, 95.0, 53.0],
-      "mass_kg": 0.15,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Service": "Front-accessible after lifting magnetic EPDM skirt"
-      },
-      "connections": ["SCR-MTR-3", "SCR-BRUSH-3"],
-      "explodeVector_mm": [-20, 25, -140]
-    },
-    {
-      "id": "SCR-BRUSH-4",
-      "name": "Floor Brush 4 — Rear-Right (CCW)",
-      "tooltip": "SCRUBBER BRUSH 4 (REAR-RIGHT · CCW)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Rear-right staggered disc brush paired with Brush 3 to maintain balanced scrub torque.",
-      "dimensions_mm": "Ø135 mm conceptual (130-145 mm range) x 45 mm",
-      "center_mm": [90.0, -95.0, 22.5],
-      "mass_kg": 0.25,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Spin Direction": "CCW (cancels yaw torque with Brush 3)"
-      },
-      "connections": ["SCR-PLT-4", "SCR-MTR-4", "SCR-FRAME"],
-      "explodeVector_mm": [-20, -25, -185]
-    },
-    {
-      "id": "SCR-MTR-4",
-      "name": "Brush Motor Housing 4 (Rear-Right)",
-      "tooltip": "BRUSH MOTOR HOUSING 4 (REAR-RIGHT)",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Sealed brush drive motor housing driving Rear-Right Brush 4.",
-      "dimensions_mm": "Ø58 x 55 mm",
-      "center_mm": [90.0, -95.0, 92.5],
-      "mass_kg": 0.40,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Sealing": "Wet-floor splash-sealed motor housing"
-      },
-      "connections": ["SCR-PLT-4", "SCR-BRUSH-4"],
-      "explodeVector_mm": [-20, -25, -90]
-    },
-    {
-      "id": "SCR-PLT-4",
-      "name": "Brush Mounting Plate 4 (Rear-Right)",
-      "tooltip": "BRUSH QUICK-RELEASE MOUNT PLATE 4",
-      "subsystem": "Floor Scrubber (V1)",
-      "parentId": "SCR-FRAME",
-      "status": "PROPOSED",
-      "purpose": "Tool-free quick-release mounting hub coupling Motor 4 to Brush 4.",
-      "dimensions_mm": "Ø84 x 16 mm",
-      "center_mm": [90.0, -95.0, 53.0],
-      "mass_kg": 0.15,
-      "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
-      "specs": {
-        "Service": "Front-accessible after lifting magnetic EPDM skirt"
-      },
-      "connections": ["SCR-MTR-4", "SCR-BRUSH-4"],
-      "explodeVector_mm": [-20, -25, -140]
+      "connections": [
+        "SCR-MTR-1",
+        "SCR-BRUSH-1"
+      ],
+      "explodeVector_mm": [
+        20,
+        20,
+        -140
+      ],
+      "bounds_mm": {
+        "x": [
+          66,
+          210
+        ],
+        "y": [
+          -72,
+          72
+        ],
+        "z": [
+          32,
+          42
+        ]
+      }
     },
     {
       "id": "SCR-SPRAY",
-      "name": "Scrubber Spray Outlets & Detergent Bar",
-      "tooltip": "SCRUBBER SPRAY OUTLETS (T1 DETERGENT)",
+      "name": "Front Spray Bar (Water + T1 dose)",
+      "tooltip": "SPRAY BAR (3 NOZZLES)",
       "subsystem": "Floor Scrubber (V1)",
       "parentId": "SCR-FRAME",
       "status": "PROPOSED",
       "purpose": "Low-volume floor spray nozzles ahead of the brushes (~25 mL/m2 est.), supplied exclusively by T1 Neutral Detergent (never connected to Acid T3).",
-      "dimensions_mm": "X=+212, Y=-130..+130, Z=52 mm",
-      "center_mm": [212.0, 0.0, 52.0],
-      "mass_kg": 0.20,
+      "dimensions_mm": "58 x 200 x 59 (Z=7..66)",
+      "center_mm": [
+        238,
+        0,
+        36.5
+      ],
+      "mass_kg": 0.2,
       "massBasis": "ESTIMATE (part of 5.20 kg FLR-SCR)",
       "specs": {
         "Chemical Feed": "T1 Neutral Detergent (Left Pump 1)",
         "Laydown Rate": "~25 mL/m2 estimate (nozzle calibration TBD)"
       },
-      "connections": ["SCR-FRAME", "RTE-CHEM-L", "CHM-PMP-L"],
-      "explodeVector_mm": [50, 0, -110]
-    },
-    {
-      "id": "WST-ROLLER",
-      "name": "Floating PVA / Microfiber Pickup Roller",
-      "tooltip": "FLOATING PVA PICKUP ROLLER (PROPOSED)",
-      "subsystem": "Wastewater Recovery",
-      "parentId": "ROOT",
-      "status": "UNVERIFIED",
-      "purpose": "Spring-floated absorbent PVA/microfiber roller trailing the 4-brush deck to wick dirty floor slurry and grit silently without a vacuum turbine.",
-      "dimensions_mm": "Ø42 x 280 mm at trailing edge X=+46, Z=22 mm",
-      "center_mm": [46.0, 0.0, 24.0],
-      "mass_kg": 0.45,
-      "massBasis": "ESTIMATE (part of 2.20 kg FLR-WST)",
-      "specs": {
-        "Test Status": "PROPOSED / UNTESTED — requires wet-tile bench validation",
-        "Legacy Note": "Replaces removed Rev 2.0 vacuum turbine"
-      },
-      "connections": ["SCR-FRAME", "WST-WRINGER"],
-      "explodeVector_mm": [-20, 0, -90]
-    },
-    {
-      "id": "WST-WRINGER",
-      "name": "Active Pinch Wringer & Slurry Transfer Chute",
-      "tooltip": "ACTIVE PINCH WRINGER (PROPOSED)",
-      "subsystem": "Wastewater Recovery",
-      "parentId": "ROOT",
-      "status": "UNVERIFIED",
-      "purpose": "Motorized pinch nip roller squeezing dirty water out of the pickup roller into the sealed front drawer cartridge.",
-      "dimensions_mm": "Ø36 x 280 mm pinch stage at Z=118 mm",
-      "center_mm": [52.0, 0.0, 118.0],
-      "mass_kg": 0.65,
-      "massBasis": "ESTIMATE (part of 2.20 kg FLR-WST)",
-      "specs": {
-        "Test Status": "PROPOSED / UNTESTED — wringer torque & hair fouling TBD"
-      },
-      "connections": ["WST-ROLLER", "WST-DRAWER"],
-      "explodeVector_mm": [-20, 0, -40]
-    },
-    {
-      "id": "WST-DRAWER",
-      "name": "Sealed Slide-Out Wastewater Collection Cartridge",
-      "tooltip": "SEALED WASTEWATER CARTRIDGE (2.5-3.0 L)",
-      "subsystem": "Wastewater Recovery",
-      "parentId": "ROOT",
-      "status": "UNVERIFIED",
-      "purpose": "Removable front-lower sealed cassette (2.5-3.0 L) collecting squeezed floor slurry completely below the clean chemical bay (Z=145..225 mm).",
-      "dimensions_mm": "185 x 290 x 80 (X=+40..+225, Y=-145..+145, Z=145..225)",
-      "bounds_mm": { "x": [40, 225], "y": [-145, 145], "z": [145, 225] },
-      "center_mm": [132.5, 0.0, 185.0],
-      "mass_kg": 1.10,
-      "massBasis": "ESTIMATE (dry cassette; full FLR-WST assembly 2.20 kg dry / +2.5-3.0 kg wet)",
-      "specs": {
-        "Capacity": "2.5 - 3.0 L sealed pull-out cartridge (PROPOSED)",
-        "Service": "Front lower hatch slide-out; float overfill cutoff",
-        "Isolation": "Below Z=235 mm clean tank bay drip pan"
-      },
-      "connections": ["WST-WRINGER", "STR-01"],
-      "explodeVector_mm": [150, 0, -10]
+      "connections": [
+        "SCR-FRAME",
+        "RTE-CHEM-L",
+        "CHM-PMP-L"
+      ],
+      "explodeVector_mm": [
+        50,
+        0,
+        -110
+      ],
+      "bounds_mm": {
+        "x": [
+          209,
+          267
+        ],
+        "y": [
+          -100,
+          100
+        ],
+        "z": [
+          7,
+          66
+        ]
+      }
     },
     {
       "id": "MOB-SWL",
@@ -1480,10 +3110,27 @@
       "parentId": "ROOT",
       "status": "CONFIRMED",
       "purpose": "Powered swerve steering + wheel drive pod enabling omnidirectional & sideways crab alignment inside narrow stalls.",
-      "dimensions_mm": "Ø120 mm sweep x 165 mm (X=-95..+25, Y=+75..+195, Z=0..165)",
-      "bounds_mm": { "x": [-95, 25], "y": [75, 195], "z": [0, 165] },
-      "center_mm": [-35.0, 135.0, 82.5],
-      "mass_kg": 3.20,
+      "dimensions_mm": "120 x 120 x 167 (Z=0..167)",
+      "bounds_mm": {
+        "x": [
+          -95,
+          25
+        ],
+        "y": [
+          66,
+          186
+        ],
+        "z": [
+          0,
+          167
+        ]
+      },
+      "center_mm": [
+        -35,
+        126,
+        83.5
+      ],
+      "mass_kg": 3.2,
       "massBasis": "ESTIMATE (OEM swerve pod SKU TBD)",
       "specs": {
         "Capability": "360-deg steering / sideways crab motion (CONFIRMED)",
@@ -1491,8 +3138,16 @@
         "Scrubber Gap": "+15 mm hard longitudinal clearance (+40 - 25 mm)",
         "Preload": "Spring-loaded suspension (~65-70% static robot weight)"
       },
-      "connections": ["STR-01", "ELC-PWR", "ELC-STM32"],
-      "explodeVector_mm": [0, 110, -80]
+      "connections": [
+        "STR-01",
+        "ELC-PWR",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        0,
+        110,
+        -80
+      ]
     },
     {
       "id": "MOB-SWR",
@@ -1502,18 +3157,43 @@
       "parentId": "ROOT",
       "status": "CONFIRMED",
       "purpose": "Powered swerve steering + wheel drive pod paired with Left Pod for crab motion and zero-radius turning.",
-      "dimensions_mm": "Ø120 mm sweep x 165 mm (X=-95..+25, Y=-195..-75, Z=0..165)",
-      "bounds_mm": { "x": [-95, 25], "y": [-195, -75], "z": [0, 165] },
-      "center_mm": [-35.0, -135.0, 82.5],
-      "mass_kg": 3.20,
+      "dimensions_mm": "120 x 120 x 167 (Z=0..167)",
+      "bounds_mm": {
+        "x": [
+          -95,
+          25
+        ],
+        "y": [
+          -186,
+          -66
+        ],
+        "z": [
+          0,
+          167
+        ]
+      },
+      "center_mm": [
+        -35,
+        -126,
+        83.5
+      ],
+      "mass_kg": 3.2,
       "massBasis": "ESTIMATE (OEM swerve pod SKU TBD)",
       "specs": {
         "Capability": "360-deg steering / sideways crab motion (CONFIRMED)",
         "Center": "(-35, -135) mm; Ø120 mm dynamic steering sweep",
         "Scrubber Gap": "+15 mm hard longitudinal clearance (+40 - 25 mm)"
       },
-      "connections": ["STR-01", "ELC-PWR", "ELC-STM32"],
-      "explodeVector_mm": [0, -110, -80]
+      "connections": [
+        "STR-01",
+        "ELC-PWR",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        0,
+        -110,
+        -80
+      ]
     },
     {
       "id": "MOB-CST-FL",
@@ -1523,17 +3203,40 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Corner passive swivel castor forming the front-left vertex of the 550 x 310 mm static support polygon.",
-      "dimensions_mm": "Ø72 mm sweep x 75 mm (X=+239..+311, Y=+119..+191, Z=0..75)",
-      "bounds_mm": { "x": [239, 311], "y": [119, 191], "z": [0, 75] },
-      "center_mm": [275.0, 155.0, 37.5],
-      "mass_kg": 0.40,
+      "dimensions_mm": "65 x 54 x 75 (Z=0..75)",
+      "bounds_mm": {
+        "x": [
+          208,
+          273
+        ],
+        "y": [
+          115,
+          169
+        ],
+        "z": [
+          0,
+          75
+        ]
+      },
+      "center_mm": [
+        240.5,
+        142,
+        37.5
+      ],
+      "mass_kg": 0.4,
       "massBasis": "ESTIMATE (1.60 kg / 4 castors)",
       "specs": {
         "Support Polygon": "Vertex (+275, +155) mm of 550 x 310 mm rectangle",
         "Scrubber Gap": "+14 mm longitudinal gap (239 - 225 mm) at all swivel angles"
       },
-      "connections": ["STR-01"],
-      "explodeVector_mm": [70, 70, -100]
+      "connections": [
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        70,
+        70,
+        -100
+      ]
     },
     {
       "id": "MOB-CST-FR",
@@ -1543,17 +3246,40 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Corner passive swivel castor forming the front-right vertex of the 550 x 310 mm static support polygon.",
-      "dimensions_mm": "Ø72 mm sweep x 75 mm (X=+239..+311, Y=-191..-119, Z=0..75)",
-      "bounds_mm": { "x": [239, 311], "y": [-191, -119], "z": [0, 75] },
-      "center_mm": [275.0, -155.0, 37.5],
-      "mass_kg": 0.40,
+      "dimensions_mm": "65 x 54 x 75 (Z=0..75)",
+      "bounds_mm": {
+        "x": [
+          208,
+          273
+        ],
+        "y": [
+          -169,
+          -115
+        ],
+        "z": [
+          0,
+          75
+        ]
+      },
+      "center_mm": [
+        240.5,
+        -142,
+        37.5
+      ],
+      "mass_kg": 0.4,
       "massBasis": "ESTIMATE (1.60 kg / 4 castors)",
       "specs": {
         "Support Polygon": "Vertex (+275, -155) mm of 550 x 310 mm rectangle",
         "Scrubber Gap": "+14 mm longitudinal gap (239 - 225 mm) at all swivel angles"
       },
-      "connections": ["STR-01"],
-      "explodeVector_mm": [70, -70, -100]
+      "connections": [
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        70,
+        -70,
+        -100
+      ]
     },
     {
       "id": "MOB-CST-RL",
@@ -1563,17 +3289,40 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Corner passive swivel castor forming the rear-left vertex of the 550 x 310 mm static support polygon.",
-      "dimensions_mm": "Ø72 mm sweep x 75 mm (X=-311..-239, Y=+119..+191, Z=0..75)",
-      "bounds_mm": { "x": [-311, -239], "y": [119, 191], "z": [0, 75] },
-      "center_mm": [-275.0, 155.0, 37.5],
-      "mass_kg": 0.40,
+      "dimensions_mm": "65 x 54 x 75 (Z=0..75)",
+      "bounds_mm": {
+        "x": [
+          -284,
+          -219
+        ],
+        "y": [
+          115,
+          169
+        ],
+        "z": [
+          0,
+          75
+        ]
+      },
+      "center_mm": [
+        -251.5,
+        142,
+        37.5
+      ],
+      "mass_kg": 0.4,
       "massBasis": "ESTIMATE (1.60 kg / 4 castors)",
       "specs": {
         "Support Polygon": "Vertex (-275, +155) mm of 550 x 310 mm rectangle",
         "Battery Clearance": "10 mm clear below Z=85 mm battery tray"
       },
-      "connections": ["STR-01"],
-      "explodeVector_mm": [-70, 70, -100]
+      "connections": [
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        -70,
+        70,
+        -100
+      ]
     },
     {
       "id": "MOB-CST-RR",
@@ -1583,17 +3332,311 @@
       "parentId": "ROOT",
       "status": "PROPOSED",
       "purpose": "Corner passive swivel castor forming the rear-right vertex of the 550 x 310 mm static support polygon.",
-      "dimensions_mm": "Ø72 mm sweep x 75 mm (X=-311..-239, Y=-191..-119, Z=0..75)",
-      "bounds_mm": { "x": [-311, -239], "y": [-191, -119], "z": [0, 75] },
-      "center_mm": [-275.0, -155.0, 37.5],
-      "mass_kg": 0.40,
+      "dimensions_mm": "65 x 54 x 75 (Z=0..75)",
+      "bounds_mm": {
+        "x": [
+          -284,
+          -219
+        ],
+        "y": [
+          -169,
+          -115
+        ],
+        "z": [
+          0,
+          75
+        ]
+      },
+      "center_mm": [
+        -251.5,
+        -142,
+        37.5
+      ],
+      "mass_kg": 0.4,
       "massBasis": "ESTIMATE (1.60 kg / 4 castors)",
       "specs": {
         "Support Polygon": "Vertex (-275, -155) mm of 550 x 310 mm rectangle",
         "Battery Clearance": "10 mm clear below Z=85 mm battery tray"
       },
-      "connections": ["STR-01"],
-      "explodeVector_mm": [-70, -70, -100]
+      "connections": [
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        -70,
+        -70,
+        -100
+      ]
+    },
+    {
+      "id": "TNK-CW",
+      "name": "Water Tank — 15 L (2 linked halves)",
+      "tooltip": "CLEAN WATER 15 L",
+      "subsystem": "Clean Water & Squeegee",
+      "parentId": "ROOT",
+      "status": "PROPOSED",
+      "purpose": "15 L clean water in two halves either side of the 44 mm spine, linked by a balance pipe. Feeds the spray bar and inline chemical dilution.",
+      "dimensions_mm": "505 x 376 x 450 (Z=53..503)",
+      "center_mm": [
+        -15.5,
+        0,
+        278
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET (shell mass needs supplier data). Liquid mass 1 kg/L x level is used in the CG proxy.",
+      "specs": {
+        "Capacity": "15.0 L modelled liquid (2 x 7.5 L)",
+        "Feeds": "Spray bar, inline dilution of T1/T3",
+        "Pump": "Location NOT YET PLACED"
+      },
+      "connections": [
+        "SCR-SPRAY",
+        "CHM-PMP-L",
+        "STR-01"
+      ],
+      "explodeVector_mm": [
+        170,
+        0,
+        -20
+      ],
+      "bounds_mm": {
+        "x": [
+          -268,
+          237
+        ],
+        "y": [
+          -188,
+          188
+        ],
+        "z": [
+          53,
+          503
+        ]
+      }
+    },
+    {
+      "id": "FLD-SQG",
+      "name": "Rear Floor Wiper & Rubber Squeegee",
+      "tooltip": "REAR FLOOR WIPER / SQUEEGEE (GUIDES WATER TO DRAIN)",
+      "subsystem": "Clean Water & Squeegee",
+      "parentId": "SCR-FRAME",
+      "status": "PROPOSED",
+      "purpose": "Dedicated rear articulating rubber squeegee positioned behind the swerve pods (separate from the STR-BASE protective bumper) to collect and channel wash water toward the floor drain.",
+      "dimensions_mm": "54 x 380 x 82 (Z=0..82)",
+      "center_mm": [
+        -189,
+        0,
+        41
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Distinction": "Separate active floor-wiping blade (not the lower chassis rubber bumper)",
+        "Lift": "Independent lift actuator (+22 mm up on cleaner dwell, down on rinse)"
+      },
+      "connections": [
+        "SCR-FRAME"
+      ],
+      "explodeVector_mm": [
+        -120,
+        0,
+        -110
+      ],
+      "bounds_mm": {
+        "x": [
+          -216,
+          -162
+        ],
+        "y": [
+          -190,
+          190
+        ],
+        "z": [
+          0,
+          82
+        ]
+      }
+    },
+    {
+      "id": "ELC-MDRV",
+      "name": "Motor Driver Pack (Swerve + Brush Motors)",
+      "tooltip": "MOTOR DRIVERS (MODEL NOT SELECTED)",
+      "subsystem": "Electronics & Sensors",
+      "parentId": "STR-01",
+      "status": "UNVERIFIED",
+      "purpose": "Closes the audit gap: no motor drivers were listed. Drives the 2 swerve pods (drive + steer) and 4 brush motors from STM32 commands.",
+      "dimensions_mm": "56 x 336 x 34 (Z=172..206)",
+      "center_mm": [
+        -115,
+        0,
+        189
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Model": "NOT SELECTED",
+        "Interface": "CAN or PWM from STM32 (TBD)",
+        "Cooling": "Finned heatsink, airflow path TBD"
+      },
+      "connections": [
+        "ELC-STM32",
+        "MOB-SWL",
+        "MOB-SWR",
+        "SCR-MTR-1",
+        "RTE-POWER"
+      ],
+      "explodeVector_mm": [
+        0,
+        0,
+        -150
+      ],
+      "bounds_mm": {
+        "x": [
+          -143,
+          -87
+        ],
+        "y": [
+          -168,
+          168
+        ],
+        "z": [
+          172,
+          206
+        ]
+      }
+    },
+    {
+      "id": "PWR-FUSE",
+      "name": "Main Battery Fuse & Holder",
+      "tooltip": "MAIN BATTERY FUSE (RATING NOT SET)",
+      "subsystem": "Lower Power & Battery",
+      "parentId": "PWR-BAT-CON",
+      "status": "UNVERIFIED",
+      "purpose": "Closes the audit gap: no main battery fuse was listed. Protects the 48 V bus right after the battery connector.",
+      "dimensions_mm": "32 x 28 x 24 (Z=172..196)",
+      "center_mm": [
+        18,
+        44,
+        184
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Rating": "NOT SET — size from BMS peak/continuous current and cable size",
+        "Voltage": "Must be DC-rated above 58.4 V (48 V LFP full charge)"
+      },
+      "connections": [
+        "PWR-BAT-CON",
+        "ELC-PWR"
+      ],
+      "explodeVector_mm": [
+        -60,
+        80,
+        40
+      ],
+      "bounds_mm": {
+        "x": [
+          2,
+          34
+        ],
+        "y": [
+          30,
+          58
+        ],
+        "z": [
+          172,
+          196
+        ]
+      }
+    },
+    {
+      "id": "ARM-REST",
+      "name": "Top-Cover Arm Stow Cradle",
+      "tooltip": "TOP DECK ARM STOW SUPPORT CRADLE",
+      "subsystem": "Robotic Arm (V2)",
+      "parentId": "STR-02",
+      "status": "PROPOSED",
+      "purpose": "Cushioned top-lid cradle at X=+76, Y=+80, Z=832 mm supporting the folded top arm wrist during transit or power-off states.",
+      "dimensions_mm": "32 x 32 x 13 (Z=734..747)",
+      "center_mm": [
+        134,
+        75,
+        740.5
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Location": "Mounted on top cover under stowed wrist",
+        "Limit": "Supports stowed arm against gravity when RS02/03/04 actuators unpowered"
+      },
+      "connections": [
+        "STR-02",
+        "STR-03",
+        "ARM-L2B"
+      ],
+      "explodeVector_mm": [
+        90,
+        0,
+        60
+      ],
+      "bounds_mm": {
+        "x": [
+          118,
+          150
+        ],
+        "y": [
+          59,
+          91
+        ],
+        "z": [
+          734,
+          747
+        ]
+      }
+    },
+    {
+      "id": "LGT-ARM",
+      "name": "CAM-02 LED Light Bars",
+      "tooltip": "CAM-02 LED LIGHTING (PART NOT SELECTED)",
+      "subsystem": "Electronics & Sensors",
+      "parentId": "ARM-CPL",
+      "status": "PROPOSED",
+      "purpose": "Closes the camera gap \"no lighting\": diffused LED bars above and below CAM-02 so dirt inspection works in dark stalls. On only while the shutter is open.",
+      "dimensions_mm": "39 x 92 x 10 (Z=830..840)",
+      "center_mm": [
+        156.5,
+        75,
+        835
+      ],
+      "mass_kg": null,
+      "massBasis": "NOT SET",
+      "specs": {
+        "Part": "NOT SELECTED",
+        "Control": "Switched with the shutter (off when closed)"
+      },
+      "connections": [
+        "ARM-CAM",
+        "ARM-SHT",
+        "ELC-STM32"
+      ],
+      "explodeVector_mm": [
+        20,
+        0,
+        70
+      ],
+      "bounds_mm": {
+        "x": [
+          137,
+          176
+        ],
+        "y": [
+          29,
+          121
+        ],
+        "z": [
+          830,
+          840
+        ]
+      }
     }
   ]
 }

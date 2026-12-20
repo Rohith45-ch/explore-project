@@ -1,0 +1,15 @@
+{
+  "name": "sh-wr1-x1-cad",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SANIBOT-X1 5-Tank Cleaning Robot 3D Studio & CAD Inspector",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "build": "vite build",
+    "check": "node scripts/verify-cad.mjs",
+    "export": "node scripts/export-cad.mjs",
+    "open": "bash ../../open_sanibot_3d.sh"
+  }
+}

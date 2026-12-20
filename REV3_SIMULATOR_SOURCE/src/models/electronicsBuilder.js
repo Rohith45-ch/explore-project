@@ -1,217 +1,283 @@
 import * as THREE from 'three';
 import {
+  MM,
   engToVec3,
   makeEngBox,
   makeEngCylZ,
+  makeEngExtrudeXY,
+  makeRoundedPlanShape,
   makeSocketBolt,
   makeLabelTexture,
   registerComponent,
 } from './helpers.js';
 
+function drawTankDisplay(canvas, levels, activeChemKey) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.fillStyle = '#070b14';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(10, 10, canvas.width - 20, 44);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 20px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('FLUID MONITOR · 31.0 L', 20, 38);
+
+  const tanks = [
+    { key: 'TNK-CW', name: 'Fresh Water', max: 15, col: '#38bdf8' },
+    { key: 'TNK-T1', name: 'Neutral Cleaner', max: 7, col: '#3b82f6' },
+    { key: 'TNK-T2', name: 'HOCl Sanitizer', max: 6, col: '#10b981' },
+    { key: 'TNK-T3', name: 'Acid Descaler', max: 2, col: '#f97316' },
+    { key: 'TNK-T4', name: 'Fragrance', max: 1, col: '#a855f7' },
+  ];
+
+  let y = 78;
+  tanks.forEach((t) => {
+    const frac = Math.max(0, Math.min(1, levels[t.key] ?? 1));
+    const remL = frac * t.max;
+    const pct = Math.round(frac * 100);
+    const low = pct < 20;
+    const active = activeChemKey === t.key;
+
+    if (active) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fillRect(12, y - 20, canvas.width - 24, 52);
+    }
+
+    ctx.fillStyle = active ? '#ffffff' : '#e2e8f0';
+    ctx.font = 'bold 17px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(t.name, 20, y);
+
+    ctx.fillStyle = low ? '#ef4444' : t.col;
+    ctx.font = 'bold 17px monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${remL.toFixed(1)}/${t.max}L (${pct}%)${low ? ' LOW' : ''}`, canvas.width - 20, y);
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(20, y + 9, canvas.width - 40, 12);
+    ctx.fillStyle = low ? '#ef4444' : t.col;
+    ctx.fillRect(20, y + 9, Math.max(3, (canvas.width - 40) * frac), 12);
+
+    y += 58;
+  });
+}
+
 export function buildElectronicsAndBattery(mats) {
   const groups = {};
-  const elecRefs = { orinFan: null, baseCamOptical: null };
+  const elecRefs = { orinFan: null, baseCamOptical: null, updateTankDisplay: null };
 
   // ---------------------------------------------------------------------------
-  // 1. ELC-B2-ENC: Board 2 IP65 Electronics Attic (X=-225..-20, Y=-135..+135, Z=675..830)
+  // 1. ELC-B2-ENC: Compact IP65 Electronics Bay cleanly seated beneath Z=648 deck (no gap!)
   // ---------------------------------------------------------------------------
   const b2Enc = new THREE.Group();
-  b2Enc.add(makeEngBox({ x: [-225, -20], y: [-135, 135], z: [675, 685] }, mats.darkSteel));
-  b2Enc.add(makeEngBox({ x: [-225, -20], y: [-135, 135], z: [685, 830] }, mats.enclosureIP65));
-  b2Enc.add(makeEngBox({ x: [-228, -18], y: [-138, 138], z: [824, 832] }, mats.darkSteel));
-  // IP65 corner cable glands & gasket rim bolts
-  [-115, 115].forEach((gy) => {
-    b2Enc.add(makeEngCylZ(-36, gy, 665, 682, 7, 7, mats.stainlessSteel, 12));
-    b2Enc.add(makeSocketBolt(-218, gy, 834, 3, 3.5, 'Z', mats.fastenerBolt));
-    b2Enc.add(makeSocketBolt(-28, gy, 834, 3, 3.5, 'Z', mats.fastenerBolt));
+  const encPlan = makeRoundedPlanShape(-232, -32, -134, 134, 18);
+  b2Enc.add(makeEngExtrudeXY(encPlan, 558, 646, mats.enclosureIP65, 4, 2));
+  b2Enc.add(makeEngExtrudeXY(encPlan, 552, 558, mats.darkSteel, 4, 2));
+  b2Enc.add(makeEngExtrudeXY(encPlan, 642, 648, mats.darkSteel, 4, 2));
+  [-110, 110].forEach((gy) => {
+    b2Enc.add(makeEngCylZ(-52, gy, 542, 558, 6.5, 6.5, mats.stainlessSteel, 12));
+    b2Enc.add(makeSocketBolt(-220, gy, 650, 2.8, 3, 'Z', mats.fastenerBolt));
+    b2Enc.add(makeSocketBolt(-44, gy, 650, 2.8, 3, 'Z', mats.fastenerBolt));
   });
-  const b2LblTex = makeLabelTexture(
-    ['BOARD 2 IP65 ATTIC', 'ORIN NANO + STM32 + 4G', 'ISOLATED ABOVE FLUIDS'],
-    '#0f172a',
-    '#fde68a',
-    '#eab308'
-  );
-  const b2Lbl = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.18, 0.08),
-    new THREE.MeshStandardMaterial({ map: b2LblTex, roughness: 0.4 })
-  );
-  b2Lbl.position.copy(engToVec3(-226, 0, 755));
-  b2Lbl.rotation.y = -Math.PI / 2;
-  b2Enc.add(b2Lbl);
   registerComponent(b2Enc, 'ELC-B2-ENC', { explodeVec_mm: [-120, 0, 80] });
   groups['ELC-B2-ENC'] = b2Enc;
 
   // ---------------------------------------------------------------------------
-  // 2. ELC-ORIN: NVIDIA Jetson Orin Nano (100 x 79 mm inside Board 2)
+  // 2. ELC-ORIN, ELC-STM32, ELC-4G, ELC-PWR, ELC-DCDC (snug inside compute bay)
   // ---------------------------------------------------------------------------
   const orin = new THREE.Group();
-  orin.add(makeEngBox({ x: [-175, -75], y: [5, 110], z: [720, 728] }, mats.pcbGreen));
-  orin.add(makeEngBox({ x: [-155, -85], y: [22, 92], z: [728, 742] }, mats.pcbBlue));
-  orin.add(makeEngBox({ x: [-155, -85], y: [22, 92], z: [742, 766] }, mats.heatsink));
-  for (let fx = -148; fx <= -92; fx += 11) {
-    orin.add(makeEngBox({ x: [fx - 2, fx + 2], y: [24, 90], z: [766, 776] }, mats.heatsink));
+  orin.add(makeEngBox({ x: [-185, -85], y: [6, 106], z: [586, 594] }, mats.pcbGreen));
+  orin.add(makeEngBox({ x: [-168, -98], y: [20, 90], z: [594, 608] }, mats.pcbBlue));
+  orin.add(makeEngBox({ x: [-168, -98], y: [20, 90], z: [608, 628] }, mats.heatsink));
+  for (let fx = -160; fx <= -104; fx += 11) {
+    orin.add(makeEngBox({ x: [fx - 2, fx + 2], y: [22, 88], z: [628, 638] }, mats.heatsink));
   }
   const fanRotor = new THREE.Group();
-  fanRotor.position.copy(engToVec3(-120, 57, 773));
-  const fanHub = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 16), mats.darkSteel);
-  fanRotor.add(fanHub);
+  fanRotor.position.copy(engToVec3(-133, 55, 636));
+  fanRotor.add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 16), mats.darkSteel));
   for (let i = 0; i < 5; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.003, 0.008), mats.chassisAlum);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.003, 0.008), mats.chassisAlum);
     blade.rotation.y = (i / 5) * Math.PI * 2;
     fanRotor.add(blade);
   }
   orin.add(fanRotor);
   elecRefs.orinFan = fanRotor;
-  // Dual Gigabit PoE RJ45 cages
-  orin.add(makeEngBox({ x: [-75, -62], y: [25, 45], z: [728, 745] }, mats.stainlessSteel));
-  orin.add(makeEngBox({ x: [-75, -62], y: [52, 72], z: [728, 745] }, mats.stainlessSteel));
-  const orinLbl = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.08, 0.04),
-    new THREE.MeshStandardMaterial({
-      map: makeLabelTexture(['JETSON ORIN NANO', 'AI + ROS 2 VISION'], '#064e3b', '#ecfdf5', '#10b981'),
-      roughness: 0.4,
-    })
-  );
-  orinLbl.position.copy(engToVec3(-120, 57, 781));
-  orinLbl.rotation.x = -Math.PI / 2;
-  orin.add(orinLbl);
-  registerComponent(orin, 'ELC-ORIN', { explodeVec_mm: [-140, 30, 120] });
+  registerComponent(orin, 'ELC-ORIN', { explodeVec_mm: [-150, 40, 120] });
   groups['ELC-ORIN'] = orin;
 
-  // ---------------------------------------------------------------------------
-  // 3. ELC-STM32: STM32 Embedded Real-Time Microcontroller (Board 2)
-  // ---------------------------------------------------------------------------
   const stm32 = new THREE.Group();
-  stm32.add(makeEngBox({ x: [-165, -75], y: [-110, -15], z: [718, 726] }, mats.pcbBlue));
-  stm32.add(makeEngBox({ x: [-132, -108], y: [-75, -51], z: [726, 732] }, mats.cameraBody));
-  stm32.add(makeEngBox({ x: [-92, -78], y: [-100, -25], z: [726, 738] }, mats.podGreen));
-  // CAN bus termination & status LEDs
-  stm32.add(makeEngBox({ x: [-156, -142], y: [-98, -80], z: [726, 734] }, mats.stainlessSteel));
-  const stmLbl = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.075, 0.038),
-    new THREE.MeshStandardMaterial({
-      map: makeLabelTexture(['STM32 MCU', 'CAN + SHUTTER GATE'], '#1e3a8a', '#eff6ff', '#38bdf8'),
-      roughness: 0.4,
-    })
-  );
-  stmLbl.position.copy(engToVec3(-120, -62, 740));
-  stmLbl.rotation.x = -Math.PI / 2;
-  stm32.add(stmLbl);
-  registerComponent(stm32, 'ELC-STM32', { explodeVec_mm: [-140, -30, 120] });
+  stm32.add(makeEngBox({ x: [-178, -88], y: [-106, -16], z: [586, 594] }, mats.pcbBlue));
+  stm32.add(makeEngBox({ x: [-145, -121], y: [-72, -48], z: [594, 600] }, mats.cameraBody));
+  stm32.add(makeEngBox({ x: [-105, -91], y: [-96, -24], z: [594, 606] }, mats.podGreen));
+  registerComponent(stm32, 'ELC-STM32', { explodeVec_mm: [-150, -40, 120] });
   groups['ELC-STM32'] = stm32;
 
-  // ---------------------------------------------------------------------------
-  // 4. ELC-4G: 4G LTE Modem Module (Board 2)
-  // ---------------------------------------------------------------------------
   const modem = new THREE.Group();
-  modem.add(makeEngBox({ x: [-215, -172], y: [-45, 45], z: [720, 736] }, mats.darkSteel));
-  modem.add(makeEngBox({ x: [-210, -178], y: [-35, 35], z: [736, 744] }, mats.pcbGreen));
-  modem.add(makeEngCylZ(-195, 22, 744, 760, 4, 4, mats.copperBus, 12));
-  modem.add(makeEngCylZ(-195, -22, 744, 760, 4, 4, mats.copperBus, 12));
-  registerComponent(modem, 'ELC-4G', { explodeVec_mm: [-175, 0, 115] });
+  modem.add(makeEngBox({ x: [-224, -182], y: [-44, 44], z: [588, 604] }, mats.darkSteel));
+  modem.add(makeEngBox({ x: [-218, -188], y: [-34, 34], z: [604, 612] }, mats.pcbGreen));
+  registerComponent(modem, 'ELC-4G', { explodeVec_mm: [-185, 0, 115] });
   groups['ELC-4G'] = modem;
 
-  // ---------------------------------------------------------------------------
-  // 5. ELC-PWR: Power Distribution Assembly & Contactor (Z=595..665)
-  // ---------------------------------------------------------------------------
   const pdu = new THREE.Group();
-  pdu.add(makeEngBox({ x: [-245, -115], y: [-125, 125], z: [595, 610] }, mats.darkSteel));
-  pdu.add(makeEngBox({ x: [-230, -135], y: [-95, -65], z: [610, 622] }, mats.copperBus));
-  pdu.add(makeEngBox({ x: [-230, -135], y: [-55, -25], z: [610, 622] }, mats.batteryCase));
-  pdu.add(makeEngBox({ x: [-215, -165], y: [-110, -50], z: [622, 658] }, mats.estopRed));
-  pdu.add(makeEngBox({ x: [-155, -125], y: [-110, -15], z: [622, 648] }, mats.pcbBlue));
-  // Busbar lug bolts
-  [-215, -150].forEach((lx) => {
-    pdu.add(makeSocketBolt(lx, -80, 624, 3.2, 4, 'Z', mats.fastenerBolt));
-    pdu.add(makeSocketBolt(lx, -40, 624, 3.2, 4, 'Z', mats.fastenerBolt));
-  });
-  registerComponent(pdu, 'ELC-PWR', { explodeVec_mm: [-130, 0, 35] });
+  pdu.add(makeEngBox({ x: [-226, -102], y: [-110, 110], z: [504, 516] }, mats.darkSteel));
+  pdu.add(makeEngBox({ x: [-212, -125], y: [-88, -58], z: [516, 526] }, mats.copperBus));
+  pdu.add(makeEngBox({ x: [-202, -158], y: [-96, -44], z: [526, 548] }, mats.estopRed));
+  registerComponent(pdu, 'ELC-PWR', { explodeVec_mm: [-140, 0, 35] });
   groups['ELC-PWR'] = pdu;
 
-  // ---------------------------------------------------------------------------
-  // 6. ELC-DCDC: Isolated DC-DC Converters (48V -> 24V / 12V / 5V)
-  // ---------------------------------------------------------------------------
   const dcdc = new THREE.Group();
-  [25, 85].forEach((cy) => {
-    dcdc.add(makeEngBox({ x: [-225, -135], y: [cy - 22, cy + 22], z: [612, 648] }, mats.heatsink));
-    for (let fx = -218; fx <= -142; fx += 12) {
-      dcdc.add(makeEngBox({ x: [fx - 2, fx + 2], y: [cy - 20, cy + 20], z: [648, 656] }, mats.stainlessSteel));
-    }
+  [26, 80].forEach((cy) => {
+    dcdc.add(makeEngBox({ x: [-210, -128], y: [cy - 18, cy + 18], z: [516, 544] }, mats.heatsink));
   });
-  registerComponent(dcdc, 'ELC-DCDC', { explodeVec_mm: [-150, 35, 55] });
+  registerComponent(dcdc, 'ELC-DCDC', { explodeVec_mm: [-160, 45, 55] });
   groups['ELC-DCDC'] = dcdc;
 
   // ---------------------------------------------------------------------------
-  // 7. CAM-V1: Base Orbbec Gemini 335Le Camera (Upper Brow Z=1035..1095)
+  // 3. CAM-V1: Rounded Mid-Front Navigation Camera Pod (X=266..294, Z=496..554)
   // ---------------------------------------------------------------------------
   const camV1 = new THREE.Group();
-  camV1.add(makeEngBox({ x: [215, 255], y: [-68, 68], z: [1038, 1052] }, mats.darkSteel));
-  camV1.add(makeEngBox({ x: [235, 285], y: [-62, 62], z: [1052, 1081] }, mats.cameraBody));
-  camV1.add(makeEngBox({ x: [283, 286], y: [-58, 58], z: [1055, 1078] }, mats.stainlessSteel));
-  [-42, 0, 42].forEach((ly, idx) => {
-    const r = idx === 1 ? 0.006 : 0.0085;
+  const camPlan = makeRoundedPlanShape(264, 290, -64, 64, 16);
+  camV1.add(makeEngExtrudeXY(camPlan, 496, 554, mats.darkSteel, 4, 2));
+  camV1.add(makeEngBox({ x: [282, 293], y: [-54, 54], z: [506, 544] }, mats.glossVisor));
+  [-32, 0, 32].forEach((ly, idx) => {
+    const r = idx === 1 ? 0.0055 : 0.009;
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.003, r + 0.003, 0.005, 18), mats.darkSteel);
+    bezel.rotation.z = Math.PI / 2;
+    bezel.position.copy(engToVec3(293, ly, 526));
     const lens = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.006, 18), mats.cameraLens);
     lens.rotation.z = Math.PI / 2;
-    lens.position.copy(engToVec3(286, ly, 1066.5));
-    camV1.add(lens);
+    lens.position.copy(engToVec3(294.5, ly, 526));
+    camV1.add(bezel, lens);
   });
+  camV1.add(makeEngBox({ x: [284, 293], y: [-34, 34], z: [498, 504] }, mats.cameraBody));
+
   const baseCamAnchor = new THREE.Group();
-  baseCamAnchor.position.copy(engToVec3(287, 0, 1066.5));
+  baseCamAnchor.position.copy(engToVec3(296, 0, 526));
   camV1.add(baseCamAnchor);
   elecRefs.baseCamOptical = baseCamAnchor;
-  registerComponent(camV1, 'CAM-V1', { explodeVec_mm: [90, 0, 140] });
+  registerComponent(camV1, 'CAM-V1', { explodeVec_mm: [140, 0, 40] });
   groups['CAM-V1'] = camV1;
 
   // ---------------------------------------------------------------------------
-  // 8. SEN-TOP: Top E-Stop, 4G External Antenna & Occupancy Sensor Pod
+  // 4. DSP-TANKS: Embedded Front Tank Monitor & 5 Translucent Sight Tubes directly below CAM-V1
+  // ---------------------------------------------------------------------------
+  const dsp = new THREE.Group();
+  const dspPlan = makeRoundedPlanShape(268, 288, -106, 106, 16);
+  dsp.add(makeEngExtrudeXY(dspPlan, 284, 484, mats.darkSteel, 4, 2));
+  dsp.add(makeEngBox({ x: [284, 293], y: [-106, 106], z: [474, 484] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [284, 293], y: [-106, 106], z: [284, 294] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [284, 293], y: [-106, -96], z: [294, 474] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [284, 293], y: [96, 106], z: [294, 474] }, mats.shellAccent));
+  dsp.add(makeEngBox({ x: [289, 291.5], y: [-98, 98], z: [292, 476] }, mats.glossVisor));
+
+  const sightConfigs = [
+    { key: 'TNK-CW', cy: 86, mat: mats.tankClearWater },
+    { key: 'TNK-T1', cy: 73, mat: mats.tankBlueDet },
+    { key: 'TNK-T2', cy: 60, mat: mats.tankGreenHocl },
+    { key: 'TNK-T3', cy: 47, mat: mats.tankOrangeAcid },
+    { key: 'TNK-T4', cy: 34, mat: mats.tankPurpleGlass },
+  ];
+  const sightColumns = {};
+  sightConfigs.forEach((sc) => {
+    dsp.add(makeEngCylZ(293, sc.cy, 302, 310, 4.4, 4.4, mats.stainlessSteel, 12));
+    dsp.add(makeEngCylZ(293, sc.cy, 456, 464, 4.4, 4.4, mats.stainlessSteel, 12));
+    dsp.add(makeEngCylZ(293, sc.cy, 310, 456, 4.1, 4.1, mats.polycarbWindow, 14));
+    const fullH = 142 * MM;
+    const colGeo = new THREE.CylinderGeometry(3.3 * MM, 3.3 * MM, fullH, 12);
+    colGeo.translate(0, fullH * 0.5, 0);
+    const colMesh = new THREE.Mesh(colGeo, sc.mat);
+    colMesh.position.copy(engToVec3(293.2, sc.cy, 312));
+    dsp.add(colMesh);
+    sightColumns[sc.key] = colMesh;
+  });
+
+  const lcdCanvas = document.createElement('canvas');
+  lcdCanvas.width = 384;
+  lcdCanvas.height = 384;
+  drawTankDisplay(lcdCanvas, { 'TNK-CW': 1, 'TNK-T1': 1, 'TNK-T2': 1, 'TNK-T3': 1, 'TNK-T4': 1 }, null);
+  const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+  lcdTex.colorSpace = THREE.SRGBColorSpace;
+  const lcdPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.118, 0.162),
+    new THREE.MeshBasicMaterial({ map: lcdTex })
+  );
+  lcdPlane.rotation.y = Math.PI / 2;
+  lcdPlane.position.copy(engToVec3(293.6, -34, 384));
+  dsp.add(lcdPlane);
+
+  elecRefs.updateTankDisplay = (levels, activeChemKey = null) => {
+    Object.entries(sightColumns).forEach(([k, mesh]) => {
+      const f = Math.max(0.015, Math.min(1, levels[k] ?? 1));
+      mesh.scale.y = f;
+      mesh.visible = (levels[k] ?? 1) > 0.004;
+    });
+    drawTankDisplay(lcdCanvas, levels, activeChemKey);
+    lcdTex.needsUpdate = true;
+  };
+  registerComponent(dsp, 'DSP-TANKS', { explodeVec_mm: [145, 0, -20] });
+  groups['DSP-TANKS'] = dsp;
+
+  // ---------------------------------------------------------------------------
+  // 5. SEN-TOP: Top E-Stop & Acoustic Sensors on Compact Top Lid (Z=736..770)
   // ---------------------------------------------------------------------------
   const senTop = new THREE.Group();
-  senTop.add(makeEngBox({ x: [-210, -150], y: [-35, 35], z: [1095, 1105] }, mats.batteryAccent));
-  senTop.add(makeEngCylZ(-180, 0, 1105, 1120, 20, 16, mats.estopRed, 24));
-  senTop.add(makeEngCylZ(-180, 75, 1095, 1118, 14, 16, mats.cameraBody, 16));
-  senTop.add(makeEngCylZ(-180, -75, 1095, 1118, 14, 16, mats.cameraBody, 16));
-  senTop.add(makeEngCylZ(-115, 0, 1095, 1118, 22, 24, mats.darkSteel, 20));
-  registerComponent(senTop, 'SEN-TOP', { explodeVec_mm: [-70, 0, 130] });
+  senTop.add(makeEngCylZ(-175, 0, 734, 740, 20, 22, mats.batteryAccent, 24));
+  senTop.add(makeEngCylZ(-175, 0, 740, 750, 10, 10, mats.cameraBody, 18));
+  senTop.add(makeEngCylZ(-175, 0, 750, 766, 17, 14, mats.estopRed, 24));
+  senTop.add(makeEngCylZ(-175, 64, 734, 752, 11, 13, mats.cameraBody, 16));
+  senTop.add(makeEngCylZ(-175, -64, 734, 752, 11, 13, mats.cameraBody, 16));
+  registerComponent(senTop, 'SEN-TOP', { explodeVec_mm: [-90, 0, 140] });
   groups['SEN-TOP'] = senTop;
 
   // ---------------------------------------------------------------------------
-  // 9. PWR-BAT, PWR-BAT-BRK, PWR-BAT-CON: 48 V, 30 Ah Battery Subsystem
+  // 6. PWR-BAT, PWR-BAT-BRK, PWR-BAT-CON: Rounded & CG-Balanced 48V 30Ah Battery Pack
+  //    Centered around X=-120, Y=-12 (lateral -Y counterbalance vs arm shoulder +75 mm!)
   // ---------------------------------------------------------------------------
   const bat = new THREE.Group();
-  bat.add(makeEngBox({ x: [-268, -107], y: [-152, 152], z: [96, 260] }, mats.batteryCase));
-  bat.add(makeEngBox({ x: [-270, -105], y: [-155, 155], z: [248, 264] }, mats.batteryAccent));
-  bat.add(makeEngBox({ x: [-278, -268], y: [-55, 55], z: [155, 185] }, mats.stainlessSteel));
-  // Case stiffening ribs on sides
-  [-230, -187, -145].forEach((rx) => {
-    bat.add(makeEngBox({ x: [rx - 3, rx + 3], y: [-154, 154], z: [110, 244] }, mats.darkSteel));
-  });
-  const batLbl = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.18, 0.085),
-    new THREE.MeshStandardMaterial({
-      map: makeLabelTexture(['48 V · 30 Ah BATTERY', '~1.44-1.54 kWh · ~12 kg', 'CONFIRMED SPEC'], '#451a03', '#fef3c7', '#f59e0b'),
-      roughness: 0.4,
-    })
-  );
-  batLbl.position.copy(engToVec3(-187.5, 153.5, 175));
-  batLbl.rotation.y = Math.PI;
-  bat.add(batLbl);
+  const batPlan = makeRoundedPlanShape(-220, -20, -135, 110, 18);
+  bat.add(makeEngExtrudeXY(batPlan, 172, 218, mats.batteryCase, 6, 3));
+  bat.add(makeEngExtrudeXY(batPlan, 216, 226, mats.batteryAccent, 6, 2));
   registerComponent(bat, 'PWR-BAT', { explodeVec_mm: [-150, 0, -20] });
   groups['PWR-BAT'] = bat;
 
   const batBrk = new THREE.Group();
-  [-155, 155].forEach((cy) => {
-    batBrk.add(makeEngBox({ x: [-272, -102], y: [cy - 6, cy + 6], z: [85, 110] }, mats.stainlessSteel));
+  [-138, 113].forEach((cy) => {
+    batBrk.add(makeEngBox({ x: [-224, -18], y: [cy - 4, cy + 4], z: [170, 190] }, mats.stainlessSteel));
   });
-  batBrk.add(makeEngBox({ x: [-272, -102], y: [-155, 155], z: [85, 95] }, mats.darkSteel));
   registerComponent(batBrk, 'PWR-BAT-BRK', { explodeVec_mm: [-130, 0, -45] });
   groups['PWR-BAT-BRK'] = batBrk;
 
   const batCon = new THREE.Group();
-  batCon.add(makeEngBox({ x: [-138, -108], y: [-35, 35], z: [245, 268] }, mats.estopRed));
-  batCon.add(makeEngCylZ(-123, -18, 264, 278, 7, 7, mats.copperBus, 14));
-  batCon.add(makeEngCylZ(-123, 18, 264, 278, 7, 7, mats.batteryCase, 14));
+  batCon.add(makeEngBox({ x: [-44, -20], y: [-32, 28], z: [216, 230] }, mats.estopRed));
   registerComponent(batCon, 'PWR-BAT-CON', { explodeVec_mm: [-125, 0, 10] });
   groups['PWR-BAT-CON'] = batCon;
+
+  // ---------------------------------------------------------------------------
+  // 7. ELC-MDRV & PWR-FUSE
+  // ---------------------------------------------------------------------------
+  const mdrv = new THREE.Group();
+  [[-115, 148], [-115, -148]].forEach(([cx, cy], k) => {
+    mdrv.add(makeEngBox({ x: [cx - 28, cx + 28], y: [cy - 20, cy + 20], z: [172, 194] }, k === 0 ? mats.swerveHousing : mats.darkSteel));
+    for (let f = 0; f < 5; f++) {
+      const fy = cy - 14 + f * 7;
+      mdrv.add(makeEngBox({ x: [cx - 26, cx + 26], y: [fy - 1, fy + 1], z: [194, 206] }, mats.heatsinkAlu));
+    }
+  });
+  registerComponent(mdrv, 'ELC-MDRV', { explodeVec_mm: [-40, 0, -140] });
+  groups['ELC-MDRV'] = mdrv;
+
+  const fuse = new THREE.Group();
+  fuse.add(makeEngBox({ x: [2, 34], y: [30, 58], z: [172, 182] }, mats.darkSteel));
+  fuse.add(makeEngBox({ x: [6, 30], y: [34, 54], z: [182, 196] }, mats.estopRed));
+  registerComponent(fuse, 'PWR-FUSE', { explodeVec_mm: [-60, 80, 40] });
+  groups['PWR-FUSE'] = fuse;
 
   return { groups, elecRefs };
 }

@@ -95,18 +95,18 @@ export function buildMobilitySubsystem(mats) {
   const swerveWheelSpins = [];
   const castors = [];
 
-  const swL = buildSwervePod('MOB-SWL', 135, [0, 110, -80], mats);
-  const swR = buildSwervePod('MOB-SWR', -135, [0, -110, -80], mats);
+  const swL = buildSwervePod('MOB-SWL', 126, [0, 115, -85], mats);
+  const swR = buildSwervePod('MOB-SWR', -126, [0, -115, -85], mats);
   groups['MOB-SWL'] = swL.group;
   groups['MOB-SWR'] = swR.group;
   swerveSteerJoints.push(swL.steerJoint, swR.steerJoint);
   swerveWheelSpins.push(swL.wheelSpin, swR.wheelSpin);
 
   const cSpecs = [
-    ['MOB-CST-FL', 275, 155, [70, 70, -100]],
-    ['MOB-CST-FR', 275, -155, [70, -70, -100]],
-    ['MOB-CST-RL', -275, 155, [-70, 70, -100]],
-    ['MOB-CST-RR', -275, -155, [-70, -70, -100]],
+    ['MOB-CST-FL', 246, 142, [75, 75, -105]],
+    ['MOB-CST-FR', 246, -142, [75, -75, -105]],
+    ['MOB-CST-RL', -246, 142, [-75, 75, -105]],
+    ['MOB-CST-RR', -246, -142, [-75, -75, -105]],
   ];
   cSpecs.forEach(([id, cx, cy, exp]) => {
     const c = buildPassiveCastor(id, cx, cy, exp, mats);

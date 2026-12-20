@@ -1,143 +1,276 @@
 import * as THREE from 'three';
-import { engToVec3, makeEngBox, makeEngCylZ, makeSocketBolt, registerComponent } from './helpers.js';
+import {
+  MM,
+  engToVec3,
+  makeEngBox,
+  makeEngCylX,
+  makeEngCylZ,
+  makeEngExtrudeXY,
+  makeRoundedPlanShape,
+  registerComponent,
+} from './helpers.js';
 
-export function buildScrubberAndWastewater(mats) {
+export function buildScrubberAndSqueegee(mats) {
   const groups = {};
-  const animRefs = {
-    brushes: [],
-    roller: null,
-    wringer: null,
-    sprayCones: [],
-  };
+  const animRefs = { brushes: [], sprayCones: [], pvaRoller: null, squeegee: null, vacDeployT: 0, updateDryVacuum: null, dustLevel: 0.08, emptyDustBox: null };
 
   // ---------------------------------------------------------------------------
-  // 1. SCR-FRAME: Four-Brush Scrubber Support Frame, Lift Carriage & 360 Skirt
+  // 1. CIRCULAR SCRUBBER (Ø230 mm directly UNDERNEATH the fixed rounded dirt box)
   // ---------------------------------------------------------------------------
-  const scrFrame = new THREE.Group();
-  scrFrame.add(makeEngBox({ x: [42, 223], y: [-160, 160], z: [115, 132] }, mats.scrubberDeck));
-  [-145, 145].forEach((ly) => {
-    scrFrame.add(makeEngCylZ(132, ly, 72, 135, 9, 9, mats.stainlessSteel, 16));
-    scrFrame.add(makeEngCylZ(132, ly, 108, 128, 13, 13, mats.darkSteel, 16)); // linear bushing
-    scrFrame.add(makeSocketBolt(132, ly, 134, 3.2, 3, 'Z', mats.fastenerBolt));
-  });
-  scrFrame.add(makeEngBox({ x: [44, 222], y: [-158, 158], z: [58, 68] }, mats.darkSteel));
-  const skirtMat = mats.epdmRubber.clone();
-  skirtMat.transparent = true;
-  skirtMat.opacity = 0.72;
-  scrFrame.add(makeEngBox({ x: [221, 225], y: [-165, 165], z: [4, 58] }, skirtMat));
-  scrFrame.add(makeEngBox({ x: [40, 44], y: [-165, 165], z: [4, 58] }, skirtMat));
-  scrFrame.add(makeEngBox({ x: [40, 225], y: [161, 165], z: [4, 58] }, skirtMat));
-  scrFrame.add(makeEngBox({ x: [40, 225], y: [-165, -161], z: [4, 58] }, skirtMat));
+  const scX = 138;
+  const scY = 0;
 
-  registerComponent(scrFrame, 'SCR-FRAME', { explodeVec_mm: [0, 0, -120] });
-  groups['SCR-FRAME'] = scrFrame;
+  const frame = new THREE.Group();
+  frame.add(makeEngCylZ(scX, scY, 44, 62, 122, 122, mats.darkSteel, 32));
+  frame.add(makeEngCylZ(scX, scY, 62, 74, 96, 114, mats.chassisAlum, 32));
+  frame.add(makeEngCylZ(scX, scY, 4, 44, 124, 126, mats.epdmRubber, 32));
+  for (let i = 0; i < 3; i += 1) {
+    const a = (i / 3) * Math.PI * 2;
+    frame.add(makeEngCylZ(scX + Math.cos(a) * 86, scY + Math.sin(a) * 86, 60, 88, 6.5, 6.5, mats.stainlessSteel, 12));
+  }
+  registerComponent(frame, 'SCR-FRAME', { explodeVec_mm: [0, 0, -120] });
+  groups['SCR-FRAME'] = frame;
 
-  // ---------------------------------------------------------------------------
-  // 2. Four Individual Rotating Brushes, Mounting Plates & Motor Housings
-  // ---------------------------------------------------------------------------
-  const brushLayout = [
-    { idx: 1, cx: 178, cy: 52, dir: 1, exp: [20, 20, -185], mat: mats.bristleBlue },
-    { idx: 2, cx: 178, cy: -52, dir: -1, exp: [20, -20, -185], mat: mats.bristleTeal },
-    { idx: 3, cx: 112, cy: 112, dir: -1, exp: [-20, 25, -185], mat: mats.bristleTeal },
-    { idx: 4, cx: 112, cy: -112, dir: 1, exp: [-20, -25, -185], mat: mats.bristleBlue },
-  ];
+  const scrubHead = new THREE.Group();
+  scrubHead.position.copy(engToVec3(scX, scY, 0));
+  scrubHead.userData.spinDir = 1;
+  const discMesh = new THREE.Mesh(new THREE.CylinderGeometry(115 * MM, 115 * MM, 28 * MM, 36), mats.podBlue);
+  discMesh.position.y = 14 * MM;
+  const padRing = new THREE.Mesh(new THREE.CylinderGeometry(102 * MM, 102 * MM, 30 * MM, 32), mats.batteryAccent);
+  padRing.position.y = 15 * MM;
+  scrubHead.add(discMesh, padRing);
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i / 12) * Math.PI * 2;
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(106 * MM, 4 * MM, 6 * MM), mats.darkSteel);
+    rib.position.set(Math.cos(a) * 56 * MM, 3 * MM, Math.sin(a) * 56 * MM);
+    rib.rotation.y = -a;
+    scrubHead.add(rib);
+  }
+  registerComponent(scrubHead, 'SCR-BRUSH-1', { explodeVec_mm: [20, 20, -185] });
+  groups['SCR-BRUSH-1'] = scrubHead;
+  animRefs.brushes.push(scrubHead);
 
-  brushLayout.forEach((b) => {
-    const brushGrp = new THREE.Group();
-    brushGrp.position.copy(engToVec3(b.cx, b.cy, 22));
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.036, 28), b.mat);
-    const backing = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.008, 24), mats.brushHub);
-    backing.position.y = 0.018;
-    const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.04, 16), mats.stainlessSteel);
-    brushGrp.add(disc, backing, centerCap);
-    for (let k = 0; k < 6; k++) {
-      const ang = (k / 6) * Math.PI * 2;
-      const rib = new THREE.Mesh(
-        new THREE.BoxGeometry(0.084, 0.008, 0.007),
-        k % 2 === 0 ? mats.stainlessSteel : mats.armLink
-      );
-      rib.position.y = -0.017;
-      rib.rotation.y = ang;
-      brushGrp.add(rib);
-    }
-    const bId = `SCR-BRUSH-${b.idx}`;
-    registerComponent(brushGrp, bId, { explodeVec_mm: b.exp });
-    brushGrp.userData.spinDir = b.dir;
-    groups[bId] = brushGrp;
-    animRefs.brushes.push(brushGrp);
+  const mtr = new THREE.Group();
+  mtr.add(makeEngCylZ(scX, scY, 64, 84, 34, 34, mats.actuatorRS04, 24));
+  mtr.add(makeEngCylZ(scX, scY, 54, 64, 15, 15, mats.stainlessSteel, 18));
+  registerComponent(mtr, 'SCR-MTR-1', { explodeVec_mm: [0, 35, -140] });
+  groups['SCR-MTR-1'] = mtr;
 
-    const pltGrp = new THREE.Group();
-    pltGrp.add(makeEngCylZ(b.cx, b.cy, 45, 58, 30, 34, mats.stainlessSteel, 22));
-    const pId = `SCR-PLT-${b.idx}`;
-    registerComponent(pltGrp, pId, { explodeVec_mm: [b.exp[0], b.exp[1], -140] });
-    groups[pId] = pltGrp;
+  const plt = new THREE.Group();
+  plt.add(makeEngCylZ(scX, scY, 32, 42, 72, 72, mats.stainlessSteel, 24));
+  registerComponent(plt, 'SCR-PLT-1', { explodeVec_mm: [0, -35, -160] });
+  groups['SCR-PLT-1'] = plt;
 
-    const mtrGrp = new THREE.Group();
-    mtrGrp.add(makeEngCylZ(b.cx, b.cy, 68, 114, 26, 26, mats.darkSteel, 22));
-    mtrGrp.add(makeEngCylZ(b.cx, b.cy, 106, 116, 28, 28, mats.actuatorRS03, 22));
-    mtrGrp.add(makeSocketBolt(b.cx, b.cy, 117.5, 3, 3, 'Z', mats.fastenerBolt));
-    const mId = `SCR-MTR-${b.idx}`;
-    registerComponent(mtrGrp, mId, { explodeVec_mm: [b.exp[0], b.exp[1], -80] });
-    groups[mId] = mtrGrp;
-  });
-
-  // ---------------------------------------------------------------------------
-  // 3. SCR-SPRAY: Spray Outlets & Detergent Delivery Bar (T1 Only)
-  // ---------------------------------------------------------------------------
   const spray = new THREE.Group();
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.25, 14), mats.podBlue);
-  bar.rotation.x = Math.PI / 2;
-  bar.position.copy(engToVec3(216, 0, 52));
-  spray.add(bar);
-  const coneMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8,
-    transparent: true,
-    opacity: 0.36,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-  });
-  [-95, -32, 32, 95].forEach((ny) => {
-    spray.add(makeEngCylZ(216, ny, 38, 52, 4, 2.5, mats.stainlessSteel, 12));
-    const mistCone = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.036, 14, 1, true), coneMat);
-    mistCone.position.copy(engToVec3(216, ny, 20));
+  spray.add(makeEngBox({ x: [228, 240], y: [-100, 100], z: [56, 66] }, mats.stainlessSteel));
+  [-62, 0, 62].forEach((ny) => {
+    spray.add(makeEngCylZ(234, ny, 48, 56, 4.5, 3.2, mats.darkSteel, 12));
+    const mistCone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.026, 0.042, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.36, side: THREE.DoubleSide, depthWrite: false })
+    );
+    mistCone.position.copy(engToVec3(238, ny, 31));
+    mistCone.rotation.z = -0.14;
     mistCone.visible = false;
     mistCone.userData.isSimOverlay = true;
     spray.add(mistCone);
     animRefs.sprayCones.push(mistCone);
   });
-  registerComponent(spray, 'SCR-SPRAY', { explodeVec_mm: [50, 0, -110] });
+  registerComponent(spray, 'SCR-SPRAY', { explodeVec_mm: [70, 0, -110] });
   groups['SCR-SPRAY'] = spray;
 
   // ---------------------------------------------------------------------------
-  // 4. Wastewater Recovery Chain (Roller -> Wringer -> Slide-Out Drawer)
+  // 2. LARGE ROUNDED DRY VACUUM & DIRT COLLECTOR SYSTEM:
+  //    VAC-MTR, Rounded VAC-BOX Dirt Box (all dust enters & fills it!), Wide VAC-DUCT & Wide VAC-NOZ
   // ---------------------------------------------------------------------------
-  const rollerGrp = new THREE.Group();
-  rollerGrp.position.copy(engToVec3(52, 0, 12));
-  const rollerCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.28, 22), mats.pvaRoller);
-  rollerCyl.rotation.x = Math.PI / 2;
-  const rollerAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.305, 12), mats.stainlessSteel);
-  rollerAxle.rotation.x = Math.PI / 2;
-  rollerGrp.add(rollerCyl, rollerAxle);
-  registerComponent(rollerGrp, 'WST-ROLLER', { explodeVec_mm: [-20, 0, -90] });
-  groups['WST-ROLLER'] = rollerGrp;
-  animRefs.roller = rollerGrp;
+  const vacMtr = new THREE.Group();
+  vacMtr.add(makeEngCylZ(-128, 114, 88, 98, 42, 42, mats.darkSteel, 24));
+  vacMtr.add(makeEngCylZ(-128, 114, 98, 160, 38, 38, mats.actuatorRS04, 26));
+  vacMtr.add(makeEngCylZ(-128, 114, 160, 168, 28, 28, mats.stainlessSteel, 20));
+  registerComponent(vacMtr, 'VAC-MTR', { explodeVec_mm: [-120, 120, -90] });
+  groups['VAC-MTR'] = vacMtr;
 
-  const wringerGrp = new THREE.Group();
-  const pinch = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.275, 18), mats.darkSteel);
-  pinch.rotation.x = Math.PI / 2;
-  pinch.position.copy(engToVec3(54, 0, 118));
-  wringerGrp.add(pinch);
-  wringerGrp.add(makeEngBox({ x: [42, 72], y: [-142, 142], z: [128, 142] }, mats.stainlessSteel));
-  registerComponent(wringerGrp, 'WST-WRINGER', { explodeVec_mm: [-20, 0, -40] });
-  groups['WST-WRINGER'] = wringerGrp;
-  animRefs.wringer = wringerGrp;
+  // VAC-BOX: Rounded polycarbonate dirt collector box above scrubber (X=-26..114, Y=-115..115, Z=86..162)
+  const vacBox = new THREE.Group();
+  const vbShape = makeRoundedPlanShape(-26, 114, -115, 115, 28);
+  vacBox.add(makeEngExtrudeXY(vbShape, 86, 95, mats.darkSteel, 4, 3));
+  vacBox.add(makeEngExtrudeXY(vbShape, 154, 162, mats.darkSteel, 4, 3));
+  const vbWinShape = makeRoundedPlanShape(-22, 110, -111, 111, 26);
+  vacBox.add(makeEngExtrudeXY(vbWinShape, 95, 154, mats.polycarbWindow, 4, 2));
+  // Internal HEPA filter baffle & wide front suction port
+  vacBox.add(makeEngBox({ x: [-12, 14], y: [-92, 92], z: [96, 152] }, mats.heatsinkAlu));
+  vacBox.add(makeEngCylX(104, 132, 0, 124, 23, mats.stainlessSteel, 20));
 
-  const drawerGrp = new THREE.Group();
-  drawerGrp.add(makeEngBox({ x: [40, 225], y: [-145, 145], z: [145, 225] }, mats.wasteDrawer));
-  drawerGrp.add(makeEngBox({ x: [225, 238], y: [-45, 45], z: [172, 198] }, mats.stainlessSteel));
-  drawerGrp.add(makeEngCylZ(132, 0, 215, 228, 14, 14, mats.estopRed, 14));
-  registerComponent(drawerGrp, 'WST-DRAWER', { explodeVec_mm: [150, 0, -10] });
-  groups['WST-DRAWER'] = drawerGrp;
+  // Visible rising collected dirt bed inside rounded VAC-BOX (stays visible even after vacuum stops!)
+  const pilePlan = makeRoundedPlanShape(18, 102, -98, 98, 18);
+  const pileShape = new THREE.ExtrudeGeometry(pilePlan, { depth: 0.044, bevelEnabled: false });
+  pileShape.rotateX(-Math.PI / 2);
+  const dustPileMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.94 });
+  const dustPileMesh = new THREE.Mesh(pileShape, dustPileMat);
+  dustPileMesh.position.y = 95 * MM;
+  dustPileMesh.scale.y = 0.08;
+  vacBox.add(dustPileMesh);
+
+  // Collected dirt particles resting/swirling inside VAC-BOX
+  const boxDust = [];
+  const boxDustMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.9 });
+  for (let i = 0; i < 42; i += 1) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 6), boxDustMat);
+    p.userData.isSimOverlay = true;
+    const bx = 24 + ((i * 23) % 72);
+    const by = -90 + ((i * 41) % 180);
+    const bz = 100 + ((i * 17) % 42);
+    p.position.copy(engToVec3(bx, by, bz));
+    p.userData.baseEng = [bx, by, bz];
+    p.userData.seed = i;
+    vacBox.add(p);
+    boxDust.push(p);
+  }
+  registerComponent(vacBox, 'VAC-BOX', { explodeVec_mm: [0, -160, -80] });
+  groups['VAC-BOX'] = vacBox;
+
+  // VAC-DUCT: Wide Ø44 mm clear suction chute guiding all floor dust straight into VAC-BOX
+  const vacDuct = new THREE.Group();
+  const flexDuctMesh = makeEngCylX(126, 224, 0, 92, 22, mats.polycarbWindow, 18);
+  vacDuct.add(flexDuctMesh);
+  vacDuct.add(makeEngCylX(-96, -24, 108, 128, 18, mats.darkSteel, 16));
+  registerComponent(vacDuct, 'VAC-DUCT', { explodeVec_mm: [70, 0, -100] });
+  groups['VAC-DUCT'] = vacDuct;
+
+  // VAC-NOZ: Large Wide Rounded-Corner Retractable Dry Vacuum Floor Head (208 mm wide)
+  const vacNoz = new THREE.Group();
+  const nozSlide = new THREE.Group();
+  nozSlide.add(makeEngBox({ x: [192, 260], y: [-94, -84], z: [46, 60] }, mats.stainlessSteel));
+  nozSlide.add(makeEngBox({ x: [192, 260], y: [84, 94], z: [46, 60] }, mats.stainlessSteel));
+  const nozBodyShape = makeRoundedPlanShape(234, 290, -104, 104, 22);
+  nozSlide.add(makeEngExtrudeXY(nozBodyShape, 30, 60, mats.shellAccent, 4, 3));
+  const nozLipShape = makeRoundedPlanShape(248, 286, -98, 98, 18);
+  nozSlide.add(makeEngExtrudeXY(nozLipShape, 24, 34, mats.epdmRubber, 3, 2));
+  nozSlide.add(makeEngCylX(208, 250, 0, 46, 22, mats.darkSteel, 18));
+  vacNoz.add(nozSlide);
+
+  // Animated floor dust particles sucked straight through nozzle -> chute -> INSIDE VAC-BOX!
+  const vacParticles = [];
+  const floorDustMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.96 });
+  for (let i = 0; i < 52; i += 1) {
+    const dp = new THREE.Mesh(new THREE.SphereGeometry(0.0066, 7, 7), floorDustMat);
+    dp.userData.isSimOverlay = true;
+    dp.userData.phase = i / 52;
+    dp.userData.laneY = ((i % 9) - 4) * 21;
+    dp.position.copy(engToVec3(55, 0, 124));
+    dp.visible = false;
+    vacNoz.add(dp);
+    vacParticles.push(dp);
+  }
+  registerComponent(vacNoz, 'VAC-NOZ', { explodeVec_mm: [180, 0, -90] });
+  groups['VAC-NOZ'] = vacNoz;
+
+  animRefs.dustLevel = 0.08;
+  animRefs.emptyDustBox = () => {
+    animRefs.dustLevel = 0.06;
+    dustPileMesh.scale.y = 0.08;
+  };
+  animRefs.updateDryVacuum = (active, dt, timeSec) => {
+    const target = active ? 1 : 0;
+    if (Math.abs(target - animRefs.vacDeployT) > 0.001) {
+      const step = dt * 1.15;
+      animRefs.vacDeployT = target > animRefs.vacDeployT
+        ? Math.min(1, animRefs.vacDeployT + step)
+        : Math.max(0, animRefs.vacDeployT - step);
+    }
+    const t = animRefs.vacDeployT;
+    const ease = t * t * (3 - 2 * t);
+    const dxMm = ease * 112;
+    const dzMm = -ease * 18;
+    nozSlide.position.copy(engToVec3(dxMm, 0, dzMm));
+
+    const p0 = engToVec3(126, 0, 124);
+    const p1 = engToVec3(222 + dxMm, 0, 46 + dzMm);
+    const mid = p0.clone().add(p1).multiplyScalar(0.5);
+    const len = p0.distanceTo(p1);
+    flexDuctMesh.position.copy(mid);
+    flexDuctMesh.scale.set(len / 0.098, 1, 1);
+    const dir = p1.clone().sub(p0).normalize();
+    flexDuctMesh.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+
+    const sucking = active && ease > 0.40;
+    if (sucking && dt > 0) {
+      animRefs.dustLevel = Math.min(1, animRefs.dustLevel + dt * 0.05);
+      dustPileMesh.scale.y = animRefs.dustLevel;
+    }
+
+    vacParticles.forEach((dp) => {
+      dp.visible = sucking;
+      if (!sucking) return;
+      const u = (dp.userData.phase + timeSec * 1.25) % 1;
+      let px;
+      let py;
+      let pz;
+      if (u < 0.28) {
+        const k = u / 0.28;
+        px = 435 - k * 55;
+        py = dp.userData.laneY * (1 - k * 0.55);
+        pz = 8 + Math.sin(k * Math.PI) * 16;
+      } else if (u < 0.65) {
+        const k = (u - 0.28) / 0.37;
+        px = 380 - k * 254;
+        py = dp.userData.laneY * 0.4 * (1 - k);
+        pz = 24 + k * 100;
+      } else {
+        // Travels all the way inside VAC-BOX dirt chamber & settles!
+        const k = (u - 0.65) / 0.35;
+        px = 126 - k * 88;
+        py = dp.userData.laneY * (0.2 + k * 0.8);
+        pz = 124 - k * 18;
+      }
+      dp.position.copy(engToVec3(px, py, pz));
+      dp.scale.setScalar(1.15 - u * 0.25);
+    });
+
+    // Swirling stored particles visible inside clear VAC-BOX
+    boxDust.forEach((bd, idx) => {
+      const threshold = idx / boxDust.length;
+      bd.visible = sucking || animRefs.dustLevel > threshold * 0.85;
+      if (sucking) {
+        const [bx, by, bz] = bd.userData.baseEng;
+        const s = bd.userData.seed;
+        bd.position.copy(
+          engToVec3(
+            bx + Math.sin(timeSec * 4.2 + s) * 14,
+            by + Math.cos(timeSec * 3.5 + s * 1.2) * 14,
+            bz + Math.sin(timeSec * 4.8 + s * 0.7) * 5
+          )
+        );
+      }
+    });
+  };
+  animRefs.updateDryVacuum(false, 0, 0);
+
+  // ---------------------------------------------------------------------------
+  // 3. FLD-SQG: Rear Floor Wiper / Squeegee (separate from black perimeter bumper!)
+  // ---------------------------------------------------------------------------
+  const sqg = new THREE.Group();
+  const p0 = { x: -172, y: 182 };
+  const p1 = { x: -206, y: -182 };
+  const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+  const ang = Math.atan2(p1.x - p0.x, -(p1.y - p0.y));
+  const bladeHolder = new THREE.Group();
+  bladeHolder.position.copy(engToVec3((p0.x + p1.x) / 2, (p0.y + p1.y) / 2, 0));
+  bladeHolder.rotation.y = ang;
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.007, 0.032, len * MM), mats.squeegeeRubber);
+  blade.position.y = 0.016;
+  const holder = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, len * MM + 0.004), mats.stainlessSteel);
+  holder.position.y = 0.039;
+  bladeHolder.add(blade, holder);
+  sqg.add(bladeHolder);
+  [[-176, 132], [-202, -132]].forEach(([lx, ly]) => {
+    sqg.add(makeEngCylZ(lx, ly, 42, 82, 4, 4, mats.stainlessSteel, 10));
+  });
+  sqg.add(makeEngBox({ x: [-216, -196], y: [-190, -176], z: [2, 34] }, mats.estopRed));
+  sqg.add(makeEngBox({ x: [-182, -162], y: [176, 190], z: [2, 34] }, mats.estopRed));
+  registerComponent(sqg, 'FLD-SQG', { explodeVec_mm: [-120, 0, -110] });
+  groups['FLD-SQG'] = sqg;
+  animRefs.squeegee = sqg;
 
   return { groups, animRefs };
 }

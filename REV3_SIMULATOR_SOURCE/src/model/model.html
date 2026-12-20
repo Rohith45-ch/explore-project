@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SH-WR1M Robot — 3D Interactive Model (Rev 3.2)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;background:#050810;color:#e5e7eb;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:12px}
+header{display:flex;flex-direction:column;gap:5px;padding:7px 11px;background:#080d18;border-bottom:1px solid #1f2937}
+.hdr-top,.hdr-ops{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.hdr-ops{justify-content:flex-start}
+h1{font-size:13.5px;letter-spacing:.3px;color:#fff;white-space:nowrap}
+h1 small{font-weight:600;color:#38bdf8;margin-left:6px}
+.ctrls,.ops-grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.ops-grp{background:#0d1422;border:1px solid #1e293b;border-radius:6px;padding:3px 5px}
+.qlbl{font-size:10px;font-weight:800;color:#38bdf8;text-transform:uppercase;letter-spacing:.4px;padding:0 4px}
+button,select{font:inherit;font-size:11px;font-weight:600;border:1px solid #334155;background:#131c2e;color:#e5e7eb;border-radius:5px;padding:4.5px 8px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#38bdf8;background:#1e293b}
+button.active{background:#0f766e;color:#fff;border-color:#14b8a6}
+button.btn-blue.active{background:#1d4ed8;border-color:#60a5fa}
+.chip{display:flex;gap:5px;align-items:center;border:1px solid #1e293b;border-radius:6px;padding:3px 7px;background:#0d1422;color:#94a3b8;font-size:11px}
+.chip input{width:88px;accent-color:#14b8a6}
+.mono{font-family:ui-monospace,monospace;min-width:36px;color:#fff;text-align:right}
+.btn-green{background:#2e8b3a;color:#fff;border-color:#3fa34d}
+.btn-green:hover{background:#12a06e}
+.btn-reset{background:#78350f;color:#fef3c7;border-color:#d97706}
+main{flex:1;position:relative;display:flex;min-height:0}
+#vp{flex:1;position:relative;min-width:0;overflow:hidden}
+#vp canvas{display:block}
+.side{width:300px;background:#080d18;border-left:1px solid #1e293b;overflow:auto;padding:10px;display:none}
+body.panel-open .side{display:block}
+.edge{position:absolute;top:40%;right:6px;transform:translateY(-50%);writing-mode:vertical-rl;padding:10px 6px;background:#0d1422;z-index:5}
+body.panel-open .edge{background:#0f766e;color:#fff;right:306px}
+.card{border:1px solid #1e293b;border-radius:7px;padding:8px;margin-bottom:8px;background:#0d1422}
+.card h3{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#38bdf8;margin-bottom:6px}
+.grp{font-weight:700;margin:6px 0 2px;color:#d1d5db;cursor:pointer}
+.part{padding:3px 6px;border-radius:4px;cursor:pointer;display:flex;gap:6px}
+.part:hover,.part.sel{background:#172554}
+.part code{color:#38bdf8;font-size:10.5px;min-width:78px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed #1e293b}
+.row span:first-child{color:#94a3b8}
+.row span:last-child{text-align:right;color:#e2e8f0}
+.badge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#451a03;color:#fcd34d}
+.badge.CONFIRMED{background:#052e16;color:#86efac}
+#info{position:absolute;left:10px;bottom:10px;max-width:390px;background:rgba(10,16,28,.95);border:1px solid #1e293b;border-radius:8px;padding:10px;display:none;z-index:6}
+#info h2{font-size:13px;margin-bottom:2px;color:#fff}
+#info .x{position:absolute;right:6px;top:4px;border:none;padding:2px 6px;background:transparent}
+.repose{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;padding-top:7px;border-top:1px solid #1e293b}
+#hint{position:absolute;left:10px;top:10px;background:rgba(10,16,28,.88);border:1px solid #1e293b;border-radius:6px;padding:5px 9px;color:#cbd5e1;font-size:11px;max-width:520px}
+#tankhud{position:absolute;right:14px;bottom:10px;width:270px;background:rgba(10,16,28,.92);border:1px solid #1e293b;border-radius:8px;padding:8px 10px;z-index:4}
+body.panel-open #tankhud{right:314px}
+#tankhud .thdr{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:#38bdf8;margin-bottom:5px}
+.trow{margin:4px 0}
+.trow .tlbl{display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:2px}
+.tbar{height:5px;background:#1e293b;border-radius:3px;overflow:hidden}
+.tbar>div{height:100%;transition:width .1s}
+.exit{display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:9}
+body.focus header,body.focus .side,body.focus .edge,body.focus #tankhud{display:none!important}
+body.focus .exit{display:block}
+.note{color:#94a3b8;line-height:1.45}
+#armbar{background:#080d18;border-top:1px solid #1e293b;padding:7px 12px;display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:5px 18px}
+#armbar .ttl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#38bdf8;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.jrow{display:grid;grid-template-columns:150px 26px 1fr 26px 48px;gap:6px;align-items:center}
+.jrow label{color:#d1d5db}
+.jrow label b{color:#38bdf8;margin-right:4px}
+.jrow input{width:100%;accent-color:#14b8a6}
+.jrow button{padding:2px 0;font-size:13px;line-height:1}
+body.focus #armbar{display:grid}
+body.bar-hidden #armbar .jrow{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <h1>SH-WR1M Cleanibot-C5 — 3D Robot <small>Rev 3.2 · 600 × 406 × 976 mm · 31 L</small></h1>
+    <div class="ctrls">
+      <button id="btn-explore" class="btn-green" title="Separate all robot components cleanly in 3D space">✦ Explore</button>
+      <div class="chip">Explode <input id="sl-exp" type="range" min="0" max="100" value="0"/><span id="v-exp" class="mono">0%</span></div>
+      <div class="chip">Cover <input id="sl-cover" type="range" min="5" max="100" value="100"/><span id="v-cover" class="mono">100%</span></div>
+      <button id="btn-xray" title="Make cover & hose sleeve translucent">X-Ray</button>
+      <button id="btn-sleeve" class="active" title="Toggle 6-hose outer protective sleeve">Sleeve</button>
+      <button id="btn-balance" class="active" title="Active Center-of-Gravity suspension balancing">Auto-Balance</button>
+      <button id="btn-cg" title="Visualize 3D Center of Gravity plumb & 492x284 mm support polygon">Show CG</button>
+      <div class="ops-grp">
+        <button data-v="iso" class="active">3D</button>
+        <button data-v="front">Front</button>
+        <button data-v="side">Side</button>
+        <button data-v="top">Top</button>
+        <button data-v="rear">Rear</button>
+      </div>
+      <button id="btn-dims">Size Box</button>
+      <button id="btn-fs">⛶ Fullscreen</button>
+      <button id="btn-reset" class="btn-reset">↺ Reset</button>
+      <button id="btn-glb" class="btn-green">⬇ .GLB</button>
+    </div>
+  </div>
+  <div class="hdr-ops">
+    <div class="ops-grp" title="Fixture task: picks matching tool in ~2s, aims arm & sprays exact chemical dose">
+      <span class="qlbl">Fixture:</span>
+      <button data-fix="urinal">Urinal</button>
+      <button data-fix="wc">WC</button>
+      <button data-fix="sink">Sink</button>
+      <button data-fix="mirror">Mirror</button>
+    </div>
+    <div class="ops-grp" title="Smooth ~2.0 s tool pickup & return exchange inside 4 water rinse boxes">
+      <span class="qlbl">Brush Change:</span>
+      <button data-brush="stowed">Empty / Stow</button>
+      <button data-brush="red">WC Brush</button>
+      <button data-brush="urinal">Urinal Brush</button>
+      <button data-brush="blue">Sink Pad</button>
+      <button data-brush="squeegee">Squeegee</button>
+      <button id="btn-swap">Auto Swap</button>
+    </div>
+    <div class="ops-grp" title="Different chemical jet forces spraying from the arm nozzle">
+      <span class="qlbl">Spray / Jet:</span>
+      <button data-chem="OFF" class="active">Off</button>
+      <button data-chem="TNK-CW">Water 7.5b</button>
+      <button data-chem="TNK-T1">T1 Neutral 3.2b</button>
+      <button data-chem="TNK-T2">T2 HOCl 2.5b</button>
+      <button data-chem="TNK-T3">T3 Acid 4.5b</button>
+      <button data-chem="TNK-T4">T4 Frag 1.4b</button>
+    </div>
+    <div class="ops-grp">
+      <button id="btn-vac">Dry Vacuum</button>
+      <button id="btn-empty-dust" title="Empty collected dust from bottom VAC-BOX">Empty Dust (8%)</button>
+      <button id="btn-scrub">Round Brush</button>
+      <button id="btn-wiper" class="active">Rear Wiper</button>
+      <button id="btn-rinse-refill" class="btn-green" title="Drain dirty rinse water & refill all 4 brush boxes from 15L Clean Water tank">Refill Brush Water</button>
+    </div>
+    <select id="sel-pose" title="Arm Pose Presets">
+      <option value="" disabled>Arm Pose...</option>
+      <option value="home">Arm: Stowed</option>
+      <option value="unfold">Arm: Unfolding</option>
+      <option value="ready">Arm: Ready</option>
+      <option value="mirror">Arm: Reach Up</option>
+      <option value="down">Arm: Reach Down</option>
+      <option value="ext">Arm: Extended</option>
+    </select>
+  </div>
+</header>
+<main>
+  <div id="vp">
+    <div id="hint">Drag = rotate · Right-drag = pan · Scroll = zoom · Click any part to inspect &amp; Move/Rotate</div>
+    <div id="info"><button class="x" id="info-x">✕</button><div id="info-body"></div></div>
+    <div id="tankhud">
+      <div class="thdr"><span>TANKS (31 L) &amp; 4 RINSE BOXES</span><span><button id="btn-refill" style="padding:2px 6px;font-size:10px;">Refill All</button></span></div>
+      <div id="tank-bars"></div>
+      <div class="tlbl" style="margin-top:6px;padding-top:4px;border-top:1px dashed #1e293b;color:#7dd3fc;">
+        <span>4 Brush Water Boxes:</span><span id="pod-rinse-pct">100% Full</span>
+      </div>
+      <div class="tbar"><div id="pod-rinse-bar" style="width:100%;background:#06b6d4;"></div></div>
+      <div id="cg-balance-txt" style="margin-top:6px;padding-top:4px;border-top:1px dashed #1e293b;font-size:10px;color:#34d399;font-family:ui-monospace,monospace;line-height:1.35;">BALANCED · CG (0, 0, 340) mm</div>
+    </div>
+    <button class="exit" id="btn-exit">✕ Exit fullscreen</button>
+  </div>
+  <button class="edge" id="btn-panel">‹ Parts list</button>
+  <aside class="side">
+    <div class="card"><h3>Components (<span id="n-parts"></span>)</h3><div id="parts"></div></div>
+    <div class="card"><h3>Status Legend</h3><div class="note"><span class="badge CONFIRMED">CONFIRMED</span> datasheet / baseline · <span class="badge">PROPOSED / UNVERIFIED</span> engineering proposal. New dry part masses NOT SET yet.</div></div>
+  </aside>
+</main>
+<section id="armbar">
+  <div class="ttl"><span>6-DOF Arm Joints — drag or use − / + (5° steps)</span><span><button id="btn-arm-home">Stow arm</button> <button id="btn-bar">Hide bars ▾</button></span></div>
+  <div id="joints" style="display:contents"></div>
+</section>
+<!-- __APP_SCRIPT__ -->
+</body>
+</html>

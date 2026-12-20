@@ -1,0 +1,24 @@
+{
+  "name": "sh-wr1m-rev3-1c-cad",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SH-WR1M Autonomous Washroom-Cleaning Robot (Rev 3.1c) standalone 3D CAD model and GLB exporter",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check:envelope": "node scripts/check-envelope.mjs",
+    "check:clash": "node scripts/check-arm-clash.mjs",
+    "export:glb": "node scripts/export-glb.mjs",
+    "verify": "npm run check:envelope && npm run check:clash && npm run export:glb && node scripts/verify-browser.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

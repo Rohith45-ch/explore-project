@@ -1,0 +1,63 @@
+[
+  { "id": "STR-FRAME", "name": "Main Aluminum Frame", "subsystem": "structure", "size": "536 x 420 x 680 mm", "specs": "Strong lightweight frame supporting tanks, dust box, and top arm", "use": "Strong inner frame that holds all robot parts together" },
+  { "id": "STR-SHELF", "name": "Tank Tray & Electronics Shelf", "subsystem": "structure", "size": "459 x 370 x 306 mm", "specs": "Sealed tray holding the 5 tanks above the battery and dust box", "use": "Holds the 5 chemical tanks safely above the electronics" },
+
+  { "id": "SHL-BASE-SKIRT", "name": "Rounded Base Skirt & Bumper", "subsystem": "shell", "size": "550 x 448 x 154 mm", "specs": "Cleanibot-style lower skirt with rubber bumper and front vacuum slot", "use": "Protects the bottom and houses the retractable dry vacuum" },
+  { "id": "SHL-OUTER", "name": "Sculpted Curved Upper Body", "subsystem": "shell", "size": "534 x 448 x 568 mm", "specs": "Pearl-white gently curved body with side vents and rear trim", "use": "Smooth outer body that protects tanks and electronics inside" },
+  { "id": "SHL-TOP-LID", "name": "Rounded Top Lid & Black Visor", "subsystem": "shell", "size": "526 x 428 x 116 mm", "specs": "Matte-black rounded top deck with glossy front visor band", "use": "Sleek rounded top cover supporting the top robotic arm" },
+  { "id": "SHL-DOORS", "name": "Side Maintenance Panels", "subsystem": "shell", "size": "265 x 444 x 265 mm", "specs": "Flush side service panels for easy tank refilling and checks", "use": "Side doors that open for quick tank access" },
+  { "id": "LGT-ACCENT", "name": "Front Visor Blue LED Strip", "subsystem": "shell", "size": "Curved front visor halo", "specs": "Thin cobalt-blue glowing status light line around front visor", "use": "Shows robot status cleanly around the front top edge" },
+
+  { "id": "TNK-WATER-15L", "name": "Fresh Water Tank (15 L)", "subsystem": "tanks", "size": "200 x 330 x 252 mm", "specs": "Large 15 Liter see-through tank with anti-slosh walls and sensor", "use": "Holds 15 L clean water for high-pressure rinsing" },
+  { "id": "TNK-NEUTRAL-7L", "name": "Neutral Cleaner Tank (7 L)", "subsystem": "tanks", "size": "204 x 117 x 278 mm", "specs": "7 Liter emerald tank feeding the wide fan spray line", "use": "Holds 7 L gentle cleaner for counters, mirrors & floors" },
+  { "id": "TNK-HOCL-6L", "name": "HOCl Sanitizer Tank (6 L)", "subsystem": "tanks", "size": "204 x 100 x 278 mm", "specs": "6 Liter blue tank feeding the gentle sanitizing mist line", "use": "Holds 6 L safe disinfectant that kills germs fast" },
+  { "id": "TNK-ACID-2L", "name": "Acid Descaler Tank (2 L)", "subsystem": "tanks", "size": "204 x 44 x 278 mm", "specs": "2 Liter amber tank feeding the focused descaler foam line", "use": "Holds 2 L strong descaler for toilet stains and scale" },
+  { "id": "TNK-FRAGRANCE-1L", "name": "Fragrance Tank (1 L)", "subsystem": "tanks", "size": "204 x 38 x 278 mm", "specs": "1 Liter violet tank feeding the ultra-fine scent mist line", "use": "Holds 1 L fresh scent plume for after cleaning" },
+  { "id": "PMP-MANIFOLD", "name": "6-Line Chemical Pump Block", "subsystem": "tanks", "size": "210 x 145 x 74 mm", "specs": "Multi-pressure dosing pumps controlling varied spray force", "use": "Pumps each chemical at its own exact spray pressure" },
+  { "id": "VAC-BLOWER", "name": "Wet Recovery Suction Motor", "subsystem": "tanks", "size": "115 x 120 x 108 mm", "specs": "Turbine pulling dirty water from the rear wiper into recovery tank", "use": "Pulls dirty floor water from the rear wiper into the back tank" },
+
+  { "id": "BKP-REC-TANK", "name": "Dirty Water Recovery Tank", "subsystem": "rear-bay", "size": "94 x 320 x 142 mm", "specs": "Lower rear sealed tank right above the red-guided rear wiper", "use": "Collects dirty water wiped from the floor" },
+  { "id": "TOOL-REAR-BAY", "name": "Rear Brush Rack (UV-C)", "subsystem": "rear-bay", "size": "100 x 344 x 453 mm", "specs": "4-slot rear brush holder with built-in UV-C sanitizing light", "use": "Stores and sanitizes 4 unique brushes on the back" },
+  { "id": "TOOL-TOILET-BRUSH", "name": "Toilet Brush", "subsystem": "rear-bay", "size": "Domed bristle + under-rim head", "specs": "Radial domed bristle head with side under-rim scrub tuft (Slot 1)", "use": "Domed & under-rim brush that scrubs toilet bowls deeply" },
+  { "id": "TOOL-SPONGE", "name": "Surface Sponge", "subsystem": "rear-bay", "size": "Contoured foam + scour pad", "specs": "Rounded dual-density sponge & scouring pad on swivel neck (Slot 2)", "use": "Contoured foam & scour pad for sinks, taps, and counters" },
+  { "id": "TOOL-SQUEEGEE", "name": "Mirror Squeegee", "subsystem": "rear-bay", "size": "Y-frame 152 mm silicone blade", "specs": "Cast Y-frame squeegee with tapered rubber wiper blade (Slot 3)", "use": "Y-frame rubber blade for streak-free mirrors and glass" },
+  { "id": "TOOL-FLOOR-MOP", "name": "Detail Floor Mop", "subsystem": "rear-bay", "size": "Ball-swivel microfiber trap head", "specs": "Universal swivel trapezoidal mop with fringe loops (Slot 4)", "use": "Swivel microfiber mop for tight floor corners and edges" },
+
+  { "id": "VAC-DUST-BOX", "name": "Bottom Dust Collector Box", "subsystem": "floor-cleaning", "size": "255 x 270 x 72 mm", "specs": "Fixed bottom bin above the round scrub with clear dust-view windows", "use": "Fixed bottom box that collects dust sucked by the vacuum" },
+  { "id": "SCR-BIG-ROUND", "name": "Big Round Under-Scrub", "subsystem": "floor-cleaning", "size": "Dia 272 x 84 mm", "specs": "Spinning round scrub brush mounted directly below the dust box", "use": "Spins under the dust box to scrub floor dirt clean" },
+  { "id": "VAC-NOZZLE-ARM", "name": "Retractable Dry Vacuum", "subsystem": "floor-cleaning", "size": "Sliding front suction shoe + duct", "specs": "Slides smoothly out when needed and retracts cleanly inside when off", "use": "Glides out to suck dust particles into the bottom box" },
+  { "id": "FLD-REAR-WIPER", "name": "Rear Floor Wiper (Red Guides)", "subsystem": "floor-cleaning", "size": "42 x 412 x 72 mm", "specs": "Double rubber rear wiper with red corner guides and suction port", "use": "Wipes and dries the floor cleanly at the back" },
+  { "id": "SCR-EDGE-L", "name": "Left Corner Sweeper", "subsystem": "floor-cleaning", "size": "Dia 132 x 56 mm", "specs": "Front-left spinning corner bristle brush", "use": "Sweeps wall edge dust toward the vacuum and scrub" },
+  { "id": "SCR-EDGE-R", "name": "Right Corner Sweeper", "subsystem": "floor-cleaning", "size": "Dia 132 x 56 mm", "specs": "Front-right spinning corner bristle brush", "use": "Sweeps right corner dust toward the vacuum and scrub" },
+
+  { "id": "MOB-DRV-L", "name": "Left Main Wheel", "subsystem": "wheels", "size": "Dia 136 x 44 mm", "specs": "Direct-drive rubber hub wheel on left side", "use": "Drives and steers the robot smoothly" },
+  { "id": "MOB-DRV-R", "name": "Right Main Wheel", "subsystem": "wheels", "size": "Dia 136 x 44 mm", "specs": "Direct-drive rubber hub wheel on right side", "use": "Drives and steers the robot smoothly" },
+  { "id": "MOB-CST-FL", "name": "Front-Left Support Wheel", "subsystem": "wheels", "size": "52 x 44 x 68 mm", "specs": "360-degree swivel support wheel", "use": "Balances the front-left corner" },
+  { "id": "MOB-CST-FR", "name": "Front-Right Support Wheel", "subsystem": "wheels", "size": "52 x 44 x 68 mm", "specs": "360-degree swivel support wheel", "use": "Balances the front-right corner" },
+  { "id": "MOB-CST-RL", "name": "Rear-Left Support Wheel", "subsystem": "wheels", "size": "52 x 44 x 68 mm", "specs": "360-degree swivel support wheel", "use": "Balances the rear-left corner" },
+  { "id": "MOB-CST-RR", "name": "Rear-Right Support Wheel", "subsystem": "wheels", "size": "52 x 44 x 68 mm", "specs": "360-degree swivel support wheel", "use": "Balances the rear-right corner" },
+
+  { "id": "ELC-BATTERY", "name": "48V Main Battery Pack", "subsystem": "electronics", "size": "390 x 264 x 46 mm", "specs": "Low-mounted safe LFP pack directly above the dust box deck", "use": "Powers all motors, pumps, vacuum, and arm" },
+  { "id": "ELC-PDU", "name": "Power Distribution Board", "subsystem": "electronics", "size": "115 x 140 x 78 mm", "specs": "Splits 48V battery power safely to each module", "use": "Sends safe electrical power to every part" },
+  { "id": "ELC-MDRV", "name": "Motor Driver Pack", "subsystem": "electronics", "size": "120 x 140 x 60 mm", "specs": "Finned speed controllers for wheels, scrub brush, and vacuum", "use": "Controls speed of wheels, scrub brush, and vacuum" },
+  { "id": "ELC-COMPUTE", "name": "Main AI Brain Unit", "subsystem": "electronics", "size": "220 x 180 x 108 mm", "specs": "Vision and path-planning computer with cooling fan", "use": "Guides room navigation and smooth arm movements" },
+  { "id": "ELC-CTRL", "name": "Safety & Wireless Controller", "subsystem": "electronics", "size": "125 x 135 x 50 mm", "specs": "Real-time motion & wireless telemetry controller", "use": "Keeps arm & vacuum movements smooth and safe" },
+
+  { "id": "CAM-FRONT", "name": "Front Stereo Camera Pod", "subsystem": "sensors", "size": "24 x 136 x 64 mm", "specs": "Recessed dual-lens stereo camera + depth sensor in front pocket", "use": "Watches ahead for obstacles, dirt, and fixtures" },
+  { "id": "DSP-TANK-GAUGES", "name": "3D Sight-Glass Tank Gauges", "subsystem": "sensors", "size": "24 x 260 x 204 mm", "specs": "5 physical glass sight-tubes under the camera showing live liquid heights", "use": "Shows real liquid height left in all 5 tanks at a glance" },
+  { "id": "SEN-LIDAR-F", "name": "Front Navigation Laser", "subsystem": "sensors", "size": "38 x 108 x 42 mm", "specs": "Low-mounted 270-degree room-mapping laser scanner", "use": "Maps walls and obstacles around the floor" },
+  { "id": "SEN-ESTOP", "name": "Top Emergency Stop Button", "subsystem": "sensors", "size": "Dia 48 x 26 mm", "specs": "Red mushroom stop button with yellow collar on rounded top lid", "use": "Stops all movement immediately when pressed" },
+
+  { "id": "RTE-HARNESS", "name": "Internal Wires & Fluid Hoses", "subsystem": "pipes", "size": "Internal routing bundle", "specs": "Power, data, tank suction lines, and rear wiper vacuum hose", "use": "Connects tanks, pumps, battery, and sensors cleanly" },
+  { "id": "RTE-ARM-PIPES-6", "name": "6 Arm Fluid & Air Pipes", "subsystem": "pipes", "size": "6 color-coded tubes along arm", "specs": "5 chemical/water lines + 1 air purge line up to the spray nozzle", "use": "Carries all 5 liquids + air purge inside the light cover" },
+  { "id": "ARM-PIPE-SLEEVE", "name": "Light Pipe Cover Layer", "subsystem": "pipes", "size": "Low-weight isolated sleeve", "specs": "Separate protective shroud hiding the 6 pipes without adding weight", "use": "Hides and steadies the 6 pipes with zero extra arm weight" },
+
+  { "id": "ARM-J1", "name": "Arm Base Turn (J1)", "subsystem": "arm", "size": "Dia 132 x 92 mm", "specs": "Top-mounted rotating base reaching both rear rack and front zone", "use": "Turns the top arm smoothly between back brushes and front" },
+  { "id": "ARM-J2", "name": "Arm Shoulder & Upper Link (J2)", "subsystem": "arm", "size": "330 mm reach link", "specs": "Main lifting link on the rounded top deck", "use": "Lifts the arm gracefully over the robot body" },
+  { "id": "ARM-J3", "name": "Arm Elbow Joint (J3)", "subsystem": "arm", "size": "125 mm elbow segment", "specs": "Middle bending joint for vertical brush pickup", "use": "Bends smoothly to dip straight into rear brush slots" },
+  { "id": "ARM-J4", "name": "Arm Twist & Forearm (J4)", "subsystem": "arm", "size": "220 mm forearm link", "specs": "Tapered forearm tube with 360-degree twist", "use": "Rotates brushes to match walls, sinks, and mirrors" },
+  { "id": "ARM-J5", "name": "Wrist Tilt Joint (J5)", "subsystem": "arm", "size": "42 mm wrist joint", "specs": "Compact pitch joint keeping brushes vertical during pickup", "use": "Tilts the brush head cleanly onto surfaces" },
+  { "id": "ARM-J6", "name": "Tool Spin Joint (J6)", "subsystem": "arm", "size": "20 mm spin flange", "specs": "Continuous rotary spin flange", "use": "Spins the attached brush while cleaning" },
+  { "id": "EOAT-NOZZLE", "name": "Quick Brush Lock & Spray Nozzle", "subsystem": "arm", "size": "56 x 76 x 44 mm", "specs": "Magnetic tool coupler plus multi-pressure 6-in-1 spray nozzle", "use": "Locks rear brushes and sprays each chemical at its own force" },
+  { "id": "CAM-WRIST", "name": "Wrist Aiming Camera", "subsystem": "arm", "size": "34 x 72 x 32 mm", "specs": "Depth + color camera above the nozzle", "use": "Guides the wrist accurately onto brushes and stains" }
+]

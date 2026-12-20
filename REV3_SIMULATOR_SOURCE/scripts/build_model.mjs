@@ -1,0 +1,11 @@
+import * as esbuild from 'esbuild';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = await esbuild.build({ entryPoints: [path.join(root, 'src/model/modelApp.js')], bundle: true, minify: true, format: 'iife', write: false, loader: { '.json': 'json' } });
+const tpl = fs.readFileSync(path.join(root, 'src/model/model.html'), 'utf8');
+const html = tpl.replace('<!-- __APP_SCRIPT__ -->', () => `<script>\n${out.outputFiles[0].text}\n</script>`);
+const dest = path.join(root, '..', 'REV3_ROBOT_MODEL.html');
+fs.writeFileSync(dest, html);
+console.log('Built', dest, (html.length / 1024).toFixed(1), 'KB');

@@ -8,14 +8,65 @@
 </head>
 <body>
 <header>
-  <div class="brand">
-    <h1>HYBRID WASHROOM CLEANING ROBOT</h1>
-    <span class="pill">REV 3.0 · 640×430×1120 mm</span>
-    <span id="pill-op-mode" class="pill pill-mode mode-idle">IDLE</span>
-    <span class="pill pill-sim">SOFTWARE SIMULATION</span>
+  <div class="hdr-row">
+    <div class="brand">
+      <h1>SH-WR1M WASHROOM ROBOT</h1>
+      <span id="pill-op-mode" class="pill pill-mode mode-idle">IDLE</span>
+      <span class="pill pill-sim">SIMULATION</span>
+    </div>
+    <div class="main-ctrls">
+      <button id="btn-run-main" class="btn-big btn-run">▶ Run full cleaning</button>
+      <button id="btn-explode" class="btn-big" title="Explore robot components in exploded 3D view">✦ Explore</button>
+      <div class="ctrl-chip" title="Robot cover opacity">
+        <span>Cover</span>
+        <input id="sl-shell" type="range" min="5" max="100" value="100"/>
+        <span id="val-shell" class="mono">100%</span>
+      </div>
+      <div class="ctrl-chip">
+        <button data-cam="mission" class="seg">Room view</button>
+        <button data-cam="iso" class="seg">Robot view</button>
+      </div>
+      <button id="btn-fullscreen" class="btn-big" title="Fullscreen">⛶ Fullscreen</button>
+      <button id="btn-estop" class="btn-estop">E-STOP</button>
+      <button id="btn-tools" class="btn-big btn-more" title="Show more engineering tools">More tools ▾</button>
+    </div>
   </div>
 
-  <div class="toolbar">
+  <!-- Always-Visible Quick Operations Ribbon (Fixtures, Brush Change, Chemical Jet Force, Vacuum/Floor) -->
+  <div class="toolbar quick-ops" id="quick-ops-row">
+    <div class="btn-grp" title="Click a fixture to drive, pick tool, spray its exact chemical, and stop automatically">
+      <span class="q-lbl">Fixture:</span>
+      <button data-q-fix="urinal">Urinal</button>
+      <button data-q-fix="wc">WC</button>
+      <button data-q-fix="sink">Sink</button>
+      <button data-q-fix="mirror">Mirror</button>
+    </div>
+    <div class="btn-grp" title="Smooth ~2.0 s top-arm tool pickup, stow & swap">
+      <span class="q-lbl">Brush Change:</span>
+      <button data-q-brush="stowed" id="q-brush-stowed">Stowed</button>
+      <button data-q-brush="red" id="q-brush-red">WC Brush</button>
+      <button data-q-brush="urinal" id="q-brush-urinal">Urinal Brush</button>
+      <button data-q-brush="blue" id="q-brush-blue">Sink Pad</button>
+      <button data-q-brush="squeegee" id="q-brush-squeegee">Squeegee</button>
+      <button id="q-brush-swap" title="Smoothly cycle to next brush (~2 s)">Auto Swap</button>
+    </div>
+    <div class="btn-grp" title="Calibrated multi-force chemical spray from arm nozzle (Acid & HOCl never mix)">
+      <span class="q-lbl">Spray / Jet Force:</span>
+      <button data-q-chem="OFF" id="q-chem-OFF">Off</button>
+      <button data-q-chem="TNK-CW" id="q-chem-TNK-CW">Water 7.5b</button>
+      <button data-q-chem="TNK-T1" id="q-chem-TNK-T1">T1 Neutral 3.2b</button>
+      <button data-q-chem="TNK-T2" id="q-chem-TNK-T2">T2 HOCl 2.5b</button>
+      <button data-q-chem="TNK-T3" id="q-chem-TNK-T3">T3 Acid 4.5b</button>
+      <button data-q-chem="TNK-T4" id="q-chem-TNK-T4">T4 Frag 1.4b</button>
+    </div>
+    <div class="btn-grp">
+      <button id="q-btn-vac">Dry Vac</button>
+      <button id="q-btn-scrub">Round Brush</button>
+      <button id="q-btn-sqg" class="active">Rear Wiper</button>
+    </div>
+  </div>
+
+  <div class="toolbar" id="tools-row">
     <div class="btn-grp">
       <label for="sel-op-mode" style="font-size:10px;color:#8fa3bf;padding:0 4px;">Mode:</label>
       <select id="sel-op-mode">
@@ -23,14 +74,13 @@
         <option value="MANUAL">Manual Control</option>
         <option value="AUTONOMOUS_NAV">Autonomous Navigation</option>
         <option value="FLOOR_CLEANING">Floor Cleaning (V1)</option>
+        <option value="DRY_VACUUM">Dry Vacuum Sweep</option>
         <option value="ARM_CLEANING">Arm Cleaning (V2)</option>
         <option value="CAMERA_INSPECTION">Camera Inspection</option>
         <option value="MAINTENANCE">Maintenance</option>
       </select>
     </div>
-
     <div class="btn-grp">
-      <button data-cam="iso">Iso</button>
       <button data-cam="front">Front</button>
       <button data-cam="rear">Rear</button>
       <button data-cam="left">Left</button>
@@ -40,19 +90,14 @@
       <button id="btn-ortho">Persp</button>
       <button id="btn-cam-reset">Reset Cam</button>
     </div>
-
     <div class="btn-grp">
-      <button id="btn-explode">Explode</button>
-      <button id="btn-trans">Shell X-Ray</button>
+      <button id="btn-trans">X-Ray</button>
       <button id="btn-section">Section</button>
-      <button id="btn-dims" class="active">Dims</button>
-      <button id="btn-cg-overlay" class="active">CG</button>
+      <button id="btn-dims">Dims</button>
+      <button id="btn-cg-overlay">CG</button>
       <button id="btn-bbox">BBox</button>
       <button id="btn-measure">Measure</button>
-      <button id="btn-fullscreen">Fullscreen</button>
     </div>
-
-    <button id="btn-estop" class="btn-estop">E-STOP</button>
   </div>
 </header>
 
@@ -70,6 +115,9 @@
 
   <main id="viewport-wrap">
     <div id="viewport"></div>
+    <button id="tab-left" class="edge-tab edge-left" title="Parts list">☰ Parts ›</button>
+    <button id="tab-right" class="edge-tab edge-right" title="Controls">‹ Controls</button>
+    <button id="btn-exit-focus" class="exit-focus">✕ Exit fullscreen</button>
     <div id="hover-tooltip"></div>
 
     <div id="estop-banner">
@@ -83,10 +131,20 @@
     </div>
 
     <div id="hud-telemetry">
-      <div><b>BASE</b> <span id="tel-base">X:0 Y:0 mm · Yaw:0°</span></div>
-      <div><b>SPEED</b> <span id="tel-speed">0.00 m/s · Steer:0°</span></div>
-      <div><b>ARM TIP</b> <span id="tel-fk">X:226.6 Y:0.0 Z:781.0 mm</span></div>
-      <div><b>SHUTTER</b> <span id="tel-shutter">CLOSED (Occ: EMPTY)</span></div>
+      <div class="hud-head"><span id="hud-phase">Ready · press “Run full cleaning”</span><button id="btn-hud-more" class="tiny-btn">details ▾</button></div>
+      <div><b>TOOL</b> <span id="tel-tool">WC Bowl Brush (red)</span></div>
+      <div><b>STABILITY</b> <span id="tel-stab">—</span></div>
+      <div><b>WATER</b> <span id="tel-water">15.0 L</span></div>
+      <div><b>FLOOR</b> <span id="tel-floor">Dirt left 100%</span></div>
+      <div class="hud-more">
+        <div><b>PRESS</b> <span id="tel-press">— · —</span></div>
+        <div><b>BASE</b> <span id="tel-base">X:0 Y:0 mm · Yaw:0°</span></div>
+        <div><b>SPEED</b> <span id="tel-speed">0.00 m/s · Steer:0°</span></div>
+        <div><b>ARM TIP</b> <span id="tel-fk">—</span></div>
+        <div><b>VACUUM</b> <span id="tel-vac">STOWED</span></div>
+        <div><b>SHUTTER</b> <span id="tel-shutter">CLOSED (Occ: EMPTY)</span></div>
+        <div><b>WIPER</b> <span id="tel-door">DOWN</span></div>
+      </div>
     </div>
 
     <div id="measure-bar" class="float-bar">
@@ -95,9 +153,10 @@
     </div>
 
     <div id="explode-bar" class="float-bar">
-      <span>Explode Assembly:</span>
+      <span>Explore Separation:</span>
       <input id="sl-explode" type="range" min="0" max="100" value="0" style="width:140px;"/>
       <span id="val-explode" style="font-family:monospace;">0%</span>
+      <button id="btn-reset-reposition" class="btn-sm" title="Reset all manually moved parts">Reset Part Positions</button>
     </div>
 
     <div id="section-bar" class="float-bar">
@@ -112,8 +171,8 @@
     </div>
 
     <div id="hud-bottom">
-      <div class="hud-pill"><b>Viewport:</b> Drag=Orbit · Right-Drag=Pan · Scroll=Zoom · Click=Select · DblClick=Isolate</div>
-      <div class="hud-pill"><b>Circuits:</b> <span style="color:#60a5fa">T1 Det(6L)</span> · <span style="color:#34d399">T2 HOCl(7L)</span> · <span style="color:#fb923c">T3 Acid(2L)</span> · <span style="color:#c084fc">T4 Glass(1L)</span></div>
+      <div class="hud-pill">Drag = rotate · Right-drag = pan · Scroll = zoom · Click fixture to clean · W/A/S/D/Q/E = drive</div>
+      <div class="hud-pill"><b>Tanks (31L):</b> <span style="color:#7dd3fc">Water 15L</span> · <span style="color:#60a5fa">Neutral 7L</span> · <span style="color:#34d399">HOCl 6L</span> · <span style="color:#fb923c">Acid 2L</span> · <span style="color:#c084fc">Frag 1L</span></div>
     </div>
   </main>
 
@@ -132,7 +191,20 @@
     <!-- TAB 2: ARM & PERCEPTION -->
     <div id="tab-arm" class="rtab-pane">
       <div class="notice-box">
-        <b>PROVISIONAL KINEMATICS:</b> 6-DOF order, link lengths (L1=350, L2=320, L3=120 mm), and limits are <b>UNVERIFIED / NOT FINAL CAD</b>.
+        <b>TOP-MOUNTED 6-DOF ARM:</b> Mounted on rounded top lid (X=+62, Z=736; J2 shoulder Z=790, +75 mm Y-offset), L1 340 / L2 355 / tool 145 mm. <b>6 fluid hoses</b> routed inside slim protective sleeve (ARM-SLEEVE).
+      </div>
+      <div class="insp-card">
+        <h3>Smooth Tool Pickup (~2.0 s) &amp; Exchange</h3>
+        <div class="preset-grid">
+          <button class="btn-sm" data-pick-pod="POD-2" data-tool-kind="red">Pick WC Brush</button>
+          <button class="btn-sm" data-pick-pod="POD-3" data-tool-kind="urinal">Pick Urinal Brush</button>
+          <button class="btn-sm" data-pick-pod="POD-1" data-tool-kind="blue">Pick Sink Pad</button>
+          <button class="btn-sm" data-pick-pod="POD-4" data-tool-kind="squeegee">Mirror Squeegee</button>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button id="btn-arm-return-tool" class="btn-sm btn-warn" style="flex:1;">Return Tool to Pod (~2 s)</button>
+        </div>
+        <div id="tool-pickup-status" class="tank-meta" style="margin-top:5px;">Active tool: WC Bowl Brush · Latched on wrist</div>
       </div>
       <div class="insp-card">
         <h3>Arm Pose Presets &amp; FK Trajectory</h3>
@@ -151,7 +223,7 @@
       </div>
 
       <div class="insp-card">
-        <h3>Dual Orbbec Gemini 335Le &amp; Shutter Gate</h3>
+        <h3>Dual Orbbec Gemini 335Le, Hose Sleeve &amp; Shutter</h3>
         <div class="notice-info" style="margin-bottom:6px;">
           <b>SIMULATED VISUALIZATION:</b> Frustums &amp; depth grid are geometric overlays, not live camera hardware data.
         </div>
@@ -171,25 +243,78 @@
           <label class="chk-item"><input type="checkbox" id="chk-fov-base"/> Base Cam FOV (CAM-V1)</label>
           <label class="chk-item"><input type="checkbox" id="chk-fov-arm"/> Arm Cam FOV (ARM-CAM)</label>
           <label class="chk-item"><input type="checkbox" id="chk-depth-grid"/> Depth Perception Grid</label>
+          <label class="chk-item"><input type="checkbox" id="chk-arm-sleeve" checked/> 6-Hose Outer Sleeve</label>
         </div>
       </div>
     </div>
 
     <!-- TAB 3: FLOOR CLEANING & MOBILITY -->
     <div id="tab-clean" class="rtab-pane">
+      <div class="insp-card" id="fixture-task-card">
+        <h3>Fixture Cleaning &amp; Chemical Dosing</h3>
+        <div class="tank-meta" style="margin-bottom:6px;">Click a fixture in the 3D Washroom (or select below) to pick the matching brush, spray its exact chemical dose, and stop automatically.</div>
+        <div class="preset-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:6px;">
+          <button class="btn-sm" data-fixture="urinal">Urinal</button>
+          <button class="btn-sm" data-fixture="wc">WC</button>
+          <button class="btn-sm" data-fixture="sink">Sink</button>
+          <button class="btn-sm" data-fixture="mirror">Mirror</button>
+        </div>
+        <div class="spec-row"><span class="sk">Selected Fixture</span><span id="task-fixture-name" class="sv">None selected</span></div>
+        <div class="spec-row"><span class="sk">Assigned Tool</span><span id="task-tool-name" class="sv">—</span></div>
+        <div class="spec-row">
+          <span class="sk">Chemical Line</span>
+          <select id="sel-task-chem" style="max-width:175px;">
+            <option value="TNK-T2">T2: HOCl Sanitizer (6L)</option>
+            <option value="TNK-T3">T3: Acid Descaler (2L)</option>
+            <option value="TNK-T1">T1: Neutral Cleaner (7L)</option>
+            <option value="TNK-CW">CW: Fresh Water (15L)</option>
+            <option value="TNK-T4">T4: Fragrance (1L)</option>
+          </select>
+        </div>
+        <div class="slider-row" title="PROVISIONAL unvalidated target volume per fixture">
+          <span>Target Dose*</span>
+          <input id="sl-task-dose" type="range" min="15" max="250" step="5" value="80"/>
+          <span id="val-task-dose" class="sv">80 mL</span>
+        </div>
+        <div class="spec-row"><span class="sk">Flow Rate · Calc Time</span><span id="task-calc-txt" class="sv">18.0 mL/s · 4.44 s</span></div>
+        <div class="spec-row"><span class="sk">Dispensed Progress</span><span id="task-disp-txt" class="sv">0.0 / 80.0 mL (IDLE)</span></div>
+        <div class="joint-limit-bar" style="height:5px;margin:4px 0 6px;"><div id="task-disp-bar" class="joint-limit-fill" style="width:0%;"></div></div>
+        <div id="task-status-msg" class="notice-info" style="margin-bottom:6px;">Select a urinal or fixture to start calibrated cleaning. <i>*Target doses are PROVISIONAL.</i></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+          <button id="btn-task-run" class="btn-sm btn-teal" style="flex:1;">▶ Execute Fixture Task</button>
+          <button id="btn-task-return" class="btn-sm btn-warn">↺ Return Tool</button>
+        </div>
+      </div>
+
       <div class="insp-card">
-        <h3>4-Brush Floor Scrubber (V1)</h3>
+        <h3>Full Washroom Cycle (Demo Room)</h3>
+        <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
+          <button id="btn-mission-start" class="btn-sm btn-teal" style="flex:1;">▶ Run Full Cycle</button>
+          <button id="btn-washroom" class="btn-sm" style="flex:1;">Washroom Scene</button>
+          <button id="btn-reset-dirt" class="btn-sm">Reset Dirt</button>
+        </div>
         <div style="display:flex;gap:5px;margin-bottom:6px;">
-          <button id="btn-brush-spin" class="btn-sm" style="flex:1;">Spin Active Brushes</button>
+          <button id="btn-led" class="btn-sm" style="flex:1;">Visor LEDs (manual)</button>
+        </div>
+        <div class="tank-meta" style="line-height:1.5;">
+          Order: depth scan → WC (T3 acid + water) → urinal (T2 HOCl) → ~2 s brush change → mirror → sink (T1 neutral) → dry vacuum sweep (nozzle extends, dust sucked to box) → floor wet scrub &amp; rear wiper → dock.<br/>
+          Acid (T3) and HOCl (T2) are strictly segregated.<br/>
+          <i>Demo room coordinates &amp; flow rates are PROVISIONAL.</i>
+        </div>
+      </div>
+
+      <div class="insp-card">
+        <h3>Dry Vacuum, Round Scrubber &amp; Rear Wiper</h3>
+        <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
+          <button id="btn-dry-vac" class="btn-sm" style="flex:1;">Dry Vacuum: OFF</button>
+          <button id="btn-squeegee-down" class="btn-sm active" style="flex:1;">Rear Wiper: DOWN</button>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap;">
+          <button id="btn-brush-spin" class="btn-sm" style="flex:1;">Spin Ø250 Scrubber</button>
           <button id="btn-scrub-lift" class="btn-sm" style="flex:1;">+22 mm Threshold Lift</button>
         </div>
-        <div class="chk-grid">
-          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="0" checked/> Brush 1 (FL · CCW)</label>
-          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="1" checked/> Brush 2 (FR · CW)</label>
-          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="2" checked/> Brush 3 (RL · CW)</label>
-          <label class="chk-item"><input type="checkbox" class="chk-brush" data-idx="3" checked/> Brush 4 (RR · CCW)</label>
-        </div>
-        <div class="spec-row" style="margin-top:6px;"><span class="sk">Floor Contact</span><span id="scrub-contact-txt" class="sv">ENGAGED (Z = 0 mm)</span></div>
+        <div class="spec-row"><span class="sk">Vacuum Nozzle</span><span id="vac-status-txt" class="sv">Stowed (Dust Box Above Brush)</span></div>
+        <div class="spec-row"><span class="sk">Floor Contact</span><span id="scrub-contact-txt" class="sv">ENGAGED (Z = 0 mm)</span></div>
         <div class="spec-row"><span class="sk">Mode State</span><span id="scrub-motion-txt" class="sv">Stationary</span></div>
       </div>
 
@@ -222,9 +347,9 @@
         <b>SEGREGATION INTERLOCK:</b> Acid Descaler (T3) and HOCl Disinfectant (T2) occupy opposite bays separated by the 44 mm sealed spine and cannot dispense simultaneously.
       </div>
       <div class="insp-card">
-        <h3>Global Tank Controls (16 L Provisional)</h3>
+        <h3>Global Tank Controls (31 L Total)</h3>
         <div style="display:flex;gap:5px;">
-          <button id="btn-tanks-full" class="btn-sm btn-teal" style="flex:1;">Refill All (16.0 L)</button>
+          <button id="btn-tanks-full" class="btn-sm btn-teal" style="flex:1;">Refill All (31 L)</button>
           <button id="btn-tanks-empty" class="btn-sm" style="flex:1;">Empty All (0.0 L)</button>
           <button id="btn-pumps-off" class="btn-sm btn-warn">Stop Pumps</button>
         </div>
@@ -258,7 +383,7 @@
         <div class="spec-row"><span class="sk">48 V, 30 Ah Battery</span><span class="sv">12.00 kg</span></div>
         <div class="spec-row"><span class="sk">6-DOF Articulated Arm</span><span class="sv">10.02 kg</span></div>
         <div class="spec-row"><span class="sk">Dry Base (Excl. Battery)</span><span class="sv">46.16 kg</span></div>
-        <div class="spec-row"><span class="sk">Chemical Payload</span><span id="cg-liq-mass" class="sv">16.00 kg (100%)</span></div>
+        <div class="spec-row"><span class="sk">Chemical Payload</span><span id="cg-liq-mass" class="sv">31.00 kg (100%)</span></div>
       </div>
 
       <div class="insp-card">
@@ -271,7 +396,7 @@
       </div>
 
       <div class="insp-card" style="flex:1;display:flex;flex-direction:column;min-height:180px;">
-        <h3>Bill of Materials (67 Components)</h3>
+        <h3>Bill of Materials (<span id="bom-count">70</span> Components)</h3>
         <input id="bom-search" class="search-inp" type="search" placeholder="Filter BOM..." style="margin-bottom:5px;"/>
         <div style="overflow-y:auto;flex:1;max-height:220px;">
           <table class="bom-tbl">

@@ -118,69 +118,69 @@ export function createEngineeringOverlays(scene, robot) {
   const dimGroup = new THREE.Group();
   dimGroup.name = 'ANNOTATIONS_DIMENSIONS';
 
-  const envGeo = new THREE.BoxGeometry(640 * MM, 1120 * MM, 430 * MM);
+  const envGeo = new THREE.BoxGeometry(600 * MM, 976 * MM, 406 * MM);
   const envLine = new THREE.LineSegments(
     new THREE.EdgesGeometry(envGeo),
     new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.025, gapSize: 0.015 })
   );
   envLine.computeLineDistances();
-  envLine.position.copy(engToVec3(0, 0, 560));
+  envLine.position.copy(engToVec3(0, 0, 488));
   dimGroup.add(envLine);
 
-  dimGroup.add(makeDimLine([-320, -255, 5], [320, -255, 5], 0x38bdf8));
-  const lblL = makeSpriteLabel('Length: 640 mm', undefined, '#38bdf8');
-  lblL.position.copy(engToVec3(0, -285, 25));
+  dimGroup.add(makeDimLine([-300, -240, 5], [300, -240, 5], 0x38bdf8));
+  const lblL = makeSpriteLabel('Length: 600 mm', undefined, '#38bdf8');
+  lblL.position.copy(engToVec3(0, -275, 25));
   dimGroup.add(lblL);
 
-  dimGroup.add(makeDimLine([355, -215, 5], [355, 215, 5], 0x38bdf8));
-  const lblW = makeSpriteLabel('Width: 430 mm (600 Door OK)', undefined, '#38bdf8');
-  lblW.position.copy(engToVec3(395, 0, 25));
+  dimGroup.add(makeDimLine([335, -203, 5], [335, 203, 5], 0x38bdf8));
+  const lblW = makeSpriteLabel('Width: 406 mm (Compact)', undefined, '#38bdf8');
+  lblW.position.copy(engToVec3(375, 0, 25));
   dimGroup.add(lblW);
 
-  dimGroup.add(makeDimLine([-350, -240, 0], [-350, -240, 1120], 0x38bdf8));
-  const lblH = makeSpriteLabel('Height: 1120 mm', undefined, '#38bdf8');
-  lblH.position.copy(engToVec3(-365, -265, 560));
+  dimGroup.add(makeDimLine([-330, -225, 0], [-330, -225, 976], 0x38bdf8));
+  const lblH = makeSpriteLabel('Height: 976 mm', undefined, '#38bdf8');
+  lblH.position.copy(engToVec3(-345, -250, 488));
   dimGroup.add(lblH);
 
-  dimGroup.add(makeDimLine([135, 240, 0], [135, 240, 960], 0x14b8a6));
-  dimGroup.add(makeDimLine([135, 0, 960], [135, 240, 960], 0x14b8a6));
-  const lblSh = makeSpriteLabel('Shoulder Mount: 960 mm', undefined, '#14b8a6');
-  lblSh.position.copy(engToVec3(135, 285, 960));
+  dimGroup.add(makeDimLine([62, 225, 0], [62, 225, 790], 0x14b8a6));
+  dimGroup.add(makeDimLine([62, 75, 790], [62, 225, 790], 0x14b8a6));
+  const lblSh = makeSpriteLabel('Top Shoulder J2: 790 mm', undefined, '#14b8a6');
+  lblSh.position.copy(engToVec3(62, 270, 790));
   dimGroup.add(lblSh);
 
-  dimGroup.add(makeDimLine([25, 135, 18], [40, 135, 18], 0xf59e0b));
+  dimGroup.add(makeDimLine([25, 126, 18], [40, 126, 18], 0xf59e0b));
   const lblGapSw = makeSpriteLabel('Swerve Gap: +15 mm', undefined, '#f59e0b');
-  lblGapSw.position.copy(engToVec3(32, 275, 45));
+  lblGapSw.position.copy(engToVec3(32, 260, 45));
   lblGapSw.scale.set(0.18, 0.036, 1);
   dimGroup.add(lblGapSw);
 
-  dimGroup.add(makeDimLine([225, 155, 18], [239, 155, 18], 0xf59e0b));
+  dimGroup.add(makeDimLine([206, 142, 18], [220, 142, 18], 0xf59e0b));
   const lblGapCst = makeSpriteLabel('Castor Gap: +14 mm', undefined, '#f59e0b');
-  lblGapCst.position.copy(engToVec3(232, 275, 45));
+  lblGapCst.position.copy(engToVec3(213, 260, 45));
   lblGapCst.scale.set(0.18, 0.036, 1);
   dimGroup.add(lblGapCst);
 
   robot.root.add(dimGroup);
 
   // ---------------------------------------------------------------------------
-  // 2. CG, ZMP & 550 x 310 mm Support Polygon Overlay (Robot-Local)
+  // 2. CG, ZMP & 492 x 284 mm Support Polygon Overlay (Robot-Local)
   // ---------------------------------------------------------------------------
   const cgGroup = new THREE.Group();
   cgGroup.name = 'ANNOTATIONS_CG';
 
   const polyPts = [
-    engToVec3(275, 155, 2),
-    engToVec3(275, -155, 2),
-    engToVec3(-275, -155, 2),
-    engToVec3(-275, 155, 2),
-    engToVec3(275, 155, 2),
+    engToVec3(246, 142, 2),
+    engToVec3(246, -142, 2),
+    engToVec3(-246, -142, 2),
+    engToVec3(-246, 142, 2),
+    engToVec3(246, 142, 2),
   ];
   const polyLine = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(polyPts),
     new THREE.LineBasicMaterial({ color: 0x10b981 })
   );
   const polyFill = new THREE.Mesh(
-    new THREE.PlaneGeometry(550 * MM, 310 * MM),
+    new THREE.PlaneGeometry(492 * MM, 284 * MM),
     new THREE.MeshBasicMaterial({
       color: 0x10b981,
       transparent: true,
@@ -196,10 +196,10 @@ export function createEngineeringOverlays(scene, robot) {
   const contactGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.006, 16);
   const castorMat = new THREE.MeshBasicMaterial({ color: 0x34d399 });
   [
-    [275, 155],
-    [275, -155],
-    [-275, 155],
-    [-275, -155],
+    [246, 142],
+    [246, -142],
+    [-246, 142],
+    [-246, -142],
   ].forEach(([x, y]) => {
     const m = new THREE.Mesh(contactGeo, castorMat);
     m.position.copy(engToVec3(x, y, 3));
@@ -208,8 +208,8 @@ export function createEngineeringOverlays(scene, robot) {
 
   const swerveMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6 });
   [
-    [-35, 135],
-    [-35, -135],
+    [-35, 126],
+    [-35, -126],
   ].forEach(([x, y]) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.008, 0.036), swerveMat);
     m.position.copy(engToVec3(x, y, 4));
@@ -337,7 +337,7 @@ export function createEngineeringOverlays(scene, robot) {
   collisionGroup.visible = false;
 
   // Swerve Ø120 mm sweep cylinders
-  [-135, 135].forEach((cy) => {
+  [-126, 126].forEach((cy) => {
     const cyl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.060, 0.060, 0.165, 28, 1, true),
       new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true, transparent: true, opacity: 0.45 })
@@ -348,10 +348,10 @@ export function createEngineeringOverlays(scene, robot) {
 
   // 4 Castor Ø72 mm sweep cylinders
   [
-    [275, 155],
-    [275, -155],
-    [-275, 155],
-    [-275, -155],
+    [246, 142],
+    [246, -142],
+    [-246, 142],
+    [-246, -142],
   ].forEach(([cx, cy]) => {
     const cyl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.036, 0.036, 0.075, 20, 1, true),
@@ -361,12 +361,12 @@ export function createEngineeringOverlays(scene, robot) {
     collisionGroup.add(cyl);
   });
 
-  // Arm conceptual max reach sphere (R = 790 mm centered at shoulder (135, 0, 960))
+  // Arm conceptual max reach sphere (R = 840 mm centered at top shoulder (62, 75, 790))
   const reachSphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.79, 24, 16),
+    new THREE.SphereGeometry(0.840, 24, 16),
     new THREE.MeshBasicMaterial({ color: 0x0ea5e9, wireframe: true, transparent: true, opacity: 0.14 })
   );
-  reachSphere.position.copy(engToVec3(135, 0, 960));
+  reachSphere.position.copy(engToVec3(62, 75, 790));
   collisionGroup.add(reachSphere);
   robot.root.add(collisionGroup);
 
@@ -374,7 +374,7 @@ export function createEngineeringOverlays(scene, robot) {
   // 7. Scrubber Contact Zone Indicator & Drive Velocity Arrows
   // ---------------------------------------------------------------------------
   const scrubContactZone = new THREE.Mesh(
-    new THREE.PlaneGeometry(185 * MM, 330 * MM),
+    new THREE.CircleGeometry(115 * MM, 32),
     new THREE.MeshBasicMaterial({
       color: 0x0ea5e9,
       transparent: true,
@@ -384,13 +384,13 @@ export function createEngineeringOverlays(scene, robot) {
     })
   );
   scrubContactZone.rotation.x = -Math.PI / 2;
-  scrubContactZone.position.copy(engToVec3(132.5, 0, 2));
+  scrubContactZone.position.copy(engToVec3(138, 0, 2));
   scrubContactZone.visible = false;
   robot.root.add(scrubContactZone);
 
   // Swerve steering vector arrows
-  const velArrowL = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), engToVec3(-35, 135, 18), 0.18, 0x38bdf8, 0.04, 0.025);
-  const velArrowR = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), engToVec3(-35, -135, 18), 0.18, 0x38bdf8, 0.04, 0.025);
+  const velArrowL = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), engToVec3(-35, 126, 18), 0.18, 0x38bdf8, 0.04, 0.025);
+  const velArrowR = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), engToVec3(-35, -126, 18), 0.18, 0x38bdf8, 0.04, 0.025);
   velArrowL.visible = false;
   velArrowR.visible = false;
   robot.root.add(velArrowL, velArrowR);
@@ -461,6 +461,14 @@ export function createEngineeringOverlays(scene, robot) {
     'TNK-T2': 0x10b981,
     'TNK-T3': 0xf97316,
     'TNK-T4': 0xa855f7,
+    'TNK-CW': 0x7dd3fc,
+  };
+  const fluidPulseSpeeds = {
+    'TNK-CW': 0.72,
+    'TNK-T1': 0.55,
+    'TNK-T2': 0.60,
+    'TNK-T3': 0.36,
+    'TNK-T4': 0.45,
   };
   const fluidPulses = {};
   Object.entries(robot.fluidCurves).forEach(([tid, curve]) => {
@@ -478,10 +486,11 @@ export function createEngineeringOverlays(scene, robot) {
   function updateFluidPulses(pumpsActiveMap, elapsedSec) {
     Object.entries(fluidPulses).forEach(([tid, spheres]) => {
       const active = Boolean(pumpsActiveMap[tid]);
+      const spd = fluidPulseSpeeds[tid] || 0.55;
       spheres.forEach((s) => {
         s.mesh.visible = active;
         if (active) {
-          const u = (elapsedSec * 0.55 + s.phase) % 1;
+          const u = (elapsedSec * spd + s.phase) % 1;
           s.curve.getPointAt(u, s.mesh.position);
         }
       });
@@ -519,11 +528,11 @@ export function createEngineeringOverlays(scene, robot) {
       pathLine.geometry.setFromPoints(pathPoints);
     }
     if (isCleaningFloor) {
-      // Scrubber center is +132.5 mm along robot +X
+      // Round scrubber center is +140 mm along robot +X
       const scPos = new THREE.Vector3(
-        worldPos.x + Math.cos(yawRad) * 0.1325,
+        worldPos.x + Math.cos(yawRad) * 0.14,
         0.0025,
-        worldPos.z - Math.sin(yawRad) * 0.1325
+        worldPos.z - Math.sin(yawRad) * 0.14
       );
       if (scPos.distanceToSquared(lastCleanSamplePos) > 0.0016) {
         lastCleanSamplePos.copy(scPos);
